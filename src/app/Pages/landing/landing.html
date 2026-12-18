@@ -29,13 +29,13 @@
     <section class="hero" id="inicio" #heroScroll aria-labelledby="titulo" tabindex="-1">
       <div class="hero-palco" #heroPalco>
         <div class="hero-lateral" aria-hidden="true">
-          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" [appHeroLines]="heroPalco">
             <defs>
               <pattern id="hero-linhas" width="24" height="260" patternUnits="userSpaceOnUse">
                 <path d="M3 0 15 78 5 151 3 260" fill="none" stroke="#2F6BFF" stroke-width="1" vector-effect="non-scaling-stroke" />
               </pattern>
             </defs>
-            <path d="M0 0h1000v1000H0z" fill="url(#hero-linhas)" />
+            <path d="M0 0h1000v1000H0z" fill="url(#hero-linhas)" data-hero-lines-base />
           </svg>
         </div>
         <div class="hero-faixa" aria-hidden="true">

@@ -52,7 +52,7 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 .hero-palco {
   --progresso: 0;
-  --deslocamento: calc(var(--progresso) * 6%);
+  --deslocamento: calc(var(--progresso) * 8%);
   --direita-topo: calc(67% - var(--deslocamento));
   --direita-base: calc(85% - var(--deslocamento));
   --faixa: polygon(
@@ -308,9 +308,16 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .hero-titulo { left: 8%; width: 89%; }
   .hero-legenda, .hero-acoes { left: 8%; }
 }
+@media (min-width: 901px) and (max-height: 760px) and (min-aspect-ratio: 3/2) {
+  .hero-titulo { top: 27%; }
+  .hero-palco { --seta-y: 80%; }
+  .hero-seta { width: clamp(64px, 8vw, 120px); }
+}
 @media (max-width: 600px) {
   .hero-palco {
-    min-height: 540px;
+    top: 64px;
+    height: calc(100svh - 64px);
+    min-height: 0;
     --deslocamento: calc(var(--progresso) * 3%);
     --seta-y: 23%;
     --seta-x: calc(var(--direita-topo) + (var(--direita-base) - var(--direita-topo)) * .23);
@@ -336,11 +343,20 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .acoes-hero { gap: 8px; margin-top: 12px; }
   .acoes-hero a { min-height: 44px; padding-inline: 12px; gap: 6px; font-size: 14px; }
   .intro, .rodape { align-items: start; flex-direction: column; }
+  .hero, .secao { scroll-margin-top: 64px; }
   .etapas, .galeria { grid-template-columns: 1fr; gap: 14px; margin-top: 25px; }
   .numero { margin-bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero { height: auto; }
-  .hero-palco { position: relative; height: max(480px, calc(100svh - 78px)); }
+  .hero-palco { --deslocamento: 0%; position: relative; top: auto; height: max(480px, 100svh); }
+  @media (max-width: 600px) {
+    .hero-palco { height: max(440px, calc(100svh - 64px)); }
+  }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+@media (max-width: 600px) and (max-height: 560px) {
+  .hero { height: auto; }
+  .hero-palco { --deslocamento: 0%; position: relative; top: auto; height: 480px; }
 }

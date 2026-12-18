@@ -3,11 +3,12 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { HeroLinesDirective } from './hero-lines.directive';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, HeroLinesDirective],
   templateUrl: './landing.html',
   styleUrls: ['./landing.scss', './landing-shell.scss'],
 })
@@ -106,8 +107,11 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     if (!this.navegador || this.navegador.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const secao = this.heroScroll.nativeElement;
     const palco = this.heroPalco.nativeElement;
+    const estilo = this.navegador.getComputedStyle(palco);
+    if (estilo.position !== 'sticky') return;
+    const topoFixo = Number.parseFloat(estilo.top) || 0;
     const percurso = Math.max(1, secao.offsetHeight - palco.offsetHeight);
-    const progresso = Math.min(1, Math.max(0, -secao.getBoundingClientRect().top / percurso));
+    const progresso = Math.min(1, Math.max(0, (topoFixo - secao.getBoundingClientRect().top) / percurso));
     palco.style.setProperty('--progresso', String(progresso));
     const atual = Math.min(this.lugares.length - 1, Math.floor(progresso * this.lugares.length));
     if (atual !== this.cena()) this.zona.run(() => this.cena.set(atual));
@@ -115,13 +119,16 @@ export class LandingPage implements AfterViewInit, OnDestroy {
 
   protected irParaCena(indice: number): void {
     if (!this.navegador) return;
-    if (this.navegador.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const palco = this.heroPalco.nativeElement;
+    const estilo = this.navegador.getComputedStyle(palco);
+    if (this.navegador.matchMedia('(prefers-reduced-motion: reduce)').matches || estilo.position !== 'sticky') {
       this.cena.set(indice);
       return;
     }
     const secao = this.heroScroll.nativeElement;
-    const percurso = secao.offsetHeight - this.heroPalco.nativeElement.offsetHeight;
-    const inicio = this.navegador.scrollY + secao.getBoundingClientRect().top;
+    const percurso = secao.offsetHeight - palco.offsetHeight;
+    const topoFixo = Number.parseFloat(estilo.top) || 0;
+    const inicio = this.navegador.scrollY + secao.getBoundingClientRect().top - topoFixo;
     this.navegador.scrollTo({ top: inicio + percurso * (indice / this.lugares.length + (indice ? .01 : 0)), behavior: 'smooth' });
   }
 
