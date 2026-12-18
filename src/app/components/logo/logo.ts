@@ -4,9 +4,12 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-logo',
   template: `
-    <span class="marca" [style.width.px]="largura()" [style.font-size.px]="largura() * 0.27">
+    <span class="marca" [class.integrada]="integrarSimbolo()"
+      [attr.role]="integrarSimbolo() ? 'img' : null"
+      [attr.aria-label]="integrarSimbolo() ? '+party' : null"
+      [style.width.px]="largura()" [style.font-size.px]="largura() * 0.27">
       <img src="/img/logo/plusparty-simbolo.png" alt="" width="256" height="256" />
-      <span>+party</span>
+      <span>{{ integrarSimbolo() ? 'arty' : '+party' }}</span>
     </span>
   `,
   styles: `
@@ -25,6 +28,11 @@ import { Component, input } from '@angular/core';
       white-space: nowrap;
     }
 
+    .marca.integrada {
+      gap: 0;
+      justify-content: center;
+    }
+
     img {
       display: block;
       width: 36%;
@@ -35,4 +43,5 @@ import { Component, input } from '@angular/core';
 })
 export class Logo {
   readonly largura = input(160);
+  readonly integrarSimbolo = input(false);
 }
