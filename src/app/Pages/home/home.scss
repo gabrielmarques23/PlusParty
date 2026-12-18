@@ -380,3 +380,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+:host {
+  --azul-marinho: var(--party-texto);
+  --azul-acao: #648fff;
+  --cinza-texto: var(--party-suave);
+  --cinza-borda: var(--party-borda);
+  --fundo: var(--party-fundo);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
+}
+.card-comanda { background: linear-gradient(110deg, #2455dc, #6732c5); color: #fff; }
+.botao-conta, .card-estabelecimento, .item-estabelecimento, .secao:has(.lista-horizontal) {
+  background: var(--party-superficie);
+  color: var(--party-texto);
+  border-color: var(--party-borda);
+}
+.avatar, .item-estabelecimento .badge {
+  background: #202b4b;
+  color: #b5c6ff;
+}
+.item-estabelecimento .badge.quente { background: #472719; color: #ffcc80; }

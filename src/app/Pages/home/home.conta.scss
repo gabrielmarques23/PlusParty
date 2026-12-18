@@ -143,3 +143,10 @@
     background: #f1f3f8;
   }
 }
+
+.conta-menu {
+  background: var(--party-superficie);
+  border: 1px solid var(--party-borda);
+  color: var(--party-texto);
+}
+.conta-menu button { color: var(--party-texto); }
