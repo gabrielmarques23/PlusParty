@@ -21,3 +21,19 @@ html, body {
 button, input, textarea, select {
   font-family: inherit;
 }
+
+:root {
+  --party-fundo: #080a12;
+  --party-superficie: #121626;
+  --party-azul: #2f6bff;
+  --party-violeta: #7c3aed;
+  --party-texto: #f8fafc;
+  --party-suave: #a5b1c5;
+  --party-borda: #30394e;
+  --party-ambar: #f59e0b;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #648fff;
+  outline-offset: 3px;
+}
