@@ -349,3 +349,18 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
     }
   }
 }
+
+.recorte::before { background: var(--party-superficie); }
+.bolha::before { background: linear-gradient(135deg, #2455dc, #7130d6); }
+@include d.desktop {
+  .nav-inferior {
+    background: var(--party-superficie);
+    border-right: 1px solid var(--party-borda);
+  }
+  .item-nav.ativo { background: #263664; }
+  .item-nav:focus-visible { outline: 2px solid #648fff; outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recorte, .bolha, .icone, .item-nav { transition: none; }
+  .contador { animation: none; }
+}
