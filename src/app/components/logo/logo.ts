@@ -1,20 +1,35 @@
 import { Component, input } from '@angular/core';
 
-/**
- * A logo do +party (arte do Kauê), igual em todas as telas. A largura é a
- * única coisa que muda de um lugar para outro; a altura acompanha.
- */
+/** Marca +party. A largura inclui o símbolo e o nome. */
 @Component({
   selector: 'app-logo',
-  template: `<img src="/img/logo/logo-plusparty.png" alt="+party" width="640" height="415" [style.width.px]="largura()" />`,
+  template: `
+    <span class="marca" [style.width.px]="largura()" [style.font-size.px]="largura() * 0.27">
+      <img src="/img/logo/plusparty-simbolo.png" alt="" width="256" height="256" />
+      <span>+party</span>
+    </span>
+  `,
   styles: `
     :host {
       display: inline-flex;
     }
 
+    .marca {
+      display: inline-flex;
+      align-items: center;
+      gap: 3%;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.075em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
     img {
       display: block;
+      width: 36%;
       height: auto;
+      flex: none;
     }
   `,
 })
