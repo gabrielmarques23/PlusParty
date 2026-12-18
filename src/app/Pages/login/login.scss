@@ -229,3 +229,36 @@ form {
     color: inherit;
   }
 }
+
+:host {
+  --azul-marinho: var(--party-texto);
+  --azul-acao: #8caaff;
+  --cinza-texto: var(--party-suave);
+  --cinza-borda: var(--party-borda);
+  --fundo: var(--party-fundo);
+  background-image: radial-gradient(ellipse at 85% 10%, #38206466, transparent 44%),
+    linear-gradient(#64748b18 1px, transparent 1px),
+    linear-gradient(90deg, #64748b18 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  font-family: var(--font-family-base);
+  color-scheme: dark;
+}
+
+.card-login {
+  background: var(--party-superficie);
+  border: 1px solid var(--party-borda);
+  box-shadow: 0 20px 70px #0005;
+}
+
+.campo input {
+  background: var(--party-fundo);
+}
+
+.botao-primario {
+  background: linear-gradient(110deg, #2455dc, #7130d6);
+  color: #fff;
+}
+
+.aceite, .links-legais { color: var(--party-suave); }
+.aceite a { color: #a8bdff; }
+.erro-campo { color: #fda4af; }
