@@ -29,33 +29,11 @@
   color: var(--texto);
 }
 .landing { overflow: clip; }
+.secao, .rodape { max-width: 1600px; margin-inline: auto; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 3px solid #90b5ff; outline-offset: 5px; }
 h1, h2, h3, p, figure { margin: 0; }
-.topo { position: relative; z-index: 2; background: var(--fundo); border-bottom: 1px solid var(--linha); }
-.topo-interno, .secao, .rodape { max-width: 1600px; margin-inline: auto; }
-.topo-interno {
-  min-height: 78px;
-  padding: 10px var(--margem);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.marca, .navegacao, .acoes-topo, .acoes-hero, .rodape nav { display: flex; align-items: center; }
-.marca { gap: 0; font-size: 32px; font-weight: 800; letter-spacing: -.085em; line-height: 1; }
-.marca img { object-fit: contain; }
-.navegacao, .acoes-topo { gap: clamp(15px, 2.5vw, 38px); }
-.navegacao a, .entrar, .rodape a {
-  color: var(--suave);
-  font-size: 14px;
-  font-weight: 550;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.navegacao a:hover, .entrar:hover, .rodape a:hover { color: var(--texto); }
-.cadastro, .principal, .secundario {
+.principal, .secundario {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -64,8 +42,7 @@ h1, h2, h3, p, figure { margin: 0; }
   font-weight: 650;
   border-radius: 8px;
 }
-.cadastro { padding: 0 17px; border: 1px solid var(--linha); font-size: 14px; }
-.cadastro:hover, .secundario:hover { background: rgba(148, 163, 184, .12); }
+.secundario:hover { background: rgba(148, 163, 184, .12); }
 
 // A faixa e o recorte do título compartilham a mesma geometria.
 .hero {
@@ -192,29 +169,8 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 .principal:hover { background: #2458df; }
 .secundario { padding: 0 16px; border: 1px solid var(--linha); color: var(--texto); background: rgba(8, 10, 18, .7); }
-.principal, .secundario, .cadastro { transition: background-color 160ms ease, transform 160ms ease; }
-.principal:active, .secundario:active, .cadastro:active { transform: scale(.98); }
-.hero-trilho {
-  position: absolute;
-  z-index: 3;
-  left: 1.5%;
-  top: 34%;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid rgba(169, 181, 201, .45);
-}
-.hero-trilho a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 8px;
-  color: #c6d0e1;
-  font-size: 11px;
-  font-weight: 600;
-}
-.hero-trilho a[aria-current] { color: white; border-left: 2px solid #8daaff; margin-left: -1px; }
-.hero-trilho a:hover { color: white; }
+.principal, .secundario { transition: background-color 160ms ease, transform 160ms ease; }
+.principal:active, .secundario:active { transform: scale(.98); }
 .hero-borda {
   position: absolute;
   top: 7%;
@@ -326,7 +282,16 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   color: var(--suave);
   font-size: 13px;
 }
-.rodape nav { gap: 16px; }
+.rodape nav { display: flex; align-items: center; gap: 16px; }
+.rodape a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--suave);
+  font-size: 14px;
+  font-weight: 550;
+}
+.rodape a:hover { color: var(--texto); }
 
 @media (max-width: 900px) {
   .hero-palco {
@@ -342,16 +307,8 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   }
   .hero-titulo { left: 8%; width: 89%; }
   .hero-legenda, .hero-acoes { left: 8%; }
-  .hero-trilho { left: 0; }
-  .trilho-texto { display: none; }
 }
 @media (max-width: 600px) {
-  .topo-interno { min-height: 66px; gap: 8px; }
-  .marca { font-size: 26px; }
-  .marca img { width: 36px; height: 36px; }
-  .navegacao { display: none; }
-  .acoes-topo { gap: 10px; }
-  .cadastro { padding: 0 10px; min-height: 44px; gap: 4px; }
   .hero-palco {
     min-height: 540px;
     --deslocamento: calc(var(--progresso) * 3%);
@@ -372,9 +329,6 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .linha-dois { margin-left: 2%; font-size: clamp(30px, 9.2vw, 54px); }
   .hero-legenda { top: 12%; left: 6%; font-size: 10px; }
   .hero-acoes { left: 6%; bottom: 12%; max-width: 88%; }
-  .hero-trilho { top: auto; bottom: 3%; left: 4%; flex-direction: row; border-left: 0; }
-  .hero-trilho a { justify-content: center; min-width: 44px; padding: 0 4px; }
-  .hero-trilho a[aria-current] { border-left: 0; border-bottom: 2px solid #8daaff; margin-left: 0; }
   .hero-borda { top: 4%; right: 6%; font-size: 9px; padding-top: 4px; }
   .hero-seta { width: 52px; }
   .hero-nota { bottom: 3%; right: 4%; }
@@ -384,10 +338,6 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .intro, .rodape { align-items: start; flex-direction: column; }
   .etapas, .galeria { grid-template-columns: 1fr; gap: 14px; margin-top: 25px; }
   .numero { margin-bottom: 14px; }
-}
-@media (max-width: 360px) {
-  .cadastro span { display: none; }
-  .topo-interno { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero { height: auto; }

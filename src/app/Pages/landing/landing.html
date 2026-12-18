@@ -1,23 +1,32 @@
 <div class="landing">
-  <header class="topo">
-    <div class="topo-interno">
-      <a class="marca" routerLink="/" aria-label="+party, início">
-        <img src="/img/logo/plusparty-simbolo.png" alt="" width="44" height="44" />
-        <span>arty</span>
-      </a>
-      <nav class="navegacao" aria-label="Navegação principal">
-        <a href="#experiencia">A experiência</a>
-        <a href="#lugares">Lugares</a>
-      </nav>
-      <div class="acoes-topo">
-        <a class="entrar" routerLink="/login">Entrar</a>
-        <a class="cadastro" routerLink="/login" [queryParams]="{ modo: 'cadastro' }">Criar conta <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
+  <header class="barra">
+    <a class="barra-marca" href="#inicio" aria-label="+party, início" [attr.inert]="menuAberto() ? '' : null" (click)="fecharMenu(false)">
+      <img src="/img/logo/plusparty-simbolo.png" alt="" width="42" height="42" />
+      <span>arty</span>
+    </a>
+    <button #botaoMenu class="barra-botao" type="button" [class.ativo]="menuAberto()"
+      [attr.aria-expanded]="menuAberto()" aria-controls="menu-principal"
+      [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'" (click)="alternarMenu()">
+      <span></span><span></span>
+    </button>
+    <a class="barra-rolagem" href="#experiencia" [attr.inert]="menuAberto() ? '' : null">Rolar para explorar ↓</a>
   </header>
 
+  <div id="menu-principal" class="menu-painel" [class.aberto]="menuAberto()"
+    [attr.inert]="menuAberto() ? null : ''" [attr.aria-hidden]="!menuAberto()">
+    <div class="menu-foto" aria-hidden="true"><img src="/img/estabelecimentos/skyline-rooftop-960.webp" alt="" /></div>
+    <nav #menuLinks class="menu-links" aria-label="Menu principal">
+      <a href="#inicio" (click)="irSecao('inicio')"><small>01</small> Início</a>
+      <a href="#experiencia" (click)="irSecao('experiencia')"><small>02</small> Experiência</a>
+      <a href="#lugares" (click)="irSecao('lugares')"><small>03</small> Lugares</a>
+      <a routerLink="/login" (click)="fecharMenu(true)"><small>04</small> Entrar</a>
+      <a routerLink="/login" [queryParams]="{ modo: 'cadastro' }" (click)="fecharMenu(true)"><small>05</small> Criar conta</a>
+    </nav>
+  </div>
+
+  <div class="area-conteudo" [attr.inert]="menuAberto() ? '' : null">
   <main>
-    <section class="hero" id="inicio" #heroScroll aria-labelledby="titulo">
+    <section class="hero" id="inicio" #heroScroll aria-labelledby="titulo" tabindex="-1">
       <div class="hero-palco" #heroPalco>
         <div class="hero-lateral" aria-hidden="true">
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
@@ -34,11 +43,6 @@
             <img [src]="lugar.capa" [class.ativa]="cena() === i" alt="" width="960" height="540" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
           }
         </div>
-        <nav class="hero-trilho" aria-label="Seções da página">
-          <a href="#inicio" aria-label="Início" aria-current="location"><span>01</span> <span class="trilho-texto">Início</span></a>
-          <a href="#experiencia" aria-label="Experiência"><span>02</span> <span class="trilho-texto">Experiência</span></a>
-          <a href="#lugares" aria-label="Lugares"><span>03</span> <span class="trilho-texto">Lugares</span></a>
-        </nav>
         <p class="hero-legenda"><span class="ponto"></span> COMANDA DIGITAL · +PARTY</p>
         <p class="hero-borda"><span>GUIA NOTURNO</span><strong>+party</strong></p>
         <h1 id="titulo" class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></h1>
@@ -82,7 +86,7 @@
       </div>
     </section>
 
-    <section class="experiencia secao" id="experiencia" aria-labelledby="titulo-experiencia">
+    <section class="experiencia secao" id="experiencia" aria-labelledby="titulo-experiencia" tabindex="-1">
       <p class="sobretitulo"><span class="ponto"></span> A EXPERIÊNCIA</p>
       <div class="intro">
         <h2 id="titulo-experiencia">Da descoberta<br />à última rodada.</h2>
@@ -95,7 +99,7 @@
       </div>
     </section>
 
-    <section class="lugares secao" id="lugares" aria-labelledby="titulo-lugares">
+    <section class="lugares secao" id="lugares" aria-labelledby="titulo-lugares" tabindex="-1">
       <p class="sobretitulo"><span class="ponto"></span> LUGARES</p>
       <div class="intro">
         <h2 id="titulo-lugares">Encontre seu clima.</h2>
@@ -115,4 +119,5 @@
     <span>+party · Sua noite, sem complicação.</span>
     <nav aria-label="Documentos"><a routerLink="/privacidade">Privacidade</a><a routerLink="/termos">Termos de uso</a></nav>
   </footer>
+  </div>
 </div>
