@@ -276,3 +276,30 @@
     gap: 20px;
   }
 }
+
+:host {
+  background: var(--party-fundo);
+  color: var(--party-texto);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
+}
+
+.app-header { background: var(--party-superficie); }
+.header-content h1 {
+  color: var(--party-texto);
+  letter-spacing: -0.045em;
+}
+.search-box, .bar-card, .empty-state {
+  background: var(--party-superficie);
+  border-color: var(--party-borda);
+}
+.search-box input, .bar-name, .empty-state p { color: var(--party-texto); }
+.bar-description, .bar-linha, .empty-state small { color: var(--party-suave); }
+.bar-card { overflow: hidden; }
+.bar-card.com-foto .bar-foto { background: var(--party-fundo); }
+.filtro {
+  background: var(--party-superficie);
+  border-color: var(--party-borda);
+  color: var(--party-texto);
+}
+.filtro.ativo { background: #2455dc; border-color: #648fff; }
