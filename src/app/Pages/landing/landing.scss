@@ -86,6 +86,8 @@ h1, h2, h3, p, figure { margin: 0; }
     calc(27% - var(--deslocamento)) 30%
   );
   --painel-direito: polygon(var(--direita-topo) 0, 100% 0, 100% 100%, var(--direita-base) 100%);
+  --seta-y: 79%;
+  --seta-x: calc(var(--direita-topo) + (var(--direita-base) - var(--direita-topo)) * .79);
   position: sticky;
   top: 0;
   height: 100svh;
@@ -227,23 +229,26 @@ h1, h2, h3, p, figure { margin: 0; }
   letter-spacing: .12em;
 }
 .hero-borda strong { color: white; font-size: 14px; letter-spacing: -.05em; }
+.hero-seta-camada {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--brand-blue);
+}
+.hero-seta-foto { clip-path: var(--faixa); color: var(--text-primary); }
+.hero-seta-direita { clip-path: var(--painel-direito); color: var(--brand-violet); }
 .hero-seta {
   position: absolute;
-  z-index: 2;
-  right: 10%;
-  top: 63%;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: clamp(64px, 10vw, 150px);
-  color: #d9eaff;
-  pointer-events: none;
+  left: var(--seta-x);
+  top: var(--seta-y);
+  transform: translate(-50%, -50%);
+  width: clamp(74px, 10vw, 156px);
 }
 .hero-seta svg {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 2px 6px rgba(8, 10, 18, .85));
 }
 .hero-nota {
   position: absolute;
@@ -350,6 +355,8 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .hero-palco {
     min-height: 540px;
     --deslocamento: calc(var(--progresso) * 3%);
+    --seta-y: 23%;
+    --seta-x: calc(var(--direita-topo) + (var(--direita-base) - var(--direita-topo)) * .23);
     --direita-topo: calc(76% - var(--deslocamento));
     --direita-base: calc(93% - var(--deslocamento));
     --faixa: polygon(
@@ -369,7 +376,7 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .hero-trilho a { justify-content: center; min-width: 44px; padding: 0 4px; }
   .hero-trilho a[aria-current] { border-left: 0; border-bottom: 2px solid #8daaff; margin-left: 0; }
   .hero-borda { top: 4%; right: 6%; font-size: 9px; padding-top: 4px; }
-  .hero-seta { top: 21%; right: 6%; width: 48px; transform: none; }
+  .hero-seta { width: 52px; }
   .hero-nota { bottom: 3%; right: 4%; }
   .hero-nota > span, .hero-nota > strong { display: none; }
   .acoes-hero { gap: 8px; margin-top: 12px; }

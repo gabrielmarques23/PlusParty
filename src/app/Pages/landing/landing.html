@@ -44,11 +44,24 @@
         <h1 id="titulo" class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></h1>
         <div class="hero-contraste" aria-hidden="true"><div class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></div></div>
         <div class="hero-contraste-direita" aria-hidden="true"><div class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></div></div>
-        <div class="hero-seta" aria-hidden="true">
-          <svg viewBox="0 0 120 72" fill="currentColor">
-            <path d="M3 32 18 29 34 30 47 28 65 30 83 29 101 32 105 37 91 40 72 39 52 41 39 39 22 42 8 40 15 37 1 37 9 34Z" />
-            <path d="m70 5 7 1 12 8 12 8 15 11 3 5-7 5-13 8-13 10-13 7-5-2 4-7 13-11 12-10 8-5-13-8-12-9-12-9Z" />
-          </svg>
+        <div class="hero-seta-camada" aria-hidden="true">
+          <div class="hero-seta">
+            <svg viewBox="0 0 150 144" fill="currentColor">
+              <defs>
+                <symbol id="hero-seta-forma" viewBox="0 0 150 144">
+                  <path d="M0 56 118 58 130 72 118 88 2 90Z" />
+                  <path d="M61 0 149 57 150 89 61 144 48 112 118 88 118 58 47 34Z" />
+                </symbol>
+              </defs>
+              <use href="#hero-seta-forma" />
+            </svg>
+          </div>
+        </div>
+        <div class="hero-seta-camada hero-seta-foto" aria-hidden="true">
+          <div class="hero-seta"><svg viewBox="0 0 150 144" fill="currentColor"><use href="#hero-seta-forma" /></svg></div>
+        </div>
+        <div class="hero-seta-camada hero-seta-direita" aria-hidden="true">
+          <div class="hero-seta"><svg viewBox="0 0 150 144" fill="currentColor"><use href="#hero-seta-forma" /></svg></div>
         </div>
         <div class="hero-acoes">
           <p class="descricao">Descubra bares, faça seus pedidos e acompanhe a comanda pelo celular.</p>
