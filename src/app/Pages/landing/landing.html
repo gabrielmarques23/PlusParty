@@ -20,13 +20,18 @@
     <section class="hero" id="inicio" #heroScroll aria-labelledby="titulo">
       <div class="hero-palco" #heroPalco>
         <div class="hero-lateral" aria-hidden="true">
-          @for (lugar of lugares; track lugar.nome; let i = $index) {
-            <img [src]="lugar.capa" [class.ativa]="cena() === i" alt="" width="960" height="540" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
-          }
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+            <defs>
+              <pattern id="hero-linhas" width="24" height="260" patternUnits="userSpaceOnUse">
+                <path d="M3 0 15 78 5 151 3 260" fill="none" stroke="#2F6BFF" stroke-width="1" vector-effect="non-scaling-stroke" />
+              </pattern>
+            </defs>
+            <path d="M0 0h1000v1000H0z" fill="url(#hero-linhas)" />
+          </svg>
         </div>
         <div class="hero-faixa" aria-hidden="true">
           @for (lugar of lugares; track lugar.nome; let i = $index) {
-            <img [src]="lugar.capa" [class.ativa]="cena() === i" alt="" width="960" height="540" />
+            <img [src]="lugar.capa" [class.ativa]="cena() === i" alt="" width="960" height="540" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
           }
         </div>
         <nav class="hero-trilho" aria-label="Seções da página">
@@ -38,6 +43,7 @@
         <p class="hero-borda"><span>GUIA NOTURNO</span><strong>+party</strong></p>
         <h1 id="titulo" class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></h1>
         <div class="hero-contraste" aria-hidden="true"><div class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></div></div>
+        <div class="hero-contraste-direita" aria-hidden="true"><div class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></div></div>
         <div class="hero-seta" aria-hidden="true">
           <svg viewBox="0 0 120 72" fill="currentColor">
             <path d="M3 32 18 29 34 30 47 28 65 30 83 29 101 32 105 37 91 40 72 39 52 41 39 39 22 42 8 40 15 37 1 37 9 34Z" />
