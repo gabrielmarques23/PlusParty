@@ -14,17 +14,17 @@ describe('inicioGuard', () => {
     });
   });
 
-  async function rodarGuard(): Promise<string> {
+  async function rodarGuard(): Promise<string | boolean> {
     const resultado = await TestBed.runInInjectionContext(() =>
       inicioGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     );
-    return TestBed.inject(Router).serializeUrl(resultado as UrlTree);
+    return typeof resultado === 'boolean' ? resultado : TestBed.inject(Router).serializeUrl(resultado as UrlTree);
   }
 
-  it('manda o visitante para o login', async () => {
+  it('mostra a apresentação ao visitante', async () => {
     telaInicial.mockResolvedValue(null);
 
-    expect(await rodarGuard()).toBe('/login');
+    expect(await rodarGuard()).toBe(true);
   });
 
   it('manda quem já está logado para a tela inicial dele', async () => {
@@ -33,9 +33,9 @@ describe('inicioGuard', () => {
     expect(await rodarGuard()).toBe('/gerente/movimento');
   });
 
-  it('sem conseguir descobrir a tela inicial, abre o login', async () => {
+  it('sem conseguir descobrir a tela inicial, mostra a apresentação', async () => {
     telaInicial.mockRejectedValue(new Error('sem rede'));
 
-    expect(await rodarGuard()).toBe('/login');
+    expect(await rodarGuard()).toBe(true);
   });
 });
