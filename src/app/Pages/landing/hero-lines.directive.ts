@@ -2,9 +2,10 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit, Directive, ElementRef, inject, input, NgZone, OnDestroy, PLATFORM_ID,
 } from '@angular/core';
+import { LINHAS_HERO, caminhoLinha, PontoLinha } from './hero-lines.geometry';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const RADIUS = 155;
+const RADIUS = 180;
 
 /**
  * Substitui temporariamente o padrão do SVG por linhas deformáveis.
@@ -18,7 +19,7 @@ export class HeroLinesDirective implements AfterViewInit, OnDestroy {
   private readonly zone = inject(NgZone);
   private readonly platform = inject(PLATFORM_ID);
   private host?: HTMLElement;
-  private base?: SVGPathElement;
+  private base?: SVGGElement;
   private group?: SVGGElement;
   private fine?: MediaQueryList;
   private reduced?: MediaQueryList;
@@ -36,7 +37,7 @@ export class HeroLinesDirective implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platform)) return;
     this.host = this.appHeroLines();
-    this.base = this.svg.querySelector<SVGPathElement>('[data-hero-lines-base]') ?? undefined;
+    this.base = this.svg.querySelector<SVGGElement>('[data-hero-lines-base]') ?? undefined;
     if (!this.base || typeof window.matchMedia !== 'function') return;
 
     this.zone.runOutsideAngular(() => {
@@ -95,7 +96,8 @@ export class HeroLinesDirective implements AfterViewInit, OnDestroy {
     const dt = this.lastTime ? Math.min(50, time - this.lastTime) : 16;
     this.lastTime = time;
     const follow = 1 - Math.exp(-dt / 65);
-    const fade = 1 - Math.exp(-dt / (this.targetStrength ? 85 : 105));
+    // A deformação retorna em cerca de 750ms, sem salto ao sair do painel.
+    const fade = 1 - Math.exp(-dt / (this.targetStrength ? 85 : 150));
     this.x += (this.targetX - this.x) * follow;
     this.y += (this.targetY - this.y) * follow;
     this.strength += (this.targetStrength - this.strength) * fade;
@@ -124,49 +126,45 @@ export class HeroLinesDirective implements AfterViewInit, OnDestroy {
       this.group.setAttribute('pointer-events', 'none');
       this.svg.appendChild(this.group);
       this.base?.setAttribute('visibility', 'hidden');
-      for (let x = 0; x < 1000; x += 24) {
+      for (const linha of LINHAS_HERO) {
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('vector-effect', 'non-scaling-stroke');
+        path.setAttribute('d', linha.d);
         this.group.appendChild(path);
         this.paths.push(path);
       }
     }
 
-    // Os vértices do padrão mantêm a geometria original fora da área de influência.
-    // Dentro dela, amostras em pixels de tela produzem a curvatura local.
-    const ys = new Set<number>([0, 1000]);
-    for (let y = 0; y < 1000; y += 260) {
-      for (const offset of [0, 78, 151, 260]) {
-        if (y + offset < 1000) ys.add(y + offset);
-      }
-    }
-    const start = Math.max(0, (this.y - RADIUS) * 1000 / height);
-    const end = Math.min(1000, (this.y + RADIUS) * 1000 / height);
-    const step = 12 * 1000 / height;
-    for (let y = start; y < end; y += step) ys.add(y);
-    if (start < end) ys.add(end);
-    const rows = [...ys].sort((a, b) => a - b).map((y) => {
-      const phase = y % 260;
-      const offset = phase < 78 ? 3 + 12 * phase / 78
-        : phase < 151 ? 15 - 10 * (phase - 78) / 73
-          : 5 - 2 * (phase - 151) / 109;
-      return { y, offset, screenY: y * height / 1000 };
-    });
-
     this.paths.forEach((path, index) => {
-      let d = '';
-      for (const row of rows) {
-        const x = index * 24 + row.offset;
-        const screenX = x * width / 1000;
-        const dx = this.x - screenX;
-        const dy = this.y - row.screenY;
+      const pontos = LINHAS_HERO[index].pontos;
+      const amostras: PontoLinha[] = [pontos[0]];
+      // Só subdivide segmentos que cruzam a área vertical do ponteiro.
+      for (let i = 1; i < pontos.length; i++) {
+        const a = pontos[i - 1];
+        const b = pontos[i];
+        const inicio = Math.max(a.y, (this.y - RADIUS) * 1000 / height);
+        const fim = Math.min(b.y, (this.y + RADIUS) * 1000 / height);
+        if (inicio < fim) {
+          const passos = Math.max(1, Math.ceil((fim - inicio) * height / 1000 / 12));
+          for (let j = 0; j <= passos; j++) {
+            const y = inicio + (fim - inicio) * j / passos;
+            if (y > a.y && y < b.y) {
+              amostras.push({ x: a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y), y });
+            }
+          }
+        }
+        amostras.push(b);
+      }
+      const deformados = amostras.map(({ x, y }) => {
+        const dx = this.x - x * width / 1000;
+        const dy = this.y - y * height / 1000;
         const distance = Math.hypot(dx, dy);
         const t = Math.max(0, 1 - distance / RADIUS);
         const influence = t * t * (3 - 2 * t) * this.strength;
-        const bentX = x + dx * influence * 0.34 * 1000 / width;
-        const bentY = row.y + dy * influence * 0.08 * 1000 / height;
-        d += `${d ? 'L' : 'M'}${bentX.toFixed(2)} ${bentY.toFixed(2)}`;
-      }
+        return { x: x + dx * influence * .34 * 1000 / width,
+          y: y + dy * influence * .08 * 1000 / height };
+      });
+      const d = caminhoLinha(deformados);
       if (path.getAttribute('d') !== d) path.setAttribute('d', d);
     });
   }

@@ -31,27 +31,37 @@
 .landing { overflow: clip; }
 @media (prefers-reduced-motion: no-preference) {
   .intro-revelando {
-    .hero-titulo {
-      animation: intro-titulo 480ms cubic-bezier(.23, 1, .32, 1) 130ms both;
+    .hero-titulo, .hero-contraste .hero-titulo, .hero-contraste-direita .hero-titulo {
+      animation: intro-titulo 780ms cubic-bezier(.3, .05, .3, 1) 180ms both;
     }
     .hero-acoes {
-      animation: intro-conteudo 450ms cubic-bezier(.23, 1, .32, 1) 190ms both;
+      animation: intro-conteudo 700ms cubic-bezier(.3, .05, .3, 1) 270ms both;
     }
-    .hero-faixa, .hero-seta-camada, .hero-legenda, .hero-borda, .hero-nota {
-      animation: intro-aparecer 450ms ease-out 100ms both;
+    .hero-faixa {
+      animation: intro-aparecer 850ms ease-in-out both;
+    }
+    .hero-faixa img {
+      animation: intro-imagem 950ms cubic-bezier(.3, .05, .3, 1) both;
+    }
+    .hero-seta-camada, .hero-legenda, .hero-borda, .hero-nota {
+      animation: intro-aparecer 680ms ease-in-out 280ms both;
     }
   }
   @keyframes intro-titulo {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    to { opacity: 1; transform: translateY(0); clip-path: polygon(0 0, 115% 0, 100% 100%, 0 100%); }
   }
   @keyframes intro-conteudo {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes intro-aparecer {
-    from { opacity: .65; }
+    from { opacity: 0; }
     to { opacity: 1; }
+  }
+  @keyframes intro-imagem {
+    from { transform: scale(1.04); }
+    to { transform: scale(1); }
   }
 }
 .secao, .rodape { max-width: 1600px; margin-inline: auto; }
@@ -125,7 +135,7 @@ h1, h2, h3, p, figure { margin: 0; }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 350ms ease;
+  transition: opacity 760ms cubic-bezier(.3, .05, .3, 1);
 }
 .hero-faixa img.ativa { opacity: 1; }
 .hero-faixa {
@@ -213,7 +223,7 @@ h1.hero-titulo, .hero-contraste, .hero-contraste-direita {
 }
 .principal:hover { background: #2458df; }
 .secundario { padding: 0 16px; border: 1px solid var(--linha); color: var(--texto); background: rgba(8, 10, 18, .7); }
-.principal, .secundario { transition: background-color 160ms ease, transform 160ms ease; }
+.principal, .secundario { transition: background-color 220ms ease-out, transform 220ms cubic-bezier(.22, 1, .36, 1); }
 .principal:active, .secundario:active { transform: scale(.98); }
 .hero-borda {
   position: absolute;

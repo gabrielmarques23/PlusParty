@@ -2,6 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit, Component, inject, input, NgZone, OnDestroy, output, PLATFORM_ID, signal,
 } from '@angular/core';
+import { LINHAS_HERO } from '../hero-lines.geometry';
 
 /** Abertura da landing. O progresso representa verificações concluídas. */
 @Component({
@@ -12,6 +13,7 @@ import {
   host: { '(document:keydown.escape)': 'pular()' },
 })
 export class LandingIntro implements AfterViewInit, OnDestroy {
+  protected readonly linhasHero = LINHAS_HERO;
   readonly imagem = input.required<string>();
   readonly progresso = signal(0);
   readonly saindo = signal(false);
@@ -135,7 +137,8 @@ export class LandingIntro implements AfterViewInit, OnDestroy {
         this.revelando.emit();
       });
       if (this.destruida) return;
-      this.saida = this.navegador!.setTimeout(() => this.finalizar(), 650);
+      // 180ms de compressão e preenchimento, 780ms de saída diagonal.
+      this.saida = this.navegador!.setTimeout(() => this.finalizar(), 1000);
     }, 100);
   }
 

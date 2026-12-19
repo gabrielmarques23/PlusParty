@@ -4,6 +4,7 @@ import {
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HeroLinesDirective } from './hero-lines.directive';
+import { LINHAS_HERO } from './hero-lines.geometry';
 import { LandingIntro } from './landing-intro/landing-intro';
 
 // A abertura pertence ao documento atual e reinicia em um novo carregamento.
@@ -17,6 +18,7 @@ const documentosVisitados = new WeakSet<Document>();
   styleUrls: ['./landing.scss', './landing-shell.scss'],
 })
 export class LandingPage implements AfterViewInit, OnDestroy {
+  protected readonly linhasHero = LINHAS_HERO;
   protected readonly lugares = [
     { nome: 'Neon Club', imagem: '/img/estabelecimentos/neon-club-480.webp', capa: '/img/estabelecimentos/neon-club-960.webp', tipo: 'Noite e música' },
     { nome: 'Skyline Rooftop', imagem: '/img/estabelecimentos/skyline-rooftop-480.webp', capa: '/img/estabelecimentos/skyline-rooftop-960.webp', tipo: 'Rooftop' },

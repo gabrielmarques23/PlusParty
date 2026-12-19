@@ -1,14 +1,20 @@
 <div class="intro" [class.saindo]="saindo()" [style.--carga]="progresso() + '%'">
   <div class="preenchimento" aria-hidden="true">
     <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
-      <defs>
-        <pattern id="intro-linhas" width="24" height="260" patternUnits="userSpaceOnUse">
-          <path d="M3 0 15 78 5 151 3 260" fill="none" stroke="#2F6BFF" stroke-width="1" vector-effect="non-scaling-stroke" />
-        </pattern>
-      </defs>
-      <path d="M0 0h1000v1000H0z" fill="url(#intro-linhas)" />
+      <g fill="none" stroke="#2F6BFF" stroke-width="1">
+        @for (linha of linhasHero; track $index) {
+          <path [attr.d]="linha.d" vector-effect="non-scaling-stroke" />
+        }
+      </g>
     </svg>
   </div>
+  <svg class="linhas-finais" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <g fill="none" stroke="#2F6BFF" stroke-width="1">
+      @for (linha of linhasHero; track $index) {
+        <path [attr.d]="linha.d" vector-effect="non-scaling-stroke" />
+      }
+    </g>
+  </svg>
   <div class="centro">
     <div class="identidade" role="img" aria-label="+party">
       <img src="/img/logo/plusparty-simbolo.png" alt="" width="256" height="256" />
