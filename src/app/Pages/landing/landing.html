@@ -3,7 +3,6 @@
     (revelando)="introRevelando.set(true)" (finalizada)="finalizarIntro()" />
 }
 <div class="landing" [class.intro-revelando]="introRevelando()" [attr.inert]="introAtiva() ? '' : null">
-<div class="landing" [class.intro-revelando]="introRevelando()" [attr.inert]="introAtiva() ? '' : null">
   <header class="barra">
     <a class="barra-marca" href="#inicio" aria-label="+party, início" [attr.inert]="menuAberto() ? '' : null" (click)="fecharMenu(false)">
       <img src="/img/logo/plusparty-simbolo.png" alt="" width="42" height="42" />
@@ -72,14 +71,14 @@
         <div class="hero-seta-camada hero-seta-direita" aria-hidden="true">
           <div class="hero-seta"><svg viewBox="0 0 150 144" fill="currentColor"><use href="#hero-seta-forma" /></svg></div>
         </div>
-        <div class="hero-acoes">
+        <div class="hero-acoes" [attr.inert]="controlesOcultos() ? '' : null">
           <p class="descricao">Descubra bares, faça seus pedidos e acompanhe a comanda pelo celular.</p>
           <div class="acoes-hero">
             <a class="principal" routerLink="/cliente/discovery">Explorar lugares <span aria-hidden="true">↗</span></a>
             <a class="secundario" href="#experiencia">Conhecer o +party <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        <div class="hero-nota" aria-live="polite">
+        <div class="hero-nota" aria-live="polite" [attr.inert]="controlesOcultos() ? '' : null">
           <span>0{{ cena() + 1 }} / 0{{ lugares.length }}</span>
           <strong>{{ lugares[cena()].nome }}</strong>
           <div class="hero-cenas" role="group" aria-label="Cenas do destaque">
@@ -92,15 +91,19 @@
     </section>
 
     <section class="experiencia secao" id="experiencia" aria-labelledby="titulo-experiencia" tabindex="-1">
-      <p class="sobretitulo"><span class="ponto"></span> A EXPERIÊNCIA</p>
-      <div class="intro">
-        <h2 id="titulo-experiencia">Da descoberta<br />à última rodada.</h2>
-        <p>Uma forma simples de aproveitar o bar. Tudo o que você precisa fica na palma da mão.</p>
-      </div>
-      <div class="etapas">
-        <article><span class="numero">01</span><h3>Descubra</h3><p>Encontre bares e veja seus cardápios antes de sair.</p></article>
-        <article><span class="numero">02</span><h3>Peça</h3><p>Abra sua comanda e envie pedidos pelo celular.</p></article>
-        <article><span class="numero">03</span><h3>Acompanhe</h3><p>Veja seus pedidos e consulte a conta no app.</p></article>
+      <div class="experiencia-palco">
+        <div class="experiencia-conteudo">
+          <p class="sobretitulo"><span class="ponto"></span> A EXPERIÊNCIA</p>
+          <div class="intro">
+            <h2 id="titulo-experiencia">Da descoberta<br />à última rodada.</h2>
+            <p>Uma forma simples de aproveitar o bar. Tudo o que você precisa fica na palma da mão.</p>
+          </div>
+          <div class="etapas">
+            <article><span class="numero">01</span><h3>Descubra</h3><p>Encontre bares e veja seus cardápios antes de sair.</p></article>
+            <article><span class="numero">02</span><h3>Peça</h3><p>Abra sua comanda e envie pedidos pelo celular.</p></article>
+            <article><span class="numero">03</span><h3>Acompanhe</h3><p>Veja seus pedidos e consulte a conta no app.</p></article>
+          </div>
+        </div>
       </div>
     </section>
 
