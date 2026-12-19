@@ -82,7 +82,7 @@ h1, h2, h3, p, figure { margin: 0; }
 // A faixa e o recorte do título compartilham a mesma geometria.
 .hero {
   position: relative;
-  height: 180svh;
+  height: 215svh;
   background: var(--fundo);
 }
 .hero-palco {
@@ -90,11 +90,11 @@ h1, h2, h3, p, figure { margin: 0; }
   --abertura: 0;
   --visibilidade-texto: clamp(0, calc(1 - var(--abertura) * 2.2), 1);
   --deslocamento: calc(var(--progresso) * 8%);
-  --esquerda-topo: 31%;
-  --esquerda-meio: 29%;
-  --esquerda-base: 51%;
-  --direita-inicio: 65%;
-  --direita-fim: 83%;
+  --esquerda-topo: 32%;
+  --esquerda-meio: 28%;
+  --esquerda-base: 61%;
+  --direita-inicio: 51%;
+  --direita-fim: 85%;
   --fechamento: calc(1 - var(--abertura));
   --direita-topo: calc(100% - (100% - var(--direita-inicio) + var(--deslocamento)) * var(--fechamento));
   --direita-base: calc(100% - (100% - var(--direita-fim) + var(--deslocamento)) * var(--fechamento));
@@ -313,7 +313,7 @@ h1.hero-titulo, .hero-contraste, .hero-contraste-direita {
   z-index: 4;
   pointer-events: none;
   max-width: none;
-  height: 200svh;
+  height: 245svh;
   margin-top: -100svh;
   padding: 0;
 }
@@ -321,6 +321,7 @@ h1.hero-titulo, .hero-contraste, .hero-contraste-direita {
   pointer-events: auto;
   position: sticky;
   top: 0;
+  translate: 0 calc(-1 * var(--experiencia-antecipacao, 0px));
   display: flex;
   align-items: center;
   height: 100svh;
@@ -337,12 +338,13 @@ h1.hero-titulo, .hero-contraste, .hero-contraste-direita {
   max-width: 1600px;
   margin-inline: auto;
   padding: clamp(55px, 7vw, 115px) var(--margem);
-  transform: translateX(calc((.5 - var(--experiencia-percurso)) * 80px));
+  opacity: clamp(0, calc((var(--experiencia-entrada) - .15) * 1.5), 1);
+  transform: translateX(calc((.5 - var(--experiencia-percurso)) * 80px + (1 - var(--experiencia-entrada)) * 24px));
 }
 @media (max-width: 600px), (prefers-reduced-motion: reduce) {
   .experiencia.secao { height: auto; margin-top: 0; }
-  .experiencia-palco { position: relative; height: auto; clip-path: none; }
-  .experiencia-conteudo { transform: none; }
+  .experiencia-palco { position: relative; height: auto; clip-path: none; translate: none; }
+  .experiencia-conteudo { transform: none; opacity: 1; }
   h1.hero-titulo, .hero-contraste .hero-titulo, .hero-contraste-direita .hero-titulo { translate: none; }
 }
 .intro { display: flex; justify-content: space-between; align-items: end; gap: 22px; }
@@ -403,6 +405,7 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .hero-seta { width: clamp(64px, 8vw, 120px); }
 }
 @media (max-width: 600px) {
+  .hero { height: 180svh; }
   .hero-palco {
     top: 64px;
     height: calc(100svh - 64px);

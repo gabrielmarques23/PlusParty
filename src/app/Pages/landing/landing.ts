@@ -36,11 +36,17 @@ export class LandingPage implements AfterViewInit, OnDestroy {
   private quadro = 0;
   private aberturaAtual = 0;
   private instanteAbertura = 0;
+  private entradaExperienciaAtual = 0;
+  private instanteEntrada = 0;
   private quadroDestino = 0;
   private navegador: Window | null = null;
   private movimentoReduzido: MediaQueryList | null = null;
   private experiencia: HTMLElement | null = null;
   private overflowAnterior: string | null = null;
+
+  private get fimCenas(): number {
+    return this.navegador && this.navegador.innerWidth <= 600 ? .7 : .4;
+  }
 
   constructor(
     private readonly zona: NgZone,
@@ -160,12 +166,12 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     const progresso = Math.min(1, Math.max(0, (topoFixo - secao.getBoundingClientRect().top) / percurso));
     palco.style.setProperty('--progresso', String(progresso));
     // A foto começa a abrir durante a rolagem e acompanha o alvo com suavização.
-    const fimCenas = .7;
-    const aberturaLinear = Math.min(1, Math.max(0, (progresso - .2) / .48));
+    const fimAbertura = this.navegador.innerWidth > 600 ? .49 : .68;
+    const aberturaLinear = Math.min(1, Math.max(0, (progresso - .2) / (fimAbertura - .2)));
     const alvo = aberturaLinear ** 3 * (aberturaLinear * (aberturaLinear * 6 - 15) + 10);
     const agora = this.navegador.performance.now();
     const intervalo = this.instanteAbertura ? Math.min(50, agora - this.instanteAbertura) : 16;
-    const mistura = 1 - Math.exp(-intervalo / 140);
+    const mistura = 1 - Math.exp(-intervalo / 210);
     this.aberturaAtual += (alvo - this.aberturaAtual) * mistura;
     if (Math.abs(alvo - this.aberturaAtual) < .001) {
       this.aberturaAtual = alvo;
@@ -178,7 +184,7 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     if (this.controlesOcultos() !== (this.aberturaAtual >= .45)) {
       this.zona.run(() => this.controlesOcultos.set(this.aberturaAtual >= .45));
     }
-    const atual = Math.min(this.lugares.length - 1, Math.floor(progresso / fimCenas * this.lugares.length));
+    const atual = Math.min(this.lugares.length - 1, Math.floor(progresso / this.fimCenas * this.lugares.length));
     if (atual !== this.cena()) this.zona.run(() => this.cena.set(atual));
     this.atualizarExperiencia();
   }
@@ -190,17 +196,32 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     if (!secao || !janela || !palco) return;
     const estilo = janela.getComputedStyle(palco);
     if (this.movimentoReduzido?.matches || estilo.position !== 'sticky') {
+      this.entradaExperienciaAtual = 0;
+      this.instanteEntrada = 0;
       secao.style.removeProperty('--experiencia-entrada');
       secao.style.removeProperty('--experiencia-percurso');
+      secao.style.removeProperty('--experiencia-antecipacao');
       return;
     }
     const topo = Number.parseFloat(estilo.top) || 0;
     const distancia = secao.getBoundingClientRect().top - topo;
+    secao.style.setProperty('--experiencia-antecipacao', `${Math.min(janela.innerHeight * .18, Math.max(0, distancia))}px`);
     const entradaBruta = Math.min(1, Math.max(0, 1 - distancia / (janela.innerHeight * .18)));
     // Retarda a borda enquanto a foto abre, preservando o destino ao fixar a seção.
     const entrada = entradaBruta ** (1 + 3 * (1 - this.aberturaAtual));
+    const alvo = entrada ** 3 * (entrada * (entrada * 6 - 15) + 10);
+    const agora = janela.performance.now();
+    const intervalo = this.instanteEntrada ? Math.min(50, agora - this.instanteEntrada) : 16;
+    this.entradaExperienciaAtual += (alvo - this.entradaExperienciaAtual) * (1 - Math.exp(-intervalo / 260));
+    if (Math.abs(alvo - this.entradaExperienciaAtual) < .001 || distancia < -janela.innerHeight * .15) {
+      this.entradaExperienciaAtual = alvo;
+      this.instanteEntrada = 0;
+    } else {
+      this.instanteEntrada = agora;
+      this.agendar();
+    }
     const percurso = Math.min(1, Math.max(0, -distancia / Math.max(1, secao.offsetHeight - palco.offsetHeight)));
-    secao.style.setProperty('--experiencia-entrada', String(entrada * entrada * (3 - 2 * entrada)));
+    secao.style.setProperty('--experiencia-entrada', String(this.entradaExperienciaAtual));
     secao.style.setProperty('--experiencia-percurso', String(percurso));
   }
 
@@ -216,7 +237,7 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     const percurso = secao.offsetHeight - palco.offsetHeight;
     const topoFixo = Number.parseFloat(estilo.top) || 0;
     const inicio = this.navegador.scrollY + secao.getBoundingClientRect().top - topoFixo;
-    this.navegador.scrollTo({ top: inicio + percurso * (.7 * indice / this.lugares.length + (indice ? .01 : 0)), behavior: 'smooth' });
+    this.navegador.scrollTo({ top: inicio + percurso * (this.fimCenas * indice / this.lugares.length + (indice ? .01 : 0)), behavior: 'smooth' });
   }
 
   ngOnDestroy(): void {
