@@ -4,11 +4,15 @@ import {
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HeroLinesDirective } from './hero-lines.directive';
+import { LandingIntro } from './landing-intro/landing-intro';
+
+// A abertura pertence ao documento atual e reinicia em um novo carregamento.
+const documentosVisitados = new WeakSet<Document>();
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, HeroLinesDirective],
+  imports: [RouterLink, HeroLinesDirective, LandingIntro],
   templateUrl: './landing.html',
   styleUrls: ['./landing.scss', './landing-shell.scss'],
 })
@@ -19,6 +23,8 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     { nome: 'Vinil Bar', imagem: '/img/estabelecimentos/vinil-bar-480.webp', capa: '/img/estabelecimentos/vinil-bar-960.webp', tipo: 'Bar e música' },
   ];
   protected readonly cena = signal(0);
+  protected readonly introAtiva = signal(false);
+  protected readonly introRevelando = signal(false);
   protected readonly menuAberto = signal(false);
   @ViewChild('botaoMenu') private botaoMenu!: ElementRef<HTMLButtonElement>;
   @ViewChild('menuLinks') private menuLinks!: ElementRef<HTMLElement>;
@@ -32,7 +38,20 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     private readonly zona: NgZone,
     @Inject(PLATFORM_ID) private readonly plataforma: object,
     @Inject(DOCUMENT) private readonly documento: Document,
-  ) {}
+  ) {
+    if (!isPlatformBrowser(this.plataforma) || !this.documento.defaultView) return;
+    const destino = this.documento.defaultView.location.hash;
+    const primeiraEntrada = !documentosVisitados.has(this.documento);
+    documentosVisitados.add(this.documento);
+    this.introAtiva.set(primeiraEntrada && destino !== '#experiencia' && destino !== '#lugares');
+  }
+
+  protected finalizarIntro(): void {
+    this.introAtiva.set(false);
+    this.introRevelando.set(false);
+  }
+
+
 
   protected alternarMenu(): void {
     if (!this.navegador) return;

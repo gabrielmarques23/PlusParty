@@ -1,4 +1,9 @@
-<div class="landing">
+@if (introAtiva()) {
+  <app-landing-intro [imagem]="lugares[0].capa"
+    (revelando)="introRevelando.set(true)" (finalizada)="finalizarIntro()" />
+}
+<div class="landing" [class.intro-revelando]="introRevelando()" [attr.inert]="introAtiva() ? '' : null">
+<div class="landing" [class.intro-revelando]="introRevelando()" [attr.inert]="introAtiva() ? '' : null">
   <header class="barra">
     <a class="barra-marca" href="#inicio" aria-label="+party, início" [attr.inert]="menuAberto() ? '' : null" (click)="fecharMenu(false)">
       <img src="/img/logo/plusparty-simbolo.png" alt="" width="42" height="42" />

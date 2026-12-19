@@ -29,6 +29,32 @@
   color: var(--texto);
 }
 .landing { overflow: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro-revelando {
+    .hero-titulo {
+      animation: intro-titulo 480ms cubic-bezier(.23, 1, .32, 1) 130ms both;
+    }
+    .hero-acoes {
+      animation: intro-conteudo 450ms cubic-bezier(.23, 1, .32, 1) 190ms both;
+    }
+    .hero-faixa, .hero-seta-camada, .hero-legenda, .hero-borda, .hero-nota {
+      animation: intro-aparecer 450ms ease-out 100ms both;
+    }
+  }
+  @keyframes intro-titulo {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes intro-conteudo {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes intro-aparecer {
+    from { opacity: .65; }
+    to { opacity: 1; }
+  }
+}
+
 .secao, .rodape { max-width: 1600px; margin-inline: auto; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 3px solid #90b5ff; outline-offset: 5px; }
