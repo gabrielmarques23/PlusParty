@@ -15,6 +15,7 @@ import { Component, input } from '@angular/core';
   styles: `
     :host {
       display: inline-flex;
+      text-decoration: none;
     }
 
     .marca {
@@ -33,6 +34,14 @@ import { Component, input } from '@angular/core';
       justify-content: center;
     }
 
+    .marca > span {
+      color: #fff;
+      font-weight: 400;
+      font-style: normal;
+      letter-spacing: normal;
+      text-decoration: none;
+    }
+
     img {
       display: block;
       width: 36%;
@@ -43,5 +52,5 @@ import { Component, input } from '@angular/core';
 })
 export class Logo {
   readonly largura = input(160);
-  readonly integrarSimbolo = input(false);
+  readonly integrarSimbolo = input(true);
 }

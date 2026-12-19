@@ -196,6 +196,7 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
 // O logo só existe no menu lateral do desktop.
 .marca {
   display: none;
+  text-decoration: none;
 }
 
 // Nas telas que não têm barra inferior no mobile (perfil do bar, comanda…),
