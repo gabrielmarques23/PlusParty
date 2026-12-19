@@ -55,3 +55,12 @@ button, input, textarea, select {
   outline: 2px solid var(--brand-blue-light);
   outline-offset: 3px;
 }
+
+/* Oculta a barra de rolagem da página, mantendo a rolagem disponível. */
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
