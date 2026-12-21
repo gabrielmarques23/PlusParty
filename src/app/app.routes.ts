@@ -168,7 +168,7 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     canActivate: [inicioGuard],
-    title: '+party | Sua noite, sem complicação',
+    title: '+party',
     loadComponent: () => import('./Pages/landing/landing').then((m) => m.LandingPage),
   },
   {
