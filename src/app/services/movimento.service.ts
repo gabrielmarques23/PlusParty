@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { formatarReais } from '../dinheiro';
 import {
   AlertaGerente,
   ComandaResumo,
@@ -486,7 +487,7 @@ function calcularAlertas(
     const numero = numeros.get(linha.id)!;
     const local = linha.mesa ? `Mesa ${linha.mesa}` : 'Balcão';
     const cliente = nomeDoCliente(linha);
-    const total = moeda(totalDaComanda(linha));
+    const total = formatarReais(totalDaComanda(linha));
 
     if (linha.status === 'aguardando_pagamento') {
       const minutos = minutosDesde(linha.fechada_em ?? linha.criada_em);
@@ -678,10 +679,6 @@ function duracao(minutos: number): string {
   return resto ? `${horas}h${String(resto).padStart(2, '0')}` : `${horas}h`;
 }
 
-function moeda(valor: number): string {
-  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
-
 /** Parte de um todo em porcentagem inteira, limitada a 100. Sem todo, é zero. */
 function percentual(parte: number, todo: number): number {
   if (todo <= 0) return 0;
@@ -706,7 +703,7 @@ export interface ItemNaoRecebidoAlerta {
 /** Item não servido e tirado da conta: o gerente vê o valor e o motivo do cliente. */
 export function alertasDeItemNaoRecebido(itens: ItemNaoRecebidoAlerta[]): AlertaGerente[] {
   return itens.map((item) => {
-    const valor = (item.quantidade * item.preco_unitario).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const valor = formatarReais(item.quantidade * item.preco_unitario);
     return {
       id: `nao-recebido-${item.id}`,
       tipo: 'item_nao_recebido' as const,

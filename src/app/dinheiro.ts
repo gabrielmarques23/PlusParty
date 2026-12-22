@@ -5,3 +5,7 @@ export function lerEntrada(texto: string): number | null | 'invalida' {
   const valor = Number(limpo);
   return Number.isFinite(valor) && valor >= 0 ? valor : 'invalida';
 }
+
+export function formatarReais(valor: number): string {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}

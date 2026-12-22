@@ -28,6 +28,7 @@ import { Carregando } from '../../components/carregando/carregando';
 import { Logo } from '../../components/logo/logo';
 import { NavAtendente } from '../../components/nav-atendente/nav-atendente';
 import { normalizarMesa } from '../../mesa';
+import { formatarReais } from '../../dinheiro';
 import { telaDesktop } from '../../tela';
 import { duracaoEspera, minutosDesde, relogio } from '../../tempo';
 
@@ -483,7 +484,7 @@ export class AtendenteComandas implements OnInit {
     if (acao === 'liberar') return comanda.cliente;
     const local = `${this.rotuloLocal(comanda)} · ${comanda.cliente}`;
     if (acao !== 'pagar') return local;
-    const valor = comanda.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const valor = formatarReais(comanda.total);
     return `${local} · ${valor}`;
   }
 
