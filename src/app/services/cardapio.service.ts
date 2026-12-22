@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CardapioAgrupado, Item, ItemCarrinho } from '../models';
+import { CardapioAgrupado, Item } from '../models';
 import { SupabaseService } from './supabase.service';
 
 /** O cardápio de um bar junto com o nome dele, como a tela de cardápio mostra. */
@@ -51,9 +51,5 @@ export class CardapioService {
       (grupos[item.categoria] ??= []).push(item);
     }
     return grupos;
-  }
-
-  calcularTotalCarrinho(carrinho: ItemCarrinho[]): number {
-    return carrinho.reduce((total, { item, quantidade }) => total + item.preco * quantidade, 0);
   }
 }
