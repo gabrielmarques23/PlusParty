@@ -13,6 +13,7 @@ describe('gerenteGuard', () => {
   });
 
   async function rodarGuard(tipo: TipoPerfil | null): Promise<true | string> {
+    vi.spyOn(TestBed.inject(AuthService), 'sessaoValida').mockResolvedValue(tipo !== null);
     vi.spyOn(TestBed.inject(AuthService), 'buscarTipoAtual').mockResolvedValue(tipo);
 
     const resultado = await TestBed.runInInjectionContext(() =>

@@ -7,7 +7,7 @@ export const authGuard: CanActivateFn = async (_rota, estado) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (await authService.usuarioAtual()) return true;
+  if (await authService.sessaoValida()) return true;
 
   return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url } });
 };
