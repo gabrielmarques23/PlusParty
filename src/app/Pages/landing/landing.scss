@@ -82,7 +82,7 @@ h1, h2, h3, p, figure { margin: 0; }
 // A faixa e o recorte do título compartilham a mesma geometria.
 .hero {
   position: relative;
-  height: 215svh;
+  height: 200svh;
   background: var(--fundo);
 }
 .hero-palco {
@@ -308,29 +308,36 @@ h1.hero-titulo, .hero-contraste, .hero-contraste-direita {
 .secao { padding: clamp(55px, 7vw, 115px) var(--margem); }
 .experiencia.secao {
   --experiencia-entrada: 0;
-  --experiencia-percurso: .5;
   position: relative;
   z-index: 4;
   pointer-events: none;
   max-width: none;
-  height: 245svh;
-  margin-top: -100svh;
+  height: 200svh;
+  margin-top: -200svh;
+  scroll-margin-top: -90svh;
   padding: 0;
 }
 .experiencia-palco {
-  pointer-events: auto;
+  --borda-topo: calc(100% - var(--experiencia-entrada) * 115%);
+  --borda-base: calc(100% - var(--experiencia-entrada) * 100%);
+  pointer-events: none;
   position: sticky;
   top: 0;
-  translate: 0 calc(-1 * var(--experiencia-antecipacao, 0px));
   display: flex;
   align-items: center;
   height: 100svh;
   overflow: hidden;
-  background: var(--bg-surface);
+}
+.experiencia-painel {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-primary);
   clip-path: polygon(
-    calc(100% - var(--experiencia-entrada) * 115%) 0,
-    100% 0, 100% 100%,
-    calc(100% - var(--experiencia-entrada) * 100%) 100%
+    var(--borda-topo) 0, 100% 0, 100% 100%, var(--borda-base) 100%
   );
 }
 .experiencia-conteudo {
@@ -338,14 +345,27 @@ h1.hero-titulo, .hero-contraste, .hero-contraste-direita {
   max-width: 1600px;
   margin-inline: auto;
   padding: clamp(55px, 7vw, 115px) var(--margem);
-  opacity: clamp(0, calc((var(--experiencia-entrada) - .15) * 1.5), 1);
-  transform: translateX(calc((.5 - var(--experiencia-percurso)) * 80px + (1 - var(--experiencia-entrada)) * 24px));
 }
 @media (max-width: 600px), (prefers-reduced-motion: reduce) {
-  .experiencia.secao { height: auto; margin-top: 0; }
-  .experiencia-palco { position: relative; height: auto; clip-path: none; translate: none; }
-  .experiencia-conteudo { transform: none; opacity: 1; }
   h1.hero-titulo, .hero-contraste .hero-titulo, .hero-contraste-direita .hero-titulo { translate: none; }
+}
+@media (max-width: 600px) {
+  .experiencia.secao { scroll-margin-top: calc(64px - 90svh); }
+  .experiencia-palco { top: 64px; height: calc(100svh - 64px); }
+  .experiencia-conteudo { padding: 16px var(--margem); }
+  .experiencia .intro { align-items: start; gap: 8px; }
+  .experiencia h2 { font-size: clamp(30px, 8vw, 42px); }
+  .experiencia .sobretitulo { margin-bottom: 12px; }
+  .experiencia .etapas { margin-top: 14px; gap: 8px; }
+  .experiencia .etapas article { padding: 10px 14px; }
+  .experiencia .numero { margin-bottom: 4px; }
+  .experiencia h3 { font-size: 19px; margin-bottom: 4px; }
+  .experiencia .etapas p, .experiencia .intro p { font-size: 14px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 520px) {
+  .experiencia.secao { height: auto; margin-top: 0; scroll-margin-top: 0; }
+  .experiencia-palco { position: relative; top: auto; height: auto; }
+  .experiencia-painel { height: auto; clip-path: none; }
 }
 .intro { display: flex; justify-content: space-between; align-items: end; gap: 22px; }
 h2 { font-size: clamp(40px, 5.4vw, 88px); line-height: 1.02; }
@@ -405,7 +425,7 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .hero-seta { width: clamp(64px, 8vw, 120px); }
 }
 @media (max-width: 600px) {
-  .hero { height: 180svh; }
+  .hero { height: 200svh; }
   .hero-palco {
     top: 64px;
     height: calc(100svh - 64px);

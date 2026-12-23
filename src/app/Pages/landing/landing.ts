@@ -186,10 +186,10 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     }
     const atual = Math.min(this.lugares.length - 1, Math.floor(progresso / this.fimCenas * this.lugares.length));
     if (atual !== this.cena()) this.zona.run(() => this.cena.set(atual));
-    this.atualizarExperiencia();
+    this.atualizarExperiencia(progresso);
   }
 
-  private atualizarExperiencia(): void {
+  private atualizarExperiencia(progresso = 0): void {
     const secao = this.experiencia;
     const janela = this.navegador;
     const palco = secao?.querySelector<HTMLElement>('.experiencia-palco');
@@ -203,26 +203,23 @@ export class LandingPage implements AfterViewInit, OnDestroy {
       secao.style.removeProperty('--experiencia-antecipacao');
       return;
     }
-    const topo = Number.parseFloat(estilo.top) || 0;
-    const distancia = secao.getBoundingClientRect().top - topo;
-    secao.style.setProperty('--experiencia-antecipacao', `${Math.min(janela.innerHeight * .18, Math.max(0, distancia))}px`);
-    const entradaBruta = Math.min(1, Math.max(0, 1 - distancia / (janela.innerHeight * .18)));
-    // Retarda a borda enquanto a foto abre, preservando o destino ao fixar a seção.
-    const entrada = entradaBruta ** (1 + 3 * (1 - this.aberturaAtual));
+    // O painel começa a entrar quando a foto já está se abrindo.
+    const entrada = Math.min(1, Math.max(0, (progresso - .38) / .52));
     const alvo = entrada ** 3 * (entrada * (entrada * 6 - 15) + 10);
     const agora = janela.performance.now();
     const intervalo = this.instanteEntrada ? Math.min(50, agora - this.instanteEntrada) : 16;
     this.entradaExperienciaAtual += (alvo - this.entradaExperienciaAtual) * (1 - Math.exp(-intervalo / 260));
-    if (Math.abs(alvo - this.entradaExperienciaAtual) < .001 || distancia < -janela.innerHeight * .15) {
+    if (progresso >= 1) {
+      this.entradaExperienciaAtual = 1;
+      this.instanteEntrada = 0;
+    } else if (Math.abs(alvo - this.entradaExperienciaAtual) < .001) {
       this.entradaExperienciaAtual = alvo;
       this.instanteEntrada = 0;
     } else {
       this.instanteEntrada = agora;
       this.agendar();
     }
-    const percurso = Math.min(1, Math.max(0, -distancia / Math.max(1, secao.offsetHeight - palco.offsetHeight)));
     secao.style.setProperty('--experiencia-entrada', String(this.entradaExperienciaAtual));
-    secao.style.setProperty('--experiencia-percurso', String(percurso));
   }
 
   protected irParaCena(indice: number): void {
