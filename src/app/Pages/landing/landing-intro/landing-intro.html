@@ -1,0 +1,27 @@
+<div class="intro" [class.saindo]="saindo()" [style.--carga]="progresso() + '%'">
+  <div class="preenchimento" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <g fill="none" stroke="#2F6BFF" stroke-width="1">
+        @for (linha of linhasHero; track $index) {
+          <path [attr.d]="linha.d" vector-effect="non-scaling-stroke" />
+        }
+      </g>
+    </svg>
+  </div>
+  <svg class="linhas-finais" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <g fill="none" stroke="#2F6BFF" stroke-width="1">
+      @for (linha of linhasHero; track $index) {
+        <path [attr.d]="linha.d" vector-effect="non-scaling-stroke" />
+      }
+    </g>
+  </svg>
+  <div class="centro">
+    <div class="identidade" role="img" aria-label="+party">
+      <img src="/img/logo/plusparty-simbolo.png" alt="" width="256" height="256" />
+      <span aria-hidden="true">arty</span>
+    </div>
+    <div class="rotulos" aria-hidden="true"><span>Carregando</span><span>{{ progresso() }}%</span></div>
+  </div>
+  <span class="estado" role="status">Carregando +party</span>
+  <button class="pular" type="button" (click)="pular()">Pular</button>
+</div>

@@ -1,0 +1,132 @@
+@if (introAtiva()) {
+  <app-landing-intro [imagem]="lugares[0].capa"
+    (revelando)="introRevelando.set(true)" (finalizada)="finalizarIntro()" />
+}
+<div class="landing" [class.intro-revelando]="introRevelando()" [attr.inert]="introAtiva() ? '' : null">
+  <header class="barra">
+    <a class="barra-marca" href="#inicio" aria-label="+party, início" [attr.inert]="menuAberto() ? '' : null" (click)="fecharMenu(false)">
+      <img src="/img/logo/plusparty-simbolo.png" alt="" width="42" height="42" />
+      <span>arty</span>
+    </a>
+    <button #botaoMenu class="barra-botao" type="button" [class.ativo]="menuAberto()"
+      [attr.aria-expanded]="menuAberto()" aria-controls="menu-principal"
+      [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'" (click)="alternarMenu()">
+      <span></span><span></span>
+    </button>
+    <a class="barra-rolagem" href="#experiencia" [attr.inert]="menuAberto() ? '' : null">Rolar para explorar ↓</a>
+  </header>
+
+  <div id="menu-principal" class="menu-painel" [class.aberto]="menuAberto()"
+    [attr.inert]="menuAberto() ? null : ''" [attr.aria-hidden]="!menuAberto()">
+    <div class="menu-foto" aria-hidden="true"><img src="/img/estabelecimentos/skyline-rooftop-960.webp" alt="" /></div>
+    <nav #menuLinks class="menu-links" aria-label="Menu principal">
+      <a href="#inicio" (click)="irSecao('inicio')"><small>01</small> Início</a>
+      <a href="#experiencia" (click)="irSecao('experiencia')"><small>02</small> Experiência</a>
+      <a href="#lugares" (click)="irSecao('lugares')"><small>03</small> Lugares</a>
+      <a routerLink="/login" (click)="fecharMenu(true)"><small>04</small> Entrar</a>
+      <a routerLink="/login" [queryParams]="{ modo: 'cadastro' }" (click)="fecharMenu(true)"><small>05</small> Criar conta</a>
+    </nav>
+  </div>
+
+  <div class="area-conteudo" [attr.inert]="menuAberto() ? '' : null">
+  <main>
+    <section class="hero" id="inicio" #heroScroll aria-labelledby="titulo" tabindex="-1">
+      <div class="hero-palco" #heroPalco>
+        <div class="hero-lateral" aria-hidden="true">
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" [appHeroLines]="heroPalco">
+            <g data-hero-lines-base fill="none" stroke="#2F6BFF" stroke-width="1">
+              @for (linha of linhasHero; track $index) {
+                <path [attr.d]="linha.d" vector-effect="non-scaling-stroke" />
+              }
+            </g>
+          </svg>
+        </div>
+        <div class="hero-faixa" aria-hidden="true">
+          @for (lugar of lugares; track lugar.nome; let i = $index) {
+            <img [src]="lugar.capa" [class.ativa]="cena() === i" alt="" width="960" height="540" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+          }
+        </div>
+        <p class="hero-legenda"><span class="ponto"></span> COMANDA DIGITAL · +PARTY</p>
+        <p class="hero-borda"><span>GUIA NOTURNO</span><strong>+party</strong></p>
+        <h1 id="titulo" class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></h1>
+        <div class="hero-contraste" aria-hidden="true"><div class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></div></div>
+        <div class="hero-contraste-direita" aria-hidden="true"><div class="hero-titulo"><span class="linha-um">Sua noite,</span><span class="linha-dois">sem complicação.</span></div></div>
+        <div class="hero-seta-camada" aria-hidden="true">
+          <div class="hero-seta">
+            <svg viewBox="0 0 150 144" fill="currentColor">
+              <defs>
+                <symbol id="hero-seta-forma" viewBox="0 0 150 144">
+                  <path d="M0 56 118 58 130 72 118 88 2 90Z" />
+                  <path d="M61 0 149 57 150 89 61 144 48 112 118 88 118 58 47 34Z" />
+                </symbol>
+              </defs>
+              <use href="#hero-seta-forma" />
+            </svg>
+          </div>
+        </div>
+        <div class="hero-seta-camada hero-seta-foto" aria-hidden="true">
+          <div class="hero-seta"><svg viewBox="0 0 150 144" fill="currentColor"><use href="#hero-seta-forma" /></svg></div>
+        </div>
+        <div class="hero-seta-camada hero-seta-direita" aria-hidden="true">
+          <div class="hero-seta"><svg viewBox="0 0 150 144" fill="currentColor"><use href="#hero-seta-forma" /></svg></div>
+        </div>
+        <div class="hero-acoes" [attr.inert]="controlesOcultos() ? '' : null">
+          <p class="descricao">Descubra bares, faça seus pedidos e acompanhe a comanda pelo celular.</p>
+          <div class="acoes-hero">
+            <a class="principal" routerLink="/cliente/discovery">Explorar lugares <span aria-hidden="true">↗</span></a>
+            <a class="secundario" href="#experiencia">Conhecer o +party <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="hero-nota" aria-live="polite" [attr.inert]="controlesOcultos() ? '' : null">
+          <span>0{{ cena() + 1 }} / 0{{ lugares.length }}</span>
+          <strong>{{ lugares[cena()].nome }}</strong>
+          <div class="hero-cenas" role="group" aria-label="Cenas do destaque">
+            @for (lugar of lugares; track lugar.nome; let i = $index) {
+              <button type="button" [class.ativa]="cena() === i" [attr.aria-label]="'Mostrar ' + lugar.nome" [attr.aria-current]="cena() === i ? 'true' : null" (click)="irParaCena(i)"><span></span></button>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="experiencia secao" id="experiencia" aria-labelledby="titulo-experiencia" tabindex="-1">
+      <div class="experiencia-palco">
+        <div class="experiencia-painel">
+        <div class="experiencia-conteudo">
+          <p class="sobretitulo"><span class="ponto"></span> A EXPERIÊNCIA</p>
+          <div class="intro">
+            <h2 id="titulo-experiencia">Da descoberta<br />à última rodada.</h2>
+            <p>Uma forma simples de aproveitar o bar. Tudo o que você precisa fica na palma da mão.</p>
+          </div>
+          <div class="etapas">
+            <article><span class="numero">01</span><h3>Descubra</h3><p>Encontre bares e veja seus cardápios antes de sair.</p></article>
+            <article><span class="numero">02</span><h3>Peça</h3><p>Abra sua comanda e envie pedidos pelo celular.</p></article>
+            <article><span class="numero">03</span><h3>Acompanhe</h3><p>Veja seus pedidos e consulte a conta no app.</p></article>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lugares secao" id="lugares" aria-labelledby="titulo-lugares" tabindex="-1">
+      <p class="sobretitulo"><span class="ponto"></span> LUGARES</p>
+      <div class="intro">
+        <h2 id="titulo-lugares">Encontre seu clima.</h2>
+        <a class="secundario" routerLink="/cliente/discovery">Ver lugares <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="galeria">
+        @for (lugar of lugares; track lugar.nome) {
+          <figure>
+            <img [src]="lugar.imagem" alt="" width="480" height="300" loading="lazy" />
+            <figcaption><strong>{{ lugar.nome }}</strong><span>{{ lugar.tipo }}</span></figcaption>
+          </figure>
+        }
+      </div>
+    </section>
+  </main>
+  <footer class="rodape">
+    <span>+party · Sua noite, sem complicação.</span>
+    <nav aria-label="Documentos"><a routerLink="/privacidade">Privacidade</a><a routerLink="/termos">Termos de uso</a></nav>
+  </footer>
+  </div>
+</div>

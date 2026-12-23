@@ -163,13 +163,13 @@ export const routes: Routes = [
     redirectTo: 'cliente/discovery',
     pathMatch: 'full',
   },
-  // A raiz e endereços desconhecidos: quem já está logado vai para a própria
-  // tela inicial; visitante, para o login (inicioGuard).
+  // A raiz apresenta o +party aos visitantes; quem já está logado segue para sua área.
   {
     path: '',
     pathMatch: 'full',
     canActivate: [inicioGuard],
-    children: [],
+    title: '+party',
+    loadComponent: () => import('./Pages/landing/landing').then((m) => m.LandingPage),
   },
   {
     path: '**',

@@ -163,12 +163,6 @@ export class ComandaService {
     return ((data ?? []) as EsperaNaFila[])[0] ?? null;
   }
 
-  /** A conta fechada que o cliente ainda não pagou; null se não há. */
-  async buscarContaPendente(): Promise<ContaPendente | null> {
-    const ativa = await this.buscarComandaAtiva();
-    return ativa?.status === 'aguardando_pagamento' ? this.paraContaPendente(ativa) : null;
-  }
-
   /** Decide o que fazer com a comanda ativa antes de abrir outra (ver abrirComanda). */
   private async usarComandaAtiva(estabelecimentoId: string): Promise<Pick<Comanda, 'id'> | null> {
     const ativa = await this.buscarComandaAtiva();
