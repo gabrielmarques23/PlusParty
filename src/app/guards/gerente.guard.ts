@@ -7,6 +7,8 @@ export const gerenteGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  if (!(await authService.sessaoValida())) return router.parseUrl('/login');
+
   const tipo = await authService.buscarTipoAtual().catch(() => null);
 
   if (tipo === 'gerente') return true;
