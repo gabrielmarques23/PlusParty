@@ -177,6 +177,16 @@ export class AuthService {
     return data.session?.user ?? null;
   }
 
+  /** Confirma no Auth do Supabase antes de abrir uma rota privada. */
+  async sessaoValida(): Promise<boolean> {
+    try {
+      const { data, error } = await this.supabase.client.auth.getUser();
+      return !error && !!data.user;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * Perfil de quem está logado, ou null sem sessão. A primeira chamada depois
    * do login consulta o banco; as seguintes reaproveitam a resposta. Se o
