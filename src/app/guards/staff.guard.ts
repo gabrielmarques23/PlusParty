@@ -6,6 +6,8 @@ export const staffGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  if (!(await authService.sessaoValida())) return router.parseUrl('/login');
+
   const tipo = await authService.buscarTipoAtual().catch(() => null);
 
   if (tipo === 'funcionario' || tipo === 'gerente') return true;

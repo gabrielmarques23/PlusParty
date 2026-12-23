@@ -15,7 +15,7 @@ const documentosVisitados = new WeakSet<Document>();
   standalone: true,
   imports: [RouterLink, HeroLinesDirective, LandingIntro],
   templateUrl: './landing.html',
-  styleUrls: ['./landing.scss', './landing-shell.scss'],
+  styleUrls: ['./landing.scss', './landing-secoes.scss', './landing-shell.scss'],
 })
 export class LandingPage implements AfterViewInit, OnDestroy {
   protected readonly linhasHero = LINHAS_HERO;

@@ -98,3 +98,21 @@ public/           imagens e ícones
 2. Faça commits no padrão *conventional commits*: `feat:`, `fix:`, `chore:`, `docs:`, `style:`
 3. Rode `npm test` e `npm run build` antes de abrir o pull request
 4. Se a mudança exigir alteração no banco, inclua o script em `supabase/` e avise no PR que ele precisa ser aplicado antes do merge
+
+## Revisão de autorização
+
+Depois dos scripts existentes de comandas, pedidos e equipe, aplique
+`seguranca_autorizacao.sql` em homologação. Ele pressupõe os triggers de
+validação e auditoria existentes. Evite reaplicar scripts antigos sobre as
+políticas atualizadas. O histórico de contas não pagas passa a considerar
+somente o bar da equipe e clientes com comanda ativa nesse bar.
+
+`auditoria_autorizacao.sql` é somente leitura e lista políticas, RLS,
+permissões de funções e triggers do ambiente consultado. Confira policies
+extras e funções privilegiadas antes de publicar.
+
+Em homologação, teste pela API com contas distintas e sem sessão. Confirme
+que visitantes só leem dados públicos, clientes não alteram comandas alheias
+nem preços, e equipes não operam outros bares. Verifique também liberação,
+preparo, fechamento, pagamento e histórico no próprio bar. Não use dados
+reais para os testes de alteração.
