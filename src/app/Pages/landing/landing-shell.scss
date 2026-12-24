@@ -126,17 +126,33 @@
   .menu-painel.aberto { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
   .menu-foto {
     inset: 0 0 auto 35%;
-    height: clamp(110px, 26dvh, 240px);
+    height: clamp(140px, 24dvh, 220px);
     clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%);
   }
   .menu-links {
     width: 100%;
-    min-height: 100%;
-    padding: clamp(110px, 26dvh, 240px) 20px 24px;
-    gap: 8px;
-    justify-content: center;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    padding: calc(clamp(140px, 24dvh, 220px) + 24px) 22px 24px;
+    gap: 0;
+    justify-content: flex-start;
   }
-  .menu-links a { min-height: 44px; font-size: clamp(30px, 8vw, 46px); }
+  .menu-links a {
+    width: 100%;
+    min-height: 58px;
+    gap: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: clamp(30px, 7.4vw, 42px);
+    transition: color 180ms ease, transform 180ms ease;
+  }
+  .menu-links a:last-child { border-bottom: 0; }
+  .menu-links a:hover { transform: translateX(4px); }
+  .menu-links small {
+    flex: 0 0 22px;
+    color: var(--brand-blue-light);
+    font-size: 11px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-painel, .barra-botao span { transition-duration: .01ms; }
