@@ -18,7 +18,7 @@
   background: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
 }
-.barra-marca, .barra-botao, .barra-rolagem { display: flex; align-items: center; justify-content: center; }
+.barra-marca, .barra-botao { display: flex; align-items: center; justify-content: center; }
 .barra-marca {
   flex-direction: column;
   color: var(--text-primary);
@@ -29,19 +29,20 @@
 }
 .barra-marca img { width: 34px; height: 34px; object-fit: contain; }
 .barra-marca span { display: none; }
+.barra-marca { position: relative; z-index: 1; }
 .barra-botao {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   cursor: pointer;
 }
 .barra-botao span {
   position: absolute;
+  top: 50%;
   width: 23px;
   height: 2px;
   background: var(--text-primary);
@@ -51,17 +52,6 @@
 .barra-botao span:last-child { transform: translateY(4px); }
 .barra-botao.ativo span:first-child { transform: rotate(45deg); }
 .barra-botao.ativo span:last-child { transform: rotate(-45deg); }
-.barra-rolagem {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  min-height: 44px;
-  color: var(--text-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
 .barra a:focus-visible, .barra button:focus-visible, .menu-links a:focus-visible {
   outline: 2px solid var(--brand-blue-light);
   outline-offset: 3px;
@@ -127,8 +117,8 @@
   }
   .barra-marca { flex-direction: row; font-size: 24px; }
   .barra-marca span { display: inline; }
-  .barra-botao { position: relative; top: auto; transform: none; }
-  .barra-rolagem { display: none; }
+  .barra-botao { position: relative; inset: auto; width: 48px; height: 48px; }
+  .barra-botao span { top: auto; }
   .menu-painel {
     top: 64px;
     clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);

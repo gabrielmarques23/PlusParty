@@ -62,7 +62,7 @@
   .experiencia .sobretitulo { margin-bottom: 12px; }
   .experiencia .etapas { margin-top: 14px; gap: 8px; }
   .experiencia .etapas article { padding: 10px 14px; }
-  .experiencia .numero { margin-bottom: 4px; }
+
   .experiencia h3 { font-size: 19px; margin-bottom: 4px; }
   .experiencia .etapas p, .experiencia .intro p { font-size: 14px; line-height: 1.4; }
 }
@@ -81,8 +81,8 @@ h2 { font-size: clamp(40px, 5.4vw, 88px); line-height: 1.02; }
 }
 .intro p { max-width: 350px; color: var(--suave); font-size: 17px; line-height: 1.6; }
 .etapas, .galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 38px; }
+.etapas { max-width: 1100px; margin-inline: auto; }
 .etapas article { padding: 24px; background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; }
-.numero { display: block; color: #a991ff; font-size: 13px; font-weight: 700; letter-spacing: .12em; margin-bottom: 30px; }
 h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
 .etapas p { font-size: 15px; color: var(--suave); line-height: 1.55; }
 .lugares { border-top: 1px solid var(--linha); background: #0d101c; }
@@ -121,7 +121,7 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
     --direita-fim: 87%;
   }
   .hero-titulo { left: 8%; width: 89%; }
-  .hero-legenda, .hero-acoes { left: 8%; }
+  .hero-acoes { left: 8%; }
 }
 @media (min-width: 901px) and (max-height: 760px) and (min-aspect-ratio: 3/2) {
   .hero-titulo { top: 27%; }
@@ -145,9 +145,7 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .hero-titulo { top: 33%; left: 6%; width: 91%; }
   .linha-um { font-size: clamp(52px, 16vw, 92px); }
   .linha-dois { margin-left: 2%; font-size: clamp(30px, 9.2vw, 54px); }
-  .hero-legenda { top: 12%; left: 6%; font-size: 10px; }
   .hero-acoes { left: 6%; bottom: 12%; max-width: 88%; }
-  .hero-borda { top: 4%; right: 6%; font-size: 9px; padding-top: 4px; }
   .hero-seta { width: 52px; }
   .hero-nota { bottom: 3%; right: 4%; }
   .hero-nota > span, .hero-nota > strong { display: none; }
@@ -156,7 +154,6 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
   .intro, .rodape { align-items: start; flex-direction: column; }
   .hero, .secao { scroll-margin-top: 64px; }
   .etapas, .galeria { grid-template-columns: 1fr; gap: 14px; margin-top: 25px; }
-  .numero { margin-bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero { height: auto; }
