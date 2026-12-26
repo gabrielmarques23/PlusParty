@@ -84,7 +84,7 @@ export class NotificacoesService {
 
     const { data, error } = await this.supabase.client
       .from('notificacoes')
-      .select('id, tipo, titulo, texto, link, criada_em, lida_em')
+      .select('id, tipo, titulo, texto, link, chave, criada_em, lida_em')
       .order('criada_em', { ascending: false })
       .limit(50);
 
@@ -125,8 +125,17 @@ export class NotificacoesService {
     const alvo = this.lista().find((n) => n.id === id);
     if (!alvo || alvo.lida_em) return;
 
-    this.marcarNaLista((n) => n.id === id);
-    await this.supabase.client.rpc('marcar_notificacoes_lidas', { p_ids: [id] });
+    const lidaEm = new Date().toISOString();
+    this.lista.update((lista) => lista.map((n) => n.id === id ? { ...n, lida_em: lidaEm } : n));
+    try {
+      const { error } = await this.supabase.client.rpc('marcar_notificacoes_lidas', { p_ids: [id] });
+      if (error) throw error;
+    } catch {
+      // Se a gravação falhar, o aviso continua disponível para nova tentativa.
+      this.lista.update((lista) =>
+        lista.map((n) => n.id === id && n.lida_em === lidaEm ? { ...n, lida_em: null } : n),
+      );
+    }
   }
 
   async marcarTodasComoLidas(): Promise<void> {
