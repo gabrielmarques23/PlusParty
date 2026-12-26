@@ -110,7 +110,7 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
   padding: 12px 0 0;
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.62);
+  color: color-mix(in srgb, var(--text-secondary) 75%, white);
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -167,7 +167,7 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
 }
 
 .rotulo {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
