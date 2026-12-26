@@ -312,8 +312,25 @@ describe('AtendenteComandas', () => {
       expect(supabase.escutarMudancas).toHaveBeenCalledWith(
         [{ tabela: 'comandas' }, { tabela: 'pedido_itens' }],
         expect.any(Function),
+        expect.any(Function),
       );
       expect(tela().textContent).toContain('Lívia');
+    });
+
+    it('ignora uma recarga antiga que termina depois da mais recente', async () => {
+      let concluirAntiga!: (lista: ComandaAtendente[]) => void;
+      service.listar.mockReturnValueOnce(
+        new Promise<ComandaAtendente[]>((resolve) => { concluirAntiga = resolve; }),
+      );
+      const antiga = fixture.componentInstance['atualizarLista'](true);
+      await Promise.resolve();
+      service.listar.mockResolvedValueOnce([comanda({ id: 'recente', cliente: 'Recente' })]);
+      await fixture.componentInstance['atualizarLista'](true);
+      concluirAntiga([comanda({ id: 'antiga', cliente: 'Antiga' })]);
+      await antiga;
+
+      expect(tela().textContent).toContain('Recente');
+      expect(tela().textContent).not.toContain('Antiga');
     });
   });
 

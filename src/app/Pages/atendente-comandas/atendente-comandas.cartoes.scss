@@ -3,10 +3,10 @@
 // Desktop: cartões grandes na tela inicial; dentro de um cartão, viram abas.
 @use '../../../styles/desktop' as d;
 
-$marinho: #0f1f4b;
-$azul: #2259e0;
-$suave: #5b6475;
-$vermelho: #b91c1c;
+$marinho: var(--text-primary);
+$azul: var(--brand-blue-light);
+$suave: var(--text-secondary);
+$vermelho: #ffb4b4;
 
 .cartoes {
   display: grid;
@@ -21,9 +21,9 @@ $vermelho: #b91c1c;
   gap: 2px;
   min-width: 0;
   padding: 10px 10px 12px;
-  border: 1px solid #e1e5ee;
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
   color: $marinho;
   font: inherit;
   text-align: left;
@@ -37,8 +37,8 @@ $vermelho: #b91c1c;
   }
 
   &.urgente {
-    border-color: #fca5a5;
-    color: #991b1b;
+    border-color: #a34c4c;
+    color: #ffb4b4;
 
     .cartao-numero {
       color: $vermelho;
@@ -46,16 +46,16 @@ $vermelho: #b91c1c;
 
     &.ativo {
       border-color: #dc2626;
-      background: #fef2f2;
+      background: var(--status-danger-bg);
     }
   }
 
   &.zerado {
-    background: #f1f3f7;
-    color: #6b7385;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
 
     .cartao-numero {
-      color: #6b7385;
+      color: var(--text-secondary);
     }
   }
 
@@ -112,7 +112,7 @@ $vermelho: #b91c1c;
 .card .espera {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #9a3412;
+  color: #fcd085;
   white-space: nowrap;
 
   &.urgente {
@@ -162,9 +162,9 @@ $vermelho: #b91c1c;
   .btn-cartoes {
     width: 44px;
     height: 44px;
-    border: 1px solid #d5dbe6;
+    border: 1px solid var(--border-subtle);
     border-radius: 50%;
-    background: #fff;
+    background: var(--bg-surface);
     color: $marinho;
     display: flex;
     align-items: center;
@@ -188,7 +188,7 @@ $vermelho: #b91c1c;
       gap: 14px;
       min-height: 250px;
       padding: 24px;
-      border: 2px solid #e1e5ee;
+      border: 2px solid var(--border-subtle);
       border-radius: 18px;
 
       &:hover:not(.zerado) {
@@ -197,8 +197,8 @@ $vermelho: #b91c1c;
       }
 
       &.urgente {
-        border-color: #fca5a5;
-        background: #fef2f2;
+        border-color: #a34c4c;
+        background: var(--status-danger-bg);
 
         &:hover {
           border-color: #dc2626;
@@ -206,7 +206,7 @@ $vermelho: #b91c1c;
       }
 
       &.zerado {
-        border-color: #e1e5ee;
+        border-color: var(--border-subtle);
       }
     }
 
@@ -217,7 +217,7 @@ $vermelho: #b91c1c;
     }
 
     .urgente .cartao-rotulo {
-      color: #991b1b;
+      color: #ffb4b4;
     }
 
     .rotulo-longo,
@@ -234,7 +234,7 @@ $vermelho: #b91c1c;
     .selo-urgente {
       padding: 4px 10px;
       border-radius: 999px;
-      background: #dc2626;
+      background: var(--status-danger-bg);
       color: #fff;
       font-size: 12px;
       font-weight: 700;
@@ -292,17 +292,17 @@ $vermelho: #b91c1c;
       gap: 6px;
       min-height: 40px;
       padding: 0 16px;
-      border: 1.5px solid #d5dbe6;
+      border: 1.5px solid var(--border-subtle);
       border-radius: 999px;
 
       &.urgente {
-        border-color: #fca5a5;
-        background: #fef2f2;
+        border-color: #a34c4c;
+        background: var(--status-danger-bg);
       }
 
       &.ativo {
-        border-color: $marinho;
-        background: $marinho;
+        border-color: var(--brand-blue);
+        background: #263664;
         color: #fff;
 
         .cartao-numero {
@@ -335,3 +335,37 @@ $vermelho: #b91c1c;
     }
   }
 }
+
+.cartao.ativo {
+  background: var(--bg-surface-elevated);
+  border-color: var(--brand-blue);
+}
+.cartao.zerado.ativo { border-color: var(--brand-blue); }
+.cartao:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 3px;
+}
+@include d.desktop {
+  .layout.nos-cartoes .cartao.ativo { border-color: var(--brand-blue); }
+  .layout:not(.nos-cartoes) .cartao.ativo { background: #263664; color: var(--text-primary); }
+}
+
+.cartao.zerado:not(.ativo) {
+  background: var(--bg-primary);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+
+  .cartao-numero { color: var(--text-secondary); font-weight: 600; }
+  .cartao-contexto { color: var(--text-secondary); }
+}
+
+.cartao:not(.zerado) {
+  .cartao-numero { color: var(--text-primary); font-weight: 800; }
+
+  &:not(.urgente):not(.ativo) {
+    border-color: #405c9a;
+    background: var(--bg-surface-elevated);
+  }
+}
+
+.cartao.urgente .cartao-numero { color: #ffb4b4; }

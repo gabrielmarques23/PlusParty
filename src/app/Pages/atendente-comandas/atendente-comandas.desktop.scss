@@ -41,8 +41,8 @@ $suave: #5b6475;
 @include d.desktop {
   :host {
     padding-left: d.$largura-menu;
-    background: #f5f6fa;
-    color: $marinho;
+    background: var(--bg-primary);
+    color: var(--text-primary);
   }
 
   // As colunas da lista se desfazem (display: contents) para o título
@@ -91,7 +91,7 @@ $suave: #5b6475;
 
     p {
       margin: 4px 0 0;
-      color: $suave;
+      color: var(--text-secondary);
       font-size: 15px;
     }
   }
@@ -131,7 +131,7 @@ $suave: #5b6475;
 
   .vazio {
     padding: 28px 16px;
-    border: 1px dashed #cfd5e1;
+    border: 1px dashed var(--border-subtle);
     border-radius: 14px;
     font-size: 15px;
   }
@@ -144,27 +144,29 @@ $suave: #5b6475;
     grid-column: 2;
     position: sticky;
     top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
     flex: none;
     box-sizing: border-box;
     padding: 24px 28px 28px;
-    border: 1px solid #e1e5ee;
+    border: 1px solid var(--border-subtle);
     border-radius: 22px;
-    background: #fff;
+    background: var(--bg-surface);
     box-shadow: 0 10px 30px rgba(15, 31, 75, 0.06);
   }
 
   .coluna-detalhe > .header {
     padding: 0 0 16px;
-    border-bottom: 1px solid #eef0f4;
+    border-bottom: 1px solid var(--border-subtle);
     background: transparent;
-    color: $marinho;
+    color: var(--text-primary);
 
     .titulo-detalhe {
       font-size: 22px;
     }
 
     .identificador {
-      color: $suave;
+      color: var(--text-secondary);
     }
 
     // A lista sempre tem uma comanda no detalhe: não há o que fechar.
@@ -184,7 +186,7 @@ $suave: #5b6475;
   }
 
   .bloco {
-    border-color: #e8ebf1;
+    border-color: var(--border-subtle);
     border-radius: 14px;
   }
 
@@ -201,7 +203,7 @@ $suave: #5b6475;
     }
 
     .btn-principal {
-      background: $azul;
+      background: var(--brand-blue);
 
       &:hover:not(:disabled) {
         background: #1746c9;
@@ -217,13 +219,13 @@ $suave: #5b6475;
     gap: 12px;
     min-height: 320px;
     padding: 0 24px;
-    color: #5b6475;
+    color: var(--text-secondary);
     text-align: center;
 
     p {
       max-width: 320px;
       margin: 0;
-      color: $suave;
+      color: var(--text-secondary);
       font-size: 15px;
       line-height: 1.5;
     }
