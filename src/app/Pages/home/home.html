@@ -117,7 +117,7 @@
 
     @if (fechados().length > 0) {
     <section class="secao">
-      <h2>{{ abertos().length > 0 ? 'Outros bares' : 'Bares' }}</h2>
+      <h2>{{ abertos().length > 0 ? 'Outros estabelecimentos' : 'Estabelecimentos' }}</h2>
       <ul class="lista-vertical">
         @for (estabelecimento of fechados(); track estabelecimento.id) {
           <li>
