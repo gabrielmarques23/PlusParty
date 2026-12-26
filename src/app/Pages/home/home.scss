@@ -497,6 +497,23 @@
   outline-offset: 3px;
 }
 
+.icone-comanda svg {
+  width: 52%;
+  height: 52%;
+}
+
+.titulo-rolando {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent-amber);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-comanda, .card-estabelecimento, .item-estabelecimento {
     transition: none;

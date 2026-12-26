@@ -9,7 +9,7 @@
   <main class="tela">
     <header class="cabecalho">
       <div class="saudacao">
-        <h1>Pronto para o rolê, {{ nome() }}? 🎉</h1>
+        <h1>Pronto para o rolê, {{ nome() }}?</h1>
         <p class="subtitulo">O rolê de hoje começa agora.</p>
       </div>
       @if (logado()) {
@@ -51,7 +51,22 @@
     </header>
 
     <a class="card-comanda" [routerLink]="linkComanda()">
-      <span class="icone-comanda" aria-hidden="true">{{ iconeComanda() }}</span>
+      <span class="icone-comanda" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          @switch (iconeComanda()) {
+            @case ('espera') {
+              <path d="M6 3h12M6 21h12M8 3v4c0 2 2 4 4 5-2 1-4 3-4 5v4m8-18v4c0 2-2 4-4 5 2 1 4 3 4 5v4" />
+            }
+            @case ('visualizar') {
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
+            }
+            @default {
+              <rect x="8" y="2" width="8" height="4" rx="1" />
+              <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 14h6m-3-3v6" />
+            }
+          }
+        </svg>
+      </span>
       <span class="texto-comanda">
         <strong>{{ rotuloComanda() }}</strong>
         <span>{{ descricaoComanda() }}</span>
@@ -75,7 +90,12 @@
 
     @if (abertos().length > 0) {
     <section class="secao">
-      <h2>Tá rolando 🔥</h2>
+      <h2 class="titulo-rolando">
+        Tá rolando
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22c-4.5 0-8-3.5-8-8 0-3 1.5-5 4-7 0 3 2 4 2 4 2-3 3-6 3-9 4 3 7 7 7 12 0 4.5-3.5 8-8 8Z" />
+        </svg>
+      </h2>
       <ul class="lista-vertical">
         @for (estabelecimento of abertos(); track estabelecimento.id) {
           <li>

@@ -55,12 +55,12 @@ export class HomePage implements OnInit {
   protected readonly iconeComanda = computed(() => {
     switch (this.comandaAtiva()?.status) {
       case 'aguardando_liberacao':
-        return '⏳';
+        return 'espera';
       case 'aberta':
       case 'aguardando_pagamento':
-        return '👁';
+        return 'visualizar';
       default:
-        return '+';
+        return 'adicionar';
     }
   });
 
