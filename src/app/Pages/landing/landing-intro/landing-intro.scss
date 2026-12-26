@@ -98,6 +98,11 @@
   .centro { width: clamp(180px, 52vw, 300px); }
   .identidade { width: 100%; font-size: clamp(48px, 14vw, 72px); }
   .rotulos { position: static; padding-inline: 4%; margin-top: 12px; }
+  .intro.saindo {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    transition: clip-path 780ms cubic-bezier(.23, 1, .32, 1) 180ms;
+  }
+  .saindo .identidade { transform: translateY(-12px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro, .intro.saindo, .identidade, .rotulos, .pular, .linhas-finais { transition: none; }

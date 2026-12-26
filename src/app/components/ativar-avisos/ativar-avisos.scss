@@ -103,3 +103,43 @@
     animation: none;
   }
 }
+
+:host(.tema-cliente) {
+  .convite {
+    border-color: var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .sino { animation: none; }
+  .corpo {
+    min-width: 0;
+    gap: 6px;
+
+    p { color: var(--text-secondary); }
+  }
+  .acoes {
+    margin-top: 6px;
+
+    button:focus-visible {
+      outline: 2px solid var(--brand-blue-light);
+      outline-offset: 2px;
+    }
+
+    button { min-height: 44px; }
+  }
+  .ligar { background: #2547a3; }
+  .depois, .bloqueado {
+    border-color: var(--border-subtle);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+  }
+}
+
+@media (max-width: 380px) {
+  :host(.tema-cliente) {
+    .convite { gap: 10px; padding: 12px; }
+    .sino { width: 36px; height: 36px; }
+    .acoes { flex-direction: column; align-items: stretch; }
+  }
+}

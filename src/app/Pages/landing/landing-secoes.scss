@@ -60,7 +60,7 @@
   .experiencia .intro { align-items: start; gap: 8px; }
   .experiencia h2 { font-size: clamp(30px, 8vw, 42px); }
   .experiencia .sobretitulo { margin-bottom: 12px; }
-  .experiencia .etapas { margin-top: 14px; gap: 8px; }
+  .experiencia .etapas { margin-top: 14px; gap: 16px; }
   .experiencia .etapas article { padding: 10px 14px; }
 
   .experiencia h3 { font-size: 19px; margin-bottom: 4px; }
@@ -134,19 +134,34 @@ h3 { font-size: 25px; letter-spacing: -.045em; margin-bottom: 8px; }
     top: 64px;
     height: calc(100svh - 64px);
     min-height: 0;
+    background: var(--bg-primary);
     --deslocamento: calc(var(--progresso) * 3%);
-    --seta-y: 23%;
-    --seta-x: calc(var(--direita-topo) + (var(--direita-base) - var(--direita-topo)) * .23);
-    --esquerda-topo: 20%;
-    --esquerda-meio: 18%;
-    --direita-inicio: 76%;
-    --direita-fim: 93%;
+    --faixa-topo: 24%;
+    --faixa-meio: 28%;
+    --faixa-base: 22%;
+    --faixa: polygon(
+      0 calc((var(--faixa-topo) - var(--deslocamento)) * var(--fechamento)),
+      50% calc((var(--faixa-meio) - var(--deslocamento)) * var(--fechamento)),
+      100% calc((var(--faixa-base) - var(--deslocamento)) * var(--fechamento)),
+      100% calc(100% - (37% - var(--deslocamento)) * var(--fechamento)),
+      50% calc(100% - (33% - var(--deslocamento)) * var(--fechamento)),
+      0 calc(100% - (37% - var(--deslocamento)) * var(--fechamento))
+    );
+    --painel-direito: polygon(
+      0 0,
+      100% 0,
+      100% calc((var(--faixa-base) + var(--deslocamento)) * var(--fechamento)),
+      50% calc((var(--faixa-meio) + var(--deslocamento)) * var(--fechamento)),
+      0 calc((var(--faixa-topo) + var(--deslocamento)) * var(--fechamento))
+    );
+    --seta-y: 50%;
+    --seta-x: 86%;
   }
-  .hero-titulo { top: 33%; left: 6%; width: 91%; }
-  .linha-um { font-size: clamp(52px, 16vw, 92px); }
-  .linha-dois { margin-left: 2%; font-size: clamp(30px, 9.2vw, 54px); }
-  .hero-acoes { left: 6%; bottom: 12%; max-width: 88%; }
-  .hero-seta { width: 52px; }
+  .hero-titulo { top: 41%; left: 6%; width: 91%; }
+  .linha-um { font-size: clamp(50px, 14.8vw, 82px); }
+  .linha-dois { margin-top: clamp(6px, 1.6vw, 10px); margin-left: 0; font-size: clamp(24px, 7vw, 40px); }
+  .hero-acoes { left: 6%; bottom: 7%; max-width: 88%; }
+  .hero-seta { width: 50px; }
   .hero-nota { bottom: 3%; right: 4%; }
   .hero-nota > span, .hero-nota > strong { display: none; }
   .acoes-hero { gap: 8px; margin-top: 12px; }

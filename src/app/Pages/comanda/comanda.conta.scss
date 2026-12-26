@@ -3,8 +3,8 @@
   margin: 4px 0 4px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #eef1f6;
-  color: #3d4659;
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -15,9 +15,10 @@
   box-sizing: border-box;
   margin: 0 0 8px;
   padding: 14px 16px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: 14px;
-  background: #ffedd5;
-  color: #7c2d12;
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--accent-amber);
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -47,7 +48,7 @@
 .nota-bloqueio {
   max-width: 300px;
   margin: 0 0 16px;
-  color: #5b6475;
+  color: var(--text-secondary);
   font-size: 0.82rem;
   line-height: 1.5;
 }

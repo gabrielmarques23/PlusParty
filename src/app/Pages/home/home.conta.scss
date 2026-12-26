@@ -61,7 +61,7 @@
   padding: 10px;
   border-bottom: 1px solid #e3e7ef;
 
-  span {
+  > span:not(.conta-avatar) {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -84,6 +84,7 @@
 .conta-avatar {
   display: grid;
   place-items: center;
+  line-height: 1;
   width: 36px;
   height: 36px;
   flex-shrink: 0;
@@ -150,3 +151,28 @@
   color: var(--party-texto);
 }
 .conta-menu button { color: var(--party-texto); }
+.conta-quem {
+  border-color: var(--party-borda);
+  strong { color: var(--party-texto); }
+  small { color: var(--party-suave); }
+}
+.conta-link {
+  color: var(--party-texto);
+  &:hover, &:focus-visible { background: var(--bg-surface-elevated); }
+}
+.conta-menu .conta-sair {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+.conta-foto:focus-visible,
+.conta-link:focus-visible,
+.conta-sair:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 3px;
+}
+.conta-menu .conta-sair:hover {
+  background: color-mix(in srgb, var(--status-danger) 20%, var(--status-danger-bg));
+}
+@media (prefers-reduced-motion: reduce) {
+  .conta-menu { animation: none; }
+}

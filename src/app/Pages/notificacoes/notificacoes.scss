@@ -3,75 +3,79 @@
 :host {
   display: block;
   min-height: 100dvh;
-  background: #f7f8fb;
-  color: #0f1f4b;
-  font-family: system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
 }
 
 .app-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #0f1f4b;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.header-content, .page-content {
+  width: min(100%, 760px);
+  margin-inline: auto;
 }
 
 .header-content {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 58px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 16px;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 20px;
 
   h1 {
     margin: 0;
-    color: #fff;
-    font-size: 19px;
-    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
   }
 }
 
 .marcar {
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  background: none;
-  color: #fff;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
 
-  &:disabled {
-    opacity: 0.6;
-  }
+  &:hover:not(:disabled) { border-color: var(--brand-blue-light); }
+  &:disabled { opacity: 0.6; cursor: wait; }
 }
 
 .page-content {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 16px 16px 116px;
+  gap: 24px;
+  padding: 20px 20px calc(116px + env(safe-area-inset-bottom));
 }
 
 .erro {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fde8e8;
-  color: #991b1b;
-  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--status-danger-bg);
+  color: #fca5a5;
+  font-size: 0.875rem;
 }
 
 .grupo h2 {
-  margin: 0 0 10px;
-  color: #5b6475;
-  font-size: 12px;
-  font-weight: 800;
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -90,75 +94,54 @@
   align-items: flex-start;
   gap: 12px;
   width: 100%;
-  padding: 14px;
-  border: 1px solid #e1e5ee;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  background: #fff;
-  color: inherit;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
-
-  &:hover,
-  &:focus-visible {
-    border-color: #2259e0;
-    outline: none;
-  }
+  transition: border-color 150ms ease, background 150ms ease;
 
   &.nova {
-    border-color: #cddafd;
-    background: #f3f6ff;
+    border-color: var(--brand-blue-light);
+    background: color-mix(in srgb, var(--brand-blue) 10%, var(--bg-surface));
   }
+
+  &:hover { border-color: var(--brand-blue-light); }
+  &:active { background: var(--bg-surface-elevated); }
+  &:focus-visible { outline: 2px solid var(--brand-blue-light); outline-offset: 3px; }
 }
 
 .icone {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: #eef2ff;
+  background: #263664;
   font-size: 20px;
 }
 
-[data-tipo='comanda_recusada'] .icone {
-  background: #fde8e8;
-  color: #dc2626;
-  font-weight: 800;
-}
-
-[data-tipo='pagamento_confirmado'] .icone {
-  background: #e6f7ee;
-}
-
+[data-tipo='comanda_recusada'] .icone { background: var(--status-danger-bg); }
+[data-tipo='pagamento_confirmado'] .icone { background: var(--status-success-bg); }
 [data-tipo='postagem'] .icone {
-  background: #fff1e6;
+  background: color-mix(in srgb, var(--accent-amber) 18%, var(--bg-surface));
 }
 
 .texto {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
+  overflow-wrap: anywhere;
 
-  strong {
-    font-size: 15px;
-  }
-
-  span {
-    color: #4b5366;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  time {
-    margin-top: 2px;
-    color: #5b6475;
-    font-size: 12px;
-  }
+  strong { font-size: 1rem; }
+  span { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5; }
+  time { margin-top: 2px; color: var(--text-muted); font-size: 0.75rem; }
 }
 
 .ponto {
@@ -167,7 +150,7 @@
   flex-shrink: 0;
   margin-top: 6px;
   border-radius: 50%;
-  background: #2259e0;
+  background: var(--brand-blue-light);
 }
 
 .visualmente-oculto {
@@ -180,86 +163,35 @@
 }
 
 .vazio {
-  padding: 34px 18px;
-  border: 1px dashed #d2d7e2;
-  border-radius: 12px;
-  background: #fff;
+  padding: 36px 20px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
   text-align: center;
 
-  span {
-    font-size: 30px;
-  }
-
-  p {
-    margin: 10px 0 4px;
-    font-size: 14px;
-    font-weight: 800;
-  }
-
-  small {
-    color: #777f8f;
-    font-size: 12px;
-  }
+  span { font-size: 30px; }
+  p { margin: 10px 0 6px; font-weight: 700; }
+  small { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5; }
 }
 
-// ---------------------------------------------------------------------
-// Desktop: menu lateral e título claro
-// ---------------------------------------------------------------------
 @include d.desktop {
-  :host {
-    padding-left: d.$largura-menu;
-  }
-
-  .app-header {
-    position: static;
-    background: transparent;
-  }
-
-  .header-content {
-    max-width: 840px;
-    min-height: 0;
-    padding: 44px 40px 0;
-
-    h1 {
-      color: #0f1f4b;
-      font-size: 32px;
-      letter-spacing: -0.02em;
-    }
-  }
-
-  .marcar {
-    padding: 9px 18px;
-    border-color: #dfe3eb;
-    background: #fff;
-    color: #0f1f4b;
-    font-size: 13px;
-
-    &:hover {
-      border-color: #2259e0;
-      color: #2259e0;
-    }
-  }
-
-  .page-content {
-    max-width: 840px;
-    padding: 24px 40px 56px;
-  }
-
-  .notificacao {
-    padding: 16px 18px;
-
-    &:hover {
-      box-shadow: 0 6px 18px rgba(47, 107, 255, 0.12);
-    }
-  }
+  :host { padding-left: d.$largura-menu; }
+  .app-header { position: static; background: transparent; border: 0; }
+  .header-content { padding: 44px 0 0; }
+  .header-content h1 { font-size: 2rem; }
+  .page-content { padding: 24px 0 56px; }
 }
 
 @include d.desktop-compacto {
-  .header-content {
-    padding: 36px 28px 0;
-  }
+  .header-content { padding-top: 36px; }
+  .header-content, .page-content { width: calc(100% - 56px); }
+}
 
-  .page-content {
-    padding: 20px 28px 48px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .notificacao { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .page-content { gap: 20px; padding-inline: 16px; }
+  .notificacao { padding: 12px; gap: 10px; }
 }

@@ -71,7 +71,7 @@ export class CartaoPostagem {
       link: noCardapio
         ? ['/cliente/estabelecimento', bar.id, 'cardapio']
         : ['/cliente/estabelecimento', bar.id],
-      rotulo: noCardapio ? 'Ver no cardápio' : 'Conhecer o bar',
+      rotulo: noCardapio ? 'Ver no cardápio' : 'Ver estabelecimento',
     };
   });
 }

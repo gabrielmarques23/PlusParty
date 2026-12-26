@@ -322,6 +322,8 @@ export type TipoNotificacao =
 export interface Notificacao {
   id: string;
   tipo: TipoNotificacao;
+  /** Chave de deduplicação do aviso, quando disponível. */
+  chave?: string | null;
   titulo: string;
   texto: string | null;
   /** Tela do app que o aviso abre. */

@@ -36,7 +36,7 @@ export class HomePage implements OnInit {
   protected readonly menuConta = signal(false);
   protected readonly estabelecimentos = signal<EstabelecimentoComLotacao[]>([]);
 
-  protected readonly favoritos = computed(() => this.estabelecimentos().slice(0, 2));
+  protected readonly destaques = computed(() => this.estabelecimentos().slice(0, 2));
   protected readonly abertos = computed(() => this.estabelecimentos().filter((e) => e.aberto));
   protected readonly fechados = computed(() => this.estabelecimentos().filter((e) => !e.aberto));
 
@@ -55,12 +55,25 @@ export class HomePage implements OnInit {
   protected readonly iconeComanda = computed(() => {
     switch (this.comandaAtiva()?.status) {
       case 'aguardando_liberacao':
-        return '⏳';
+        return 'espera';
       case 'aberta':
       case 'aguardando_pagamento':
-        return '👁';
+        return 'visualizar';
       default:
-        return '+';
+        return 'adicionar';
+    }
+  });
+
+  protected readonly descricaoComanda = computed(() => {
+    switch (this.comandaAtiva()?.status) {
+      case 'aguardando_liberacao':
+        return 'Um atendente precisa confirmar sua solicitação.';
+      case 'aguardando_pagamento':
+        return 'Consulte sua conta e acompanhe o pagamento.';
+      case 'aberta':
+        return 'Acompanhe sua comanda e seus pedidos.';
+      default:
+        return 'Acesse para começar uma nova comanda.';
     }
   });
 

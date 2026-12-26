@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Injectable, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BarNoMapa, Mapa } from '../../components/mapa/mapa';
@@ -13,6 +13,15 @@ import { Carregando } from '../../components/carregando/carregando';
 import { ErroCarregar } from '../../components/erro-carregar/erro-carregar';
 
 type Filtro = 'aberto' | 'evento' | 'quente';
+
+/** Mantém a busca durante a navegação entre a lista e os perfis. */
+@Injectable({ providedIn: 'root' })
+export class EstadoDescobrir {
+  readonly ativos = signal<ReadonlySet<Filtro>>(new Set());
+  readonly busca = signal('');
+  readonly modo = signal<'lista' | 'mapa'>('lista');
+  posicaoAoVoltar: number | null = null;
+}
 
 const FILTROS: { valor: Filtro; rotulo: string }[] = [
   { valor: 'aberto', rotulo: 'Aberto agora' },
@@ -49,9 +58,10 @@ export class DiscoveryPage implements OnInit {
   protected readonly carregando = signal(true);
   protected readonly erroCarregar = signal(false);
   protected readonly bares = signal<BarDescoberto[]>([]);
-  protected readonly ativos = signal<ReadonlySet<Filtro>>(new Set());
-  protected readonly busca = signal('');
-  protected readonly modo = signal<'lista' | 'mapa'>('lista');
+  private readonly estado = inject(EstadoDescobrir);
+  protected readonly ativos = this.estado.ativos;
+  protected readonly busca = this.estado.busca;
+  protected readonly modo = this.estado.modo;
   /** Sem a chave do Google o mapa não abre: a troca Lista/Mapa nem aparece. */
   protected readonly temMapa = inject(GoogleMapsService).temChave;
 
@@ -83,7 +93,13 @@ export class DiscoveryPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    if (!this.temMapa) this.modo.set('lista');
     await this.carregar();
+    const posicao = this.estado.posicaoAoVoltar;
+    this.estado.posicaoAoVoltar = null;
+    if (posicao !== null) {
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, posicao)));
+    }
   }
 
   protected async carregar(): Promise<void> {
@@ -114,6 +130,7 @@ export class DiscoveryPage implements OnInit {
   }
 
   protected abrirPerfil(estabelecimento: Estabelecimento): void {
+    this.estado.posicaoAoVoltar = window.scrollY;
     void this.router.navigate(['/cliente/estabelecimento', estabelecimento.id]);
   }
 

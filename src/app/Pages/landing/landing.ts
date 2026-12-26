@@ -203,8 +203,8 @@ export class LandingPage implements AfterViewInit, OnDestroy {
       secao.style.removeProperty('--experiencia-antecipacao');
       return;
     }
-    // O painel começa a entrar quando a foto já está se abrindo.
-    const entrada = Math.min(1, Math.max(0, (progresso - .38) / .52));
+    // Dá mais tempo à Hero antes de iniciar a entrada lateral da segunda seção.
+    const entrada = Math.min(1, Math.max(0, (progresso - .44) / .46));
     const alvo = entrada ** 3 * (entrada * (entrada * 6 - 15) + 10);
     const agora = janela.performance.now();
     const intervalo = this.instanteEntrada ? Math.min(50, agora - this.instanteEntrada) : 16;
