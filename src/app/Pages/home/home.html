@@ -18,7 +18,6 @@
             class="conta-foto"
             type="button"
             aria-label="Sua conta"
-            aria-haspopup="menu"
             [attr.aria-expanded]="menuConta()"
             (click)="menuConta.set(!menuConta())"
           >
@@ -26,7 +25,7 @@
           </button>
           @if (menuConta()) {
             <button class="conta-fundo" type="button" tabindex="-1" aria-hidden="true" (click)="menuConta.set(false)"></button>
-            <div class="conta-menu" role="menu" aria-label="Sua conta">
+            <div class="conta-menu">
               <div class="conta-quem">
                 <span class="conta-avatar" aria-hidden="true">{{ inicial(nome()) }}</span>
                 <span>
@@ -34,8 +33,8 @@
                   <small>Cliente</small>
                 </span>
               </div>
-              <a class="conta-link" role="menuitem" routerLink="/cliente/conta">Minha conta</a>
-              <button class="conta-sair" type="button" role="menuitem" (click)="sair()">
+              <a class="conta-link" routerLink="/cliente/conta">Minha conta</a>
+              <button class="conta-sair" type="button" (click)="sair()">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                   <path d="m16 17 5-5-5-5" />
@@ -52,18 +51,18 @@
     </header>
 
     <a class="card-comanda" [routerLink]="linkComanda()">
-      <span class="icone-comanda">{{ iconeComanda() }}</span>
+      <span class="icone-comanda" aria-hidden="true">{{ iconeComanda() }}</span>
       <span class="texto-comanda">
         <strong>{{ rotuloComanda() }}</strong>
-        <span>Peça e faça seus pedidos direto pelo app</span>
+        <span>{{ descricaoComanda() }}</span>
       </span>
     </a>
 
-    @if (logado() && favoritos().length > 0) {
+    @if (destaques().length > 0) {
       <section class="secao">
-        <h2>Favoritos</h2>
+        <h2>Em destaque</h2>
         <div class="lista-horizontal">
-          @for (estabelecimento of favoritos(); track estabelecimento.id) {
+          @for (estabelecimento of destaques(); track estabelecimento.id) {
             <a class="card-estabelecimento" [routerLink]="['/cliente/estabelecimento', estabelecimento.id]">
               <span class="avatar">{{ inicial(estabelecimento.nome) }}</span>
               <span class="nome">{{ estabelecimento.nome }}</span>
@@ -113,6 +112,14 @@
         }
       </ul>
     </section>
+    }
+
+    @if (abertos().length === 0 && fechados().length === 0) {
+      <section class="secao estado-vazio">
+        <h2>Nenhum estabelecimento disponível</h2>
+        <p>Volte mais tarde para conferir novos lugares.</p>
+        <a routerLink="/cliente/discovery">Ir para Descobrir</a>
+      </section>
     }
   </main>
 }

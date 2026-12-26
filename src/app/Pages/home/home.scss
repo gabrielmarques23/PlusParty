@@ -212,7 +212,7 @@
 }
 
 // ---------------------------------------------------------------------
-// Desktop: menu lateral e duas colunas (comanda e bares | favoritos)
+// Desktop: menu lateral e duas colunas (comanda e bares | destaques)
 // ---------------------------------------------------------------------
 @include d.desktop {
   :host {
@@ -291,7 +291,7 @@
     font-size: 1.15rem;
   }
 
-  // Favoritos: coluna da direita, como um painel
+  // Destaques: coluna da direita, como um painel
   .secao:has(.lista-horizontal) {
     grid-column: 2;
     grid-row: 2 / span 2;
@@ -352,7 +352,7 @@
     }
   }
 
-  // Sem favoritos, a coluna principal ocupa a largura toda.
+  // Sem destaques, a coluna principal ocupa a largura toda.
   .tela:not(:has(.lista-horizontal)) {
     .card-comanda,
     .secao {
@@ -400,4 +400,106 @@
   background: #202b4b;
   color: #b5c6ff;
 }
-.item-estabelecimento .badge.quente { background: #472719; color: #ffcc80; }
+.item-estabelecimento .badge.quente { background: color-mix(in srgb, var(--accent-amber) 16%, var(--bg-surface)); color: var(--accent-amber); }
+
+.cabecalho h1 {
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.cabecalho .botao-conta {
+  background: var(--party-superficie);
+  border-color: var(--party-borda);
+  color: var(--party-texto);
+
+  &:hover, &:focus-visible {
+    border-color: var(--brand-blue-light);
+    color: var(--text-primary);
+  }
+}
+
+.secao h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+
+.card-comanda {
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+.card-estabelecimento,
+.item-estabelecimento {
+  min-height: 64px;
+}
+
+.item-estabelecimento .detalhe {
+  gap: 4px;
+}
+
+.estado-vazio {
+  padding: 20px;
+  border: 1px solid var(--party-borda);
+  border-radius: 14px;
+  background: var(--party-superficie);
+
+  p { color: var(--party-suave); }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brand-blue-light);
+    font-weight: 600;
+  }
+}
+
+.secao h2 {
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+.secao:has(.lista-horizontal) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.card-estabelecimento,
+.item-estabelecimento {
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+  }
+}
+
+.card-estabelecimento {
+  gap: 8px;
+  padding: 16px;
+  --nota-texto: var(--text-secondary);
+  --nota-texto-forte: var(--text-primary);
+  --nota-selo-fundo: #202b4b;
+  --nota-selo-texto: #b5c6ff;
+}
+
+.avatar {
+  border: 1px solid #34436a;
+}
+
+.item-estabelecimento {
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.card-comanda:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-comanda, .card-estabelecimento, .item-estabelecimento {
+    transition: none;
+    &:hover { transform: none; }
+  }
+}
