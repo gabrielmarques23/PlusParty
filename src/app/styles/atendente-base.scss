@@ -1,0 +1,80 @@
+:host {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+}
+
+.header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.titulo-pagina h1,
+.titulo-pagina h2,
+.titulo-lista,
+.titulo-detalhe {
+  color: var(--text-primary);
+}
+
+.titulo-pagina p {
+  color: var(--text-secondary);
+}
+
+.btn-sair,
+.btn-som {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+}
+
+.btn-sair:focus-visible,
+.btn-som:focus-visible,
+.btn-principal:focus-visible,
+.btn-recusar:focus-visible,
+.btn-trocar:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
+}
+
+.card,
+.card-pedido,
+.cartao,
+.bloco,
+.dados > div,
+.acoes,
+.tabs {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.card .local,
+.card .total,
+.card-pedido .card-header .mesa,
+.cliente-destaque,
+.dados dd,
+.total-destaque strong {
+  color: var(--text-primary);
+}
+
+.card .cliente,
+.card .identificador,
+.card-pedido .cliente,
+.card-pedido .card-header .tempo,
+.rotulo,
+.local-detalhe,
+.orientacao,
+.dados dt,
+.vazio,
+.empty-state {
+  color: var(--text-secondary);
+}
+
+.tabs .tab-btn {
+  color: var(--text-secondary);
+  &.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--brand-blue-light);
+  }
+}

@@ -1,6 +1,6 @@
 import { WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ComandasAtendenteService } from '../../services/comandas-atendente.service';
 import { SupabaseService } from '../../services/supabase.service';
@@ -12,6 +12,7 @@ describe('NavAtendente', () => {
   let atualizarPendencias: ReturnType<typeof vi.fn>;
   let escutarMudancas: ReturnType<typeof vi.fn>;
   let perfilAtual: ReturnType<typeof vi.fn>;
+  let sair: ReturnType<typeof vi.fn>;
   let avisarMudanca: () => void;
 
   function nav(): HTMLElement {
@@ -31,6 +32,7 @@ describe('NavAtendente', () => {
     pendencias = signal(0);
     atualizarPendencias = vi.fn().mockResolvedValue(undefined);
     perfilAtual = vi.fn().mockResolvedValue({ estabelecimento: { id: 'bar1', nome: 'Bar' } });
+    sair = vi.fn().mockResolvedValue(undefined);
     escutarMudancas = vi.fn((_tabelas: unknown, aoMudar: () => void) => {
       avisarMudanca = aoMudar;
       return () => {};
@@ -41,7 +43,7 @@ describe('NavAtendente', () => {
       providers: [
         provideRouter([]),
         { provide: ComandasAtendenteService, useValue: { pendencias, atualizarPendencias } },
-        { provide: AuthService, useValue: { perfilAtual } },
+        { provide: AuthService, useValue: { perfilAtual, sair } },
         { provide: SupabaseService, useValue: { escutarMudancas } },
       ],
     });
@@ -100,5 +102,28 @@ describe('NavAtendente', () => {
     await criar();
 
     expect(nav().querySelectorAll('a')).toHaveLength(2);
+  });
+
+  it('mantém a sessão se a preparação da saída falhar', async () => {
+    await criar();
+    const preparar = vi.fn().mockRejectedValue(new Error('rede'));
+    const cancelar = vi.fn();
+    fixture.componentRef.setInput('antesDeSair', preparar);
+    fixture.componentRef.setInput('aoFalharSaida', cancelar);
+    await fixture.componentInstance['sair']();
+    expect(preparar).toHaveBeenCalledOnce();
+    expect(sair).not.toHaveBeenCalled();
+    expect(cancelar).toHaveBeenCalledOnce();
+    expect(nav().querySelector('[role="alert"]')?.textContent).toContain('Não foi possível sair');
+  });
+
+  it('libera a preparação se a navegação de saída for cancelada', async () => {
+    await criar();
+    const cancelar = vi.fn();
+    fixture.componentRef.setInput('aoFalharSaida', cancelar);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(false);
+    await fixture.componentInstance['sair']();
+    expect(cancelar).toHaveBeenCalledOnce();
+    expect(nav().querySelector('[role="alert"]')).not.toBeNull();
   });
 });

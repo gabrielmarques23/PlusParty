@@ -1,4 +1,6 @@
 <nav class="nav-atendente" aria-label="Telas do atendente">
+  <span class="fundo" aria-hidden="true"><span class="recorte"></span></span>
+  <span class="bolha" aria-hidden="true"></span>
   <!-- Só no desktop: o menu vira uma coluna, com o logo e o bar no topo. -->
   <div class="marca">
     <app-logo [largura]="130" />
@@ -7,7 +9,7 @@
     }
   </div>
 
-  <a class="item-nav" routerLink="/atendente/pedidos" routerLinkActive="ativo">
+  <a class="item-nav pedidos" routerLink="/atendente/pedidos" routerLinkActive="ativo" ariaCurrentWhenActive="page">
     <span class="icone">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
@@ -20,7 +22,7 @@
     </span>
     <span class="rotulo">Pedidos</span>
   </a>
-  <a class="item-nav" routerLink="/atendente/comandas" routerLinkActive="ativo">
+  <a class="item-nav comandas" routerLink="/atendente/comandas" routerLinkActive="ativo" ariaCurrentWhenActive="page">
     <span class="icone">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
@@ -49,6 +51,9 @@
       <strong>{{ nomeDoUsuario() || 'Atendente' }}</strong>
       <span>Atendente</span>
     </span>
-    <button type="button" class="usuario-sair" (click)="sair()">Sair</button>
+    <button type="button" class="usuario-sair" [disabled]="saindo()" (click)="sair()">Sair</button>
   </div>
+  @if (erroSaida(); as mensagem) {
+    <p class="erro-saida" role="alert">{{ mensagem }}</p>
+  }
 </nav>

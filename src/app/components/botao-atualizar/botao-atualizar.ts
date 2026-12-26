@@ -10,6 +10,7 @@ const DURACAO_GIRO_MS = 700;
 })
 export class BotaoAtualizar {
   readonly desabilitado = input(false);
+  readonly escuro = input(false);
   readonly atualizar = output<void>();
 
   protected readonly girando = signal(false);

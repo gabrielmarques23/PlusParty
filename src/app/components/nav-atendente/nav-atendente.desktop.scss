@@ -18,6 +18,8 @@
     left: 0;
     width: d.$largura-menu;
     margin: 0;
+    padding: 0;
+    pointer-events: auto;
   }
 
   .nav-atendente {
@@ -25,10 +27,15 @@
     gap: 6px;
     height: 100%;
     box-sizing: border-box;
+    max-width: none;
     padding: 28px 16px 24px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
     overflow-y: auto;
     box-shadow: none;
   }
+
+  .fundo, .bolha { display: none; }
 
   .marca {
     display: flex;
@@ -50,7 +57,6 @@
     gap: 12px;
     min-height: 46px;
     padding: 0 12px;
-    border-top: 0;
     border-radius: 12px;
     color: rgba(255, 255, 255, 0.72);
     transition: background 120ms ease, color 120ms ease;
@@ -59,12 +65,17 @@
     &:focus-visible {
       background: rgba(255, 255, 255, 0.05);
       color: #fff;
-      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-blue-light);
+      outline-offset: 2px;
     }
 
     &.ativo {
-      background: rgba(255, 255, 255, 0.14);
+      background: #263664;
       color: #fff;
+      .icone { transform: none; }
     }
   }
 
@@ -91,9 +102,10 @@
   }
 
   .usuario {
-    display: flex;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
     margin-top: auto;
     padding: 14px 12px;
     border-radius: 14px;
@@ -108,7 +120,7 @@
     height: 36px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: #cddafd;
+    background: #dbe6ff;
     color: #0f1f4b;
     font-size: 13px;
     font-weight: 800;
@@ -121,10 +133,8 @@
     min-width: 0;
 
     strong {
-      overflow: hidden;
       font-size: 14px;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
     span {
@@ -134,6 +144,8 @@
   }
 
   .usuario-sair {
+    grid-column: 2;
+    justify-self: start;
     min-height: 36px;
     padding: 0 12px;
     border: 1px solid rgba(255, 255, 255, 0.4);
