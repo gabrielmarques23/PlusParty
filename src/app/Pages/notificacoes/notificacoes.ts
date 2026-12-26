@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AtivarAvisos } from '../../components/ativar-avisos/ativar-avisos';
-import { ICONE_NOTIFICACAO } from '../../components/aviso-notificacao/icone-notificacao';
+import { IconeNotificacao, setorNotificacao, tituloNotificacao } from '../../components/aviso-notificacao/icone-notificacao';
 import { Carregando } from '../../components/carregando/carregando';
 import { ErroCarregar } from '../../components/erro-carregar/erro-carregar';
 import { Notificacao } from '../../models';
@@ -19,13 +19,14 @@ interface Grupo {
  */
 @Component({
   selector: 'app-notificacoes',
-  imports: [AtivarAvisos, Carregando, ErroCarregar],
+  imports: [AtivarAvisos, Carregando, ErroCarregar, IconeNotificacao],
   templateUrl: './notificacoes.html',
   styleUrl: './notificacoes.scss',
 })
 export class NotificacoesPage {
   protected readonly servico = inject(NotificacoesService);
-  protected readonly icones = ICONE_NOTIFICACAO;
+  protected readonly tituloNotificacao = tituloNotificacao;
+  protected readonly setorNotificacao = setorNotificacao;
 
   protected readonly marcando = signal(false);
   protected readonly erroMarcar = signal(false);

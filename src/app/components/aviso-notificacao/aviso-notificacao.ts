@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { NotificacoesService } from '../../services/notificacoes.service';
-import { ICONE_NOTIFICACAO } from './icone-notificacao';
+import { IconeNotificacao, setorNotificacao, tituloNotificacao } from './icone-notificacao';
 
 /**
  * Aviso no topo da tela quando chega uma notificação com o app aberto.
@@ -8,14 +8,15 @@ import { ICONE_NOTIFICACAO } from './icone-notificacao';
  */
 @Component({
   selector: 'app-aviso-notificacao',
+  imports: [IconeNotificacao],
   template: `
     <div class="regiao" aria-live="polite">
       @if (servico.avisoNaTela(); as aviso) {
         <div class="aviso" [attr.data-tipo]="aviso.tipo">
           <button type="button" class="conteudo" (click)="servico.abrir(aviso)">
-            <span class="icone" aria-hidden="true">{{ icones[aviso.tipo] }}</span>
+            <span class="icone" aria-hidden="true"><app-icone-notificacao [tipo]="aviso.tipo" [setor]="setorNotificacao(aviso.chave)" /></span>
             <span class="texto">
-              <strong>{{ aviso.titulo }}</strong>
+              <strong>{{ tituloNotificacao(aviso.titulo) }}</strong>
               @if (aviso.texto) {
                 <span>{{ aviso.texto }}</span>
               }
@@ -32,5 +33,6 @@ import { ICONE_NOTIFICACAO } from './icone-notificacao';
 })
 export class AvisoNotificacao {
   protected readonly servico = inject(NotificacoesService);
-  protected readonly icones = ICONE_NOTIFICACAO;
+  protected readonly tituloNotificacao = tituloNotificacao;
+  protected readonly setorNotificacao = setorNotificacao;
 }
