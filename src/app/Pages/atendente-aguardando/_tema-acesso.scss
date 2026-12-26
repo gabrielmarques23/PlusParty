@@ -1,0 +1,60 @@
+:host {
+  color-scheme: dark;
+  --azul-marinho: var(--text-primary);
+  --azul-acao: var(--brand-blue-light);
+  --cinza-texto: var(--text-secondary);
+  --cinza-borda: var(--border-subtle);
+  --fundo: var(--bg-primary);
+}
+
+.card-login {
+  max-width: 420px;
+  padding: clamp(20px, 5vw, 32px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.botao-primario {
+  background: var(--brand-gradient);
+  color: #fff;
+}
+
+.icone-convite {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 12px 0 8px;
+  border-radius: 50%;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
+
+  svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.campo input {
+  background: var(--bg-primary);
+}
+
+.campo input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
+}
+
+.erro-geral {
+  background: var(--status-danger-bg);
+  color: #ffb4b4;
+}
+.aviso-geral {
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+}

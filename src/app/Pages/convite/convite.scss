@@ -1,3 +1,5 @@
+@use "../atendente-aguardando/tema-acesso";
+
 // O visual base vem de login.scss; aqui só o que esta tela tem a mais.
 
 // Dentro do cartão a ampulheta não precisa ocupar meia tela.
@@ -14,7 +16,7 @@ app-carregando {
   margin-bottom: 18px;
   padding: 12px;
   border-radius: 12px;
-  background: #f0f4ff;
+  background: var(--bg-surface-elevated);
 }
 
 .bar-icone {
@@ -22,7 +24,7 @@ app-carregando {
   height: 44px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: var(--azul-marinho);
+  background: #263664;
   color: #fff;
   font-weight: 700;
   display: flex;
@@ -78,7 +80,7 @@ app-carregando {
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px dashed #b9c6e8;
-  background: #f5f8ff;
+  background: var(--bg-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,8 +110,8 @@ app-carregando {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid #fff;
-  background: var(--azul-acao);
+  border: 2px solid var(--bg-surface);
+  background: var(--brand-blue);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,7 +146,7 @@ app-carregando {
 
 .remover-foto {
   margin: 0;
-  color: #dc2626;
+  color: #ffb4b4;
 }
 
 // -------------------------------------------------------------- textos
@@ -152,7 +154,7 @@ app-carregando {
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #eff6ff;
+  background: var(--bg-surface-elevated);
   color: var(--azul-marinho);
   font-size: 0.85rem;
   text-align: center;

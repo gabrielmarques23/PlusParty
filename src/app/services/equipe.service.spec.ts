@@ -128,6 +128,11 @@ describe('EquipeService', () => {
   });
 
   describe('convites', () => {
+    it('não considera cancelado um pedido que já foi aprovado', async () => {
+      banco.responderCom(null);
+      await expect(service.desistir('s1')).rejects.toThrow('O pedido não pôde ser cancelado.');
+    });
+
     it('confere o convite pelo código e devolve o bar e a situação', async () => {
       banco.rpc.mockResolvedValueOnce({
         data: [{ estabelecimento_nome: "Bar D'Zé", situacao: 'valido' }],
@@ -207,6 +212,7 @@ describe('EquipeService', () => {
   });
 
   it('desistir apaga o pedido', async () => {
+    banco.responderCom({ id: 's1' });
     await service.desistir('s1');
 
     expect(banco.chamadas[0]).toMatchObject({ apagou: true, filtros: [['id', 's1']] });

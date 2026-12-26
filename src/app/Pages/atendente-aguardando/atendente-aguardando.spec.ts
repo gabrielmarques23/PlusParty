@@ -18,6 +18,8 @@ describe('AtendenteAguardandoPage', () => {
   let esquecerPerfil: ReturnType<typeof vi.fn>;
   let escutarMudancas: ReturnType<typeof vi.fn>;
   let avisarMudanca: () => void;
+  let avisarConexao: (estado: 'conectado' | 'conectando' | 'desconectado') => void;
+  let parar: ReturnType<typeof vi.fn>;
 
   function tela(): HTMLElement {
     fixture.detectChanges();
@@ -34,9 +36,11 @@ describe('AtendenteAguardandoPage', () => {
     buscarMinhaSolicitacao = vi.fn().mockResolvedValue(solicitacao);
     desistir = vi.fn().mockResolvedValue(undefined);
     esquecerPerfil = vi.fn();
-    escutarMudancas = vi.fn((_tabelas: unknown, aoMudar: () => void) => {
+    parar = vi.fn();
+    escutarMudancas = vi.fn((_tabelas: unknown, aoMudar: () => void, conexao: typeof avisarConexao) => {
       avisarMudanca = aoMudar;
-      return () => undefined;
+      avisarConexao = conexao;
+      return parar;
     });
 
     await TestBed.configureTestingModule({
@@ -45,7 +49,7 @@ describe('AtendenteAguardandoPage', () => {
         provideRouter([]),
         {
           provide: AuthService,
-          useValue: { usuarioAtual: () => Promise.resolve({ id: 'u1' }), esquecerPerfil },
+          useValue: { usuarioAtual: () => Promise.resolve({ id: 'u1' }), esquecerPerfil, sair: vi.fn().mockResolvedValue(undefined) },
         },
         { provide: EquipeService, useValue: { buscarMinhaSolicitacao, desistir } },
         { provide: SupabaseService, useValue: { escutarMudancas } },
@@ -125,7 +129,85 @@ describe('AtendenteAguardandoPage', () => {
     await fixture.whenStable();
 
     expect(router.navigateByUrl).not.toHaveBeenCalled();
-    expect(tela().textContent).toContain('Não foi possível concluir agora');
+    expect(tela().textContent).toContain('Não foi possível cancelar agora');
+  });
+
+  it('mostra aprovação se ela ocorreu antes de cancelar', async () => {
+    await abrir(pedido('pendente'));
+    desistir.mockRejectedValueOnce(new Error('status mudou'));
+    buscarMinhaSolicitacao.mockResolvedValueOnce(pedido('aprovada'));
+    botao('Cancelar pedido').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Acesso liberado!');
+  });
+
+  it('retoma o acompanhamento quando a navegação falha', async () => {
+    await abrir(pedido('pendente'));
+    vi.mocked(router.navigateByUrl).mockResolvedValueOnce(false);
+    botao('Usar o app como cliente').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Não foi possível concluir a saída');
+    buscarMinhaSolicitacao.mockResolvedValueOnce(pedido('aprovada'));
+    avisarMudanca();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Acesso liberado!');
+  });
+
+  it('permite tentar entrar novamente após rejeição da navegação', async () => {
+    await abrir(pedido('aprovada'));
+    vi.mocked(router.navigateByUrl).mockRejectedValueOnce(new Error('navegação'));
+    botao('Entrar na área do atendente').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Não foi possível concluir a saída');
+    botao('Entrar na área do atendente').click();
+    await fixture.whenStable();
+    expect(router.navigateByUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('recupera o estado após falha de autenticação ao sair', async () => {
+    await abrir(pedido('pendente'));
+    vi.mocked(TestBed.inject(AuthService).sair).mockRejectedValueOnce(new Error('rede'));
+    botao('Sair da conta').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Não foi possível concluir a saída');
+    buscarMinhaSolicitacao.mockResolvedValueOnce(pedido('aprovada'));
+    avisarMudanca();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Acesso liberado!');
+  });
+
+  it('não repete o cancelamento se já excluiu e a navegação falhou', async () => {
+    await abrir(pedido('pendente'));
+    vi.mocked(router.navigateByUrl).mockResolvedValueOnce(false);
+    botao('Cancelar pedido').click();
+    await fixture.whenStable();
+    expect(desistir).toHaveBeenCalledTimes(1);
+    expect(tela().textContent).toContain('Não foi possível concluir a saída');
+    expect(tela().textContent).not.toContain('Cancelar pedido');
+  });
+
+  it('recarrega ao reconectar e remove a inscrição ao destruir', async () => {
+    await abrir(pedido('pendente'));
+    buscarMinhaSolicitacao.mockResolvedValueOnce(pedido('aprovada'));
+    avisarConexao('desconectado');
+    avisarConexao('conectado');
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Acesso liberado!');
+    fixture.destroy();
+    expect(parar).toHaveBeenCalled();
+  });
+
+  it('ignora leitura antiga que termina depois da reconexão', async () => {
+    await abrir(pedido('pendente'));
+    let concluir!: (p: MinhaSolicitacaoEquipe) => void;
+    buscarMinhaSolicitacao.mockReturnValueOnce(new Promise((resolve) => { concluir = resolve; }));
+    avisarMudanca();
+    buscarMinhaSolicitacao.mockResolvedValueOnce(pedido('aprovada'));
+    avisarConexao('conectado');
+    await fixture.whenStable();
+    concluir(pedido('pendente'));
+    await Promise.resolve();
+    expect(tela().textContent).toContain('Acesso liberado!');
   });
 
   it('sem pedido nenhum, segue para a home: entrar na equipe só por convite', async () => {
