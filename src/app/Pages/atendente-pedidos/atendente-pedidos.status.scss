@@ -2,10 +2,10 @@
 
 // Cor do status no cartão inteiro, para ler de longe: âmbar em "Novo",
 // azul em "Em preparo". As duas cores também diferem em claridade.
-$novo: #b45309;
-$novo-fundo: #fff7e6;
-$preparo: #1d4ed8;
-$preparo-fundo: #eaf1ff;
+$novo: #b7791f;
+$novo-fundo: #241e15;
+$preparo: #527bdf;
+$preparo-fundo: #17233d;
 
 .card-pedido {
   border-width: 2px;
@@ -15,8 +15,8 @@ $preparo-fundo: #eaf1ff;
     background: $novo-fundo;
 
     .badge {
-      background: $novo;
-      color: #fff;
+      background: #422a0b;
+      color: #fcd085;
     }
   }
 
@@ -25,8 +25,8 @@ $preparo-fundo: #eaf1ff;
     background: $preparo-fundo;
 
     .badge {
-      background: $preparo;
-      color: #fff;
+      background: #263664;
+      color: #c4d4ff;
     }
   }
 }
@@ -68,10 +68,11 @@ $preparo-fundo: #eaf1ff;
   gap: 12px;
   padding: 8px 8px 8px 16px;
   border-radius: 14px;
-  background: #0f1f4b;
+  background: var(--bg-surface-elevated);
   color: #fff;
   font-size: 1rem;
   font-weight: 600;
+  border: 1px solid var(--border-subtle);
   box-shadow: 0 10px 24px rgba(15, 31, 75, 0.3);
   animation: subir-aviso 0.25s ease both;
 
@@ -85,6 +86,7 @@ $preparo-fundo: #eaf1ff;
     font: inherit;
     font-weight: 800;
     cursor: pointer;
+    flex-shrink: 0;
   }
 }
 
@@ -114,9 +116,9 @@ $preparo-fundo: #eaf1ff;
 
   .btn-som-desktop {
     display: inline-flex;
-    border-color: #d5dbe6;
-    background: #fff;
-    color: #0f1f4b;
+    border-color: var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
   }
 
   .aviso-desfazer {
@@ -125,4 +127,202 @@ $preparo-fundo: #eaf1ff;
     bottom: 32px;
     width: 380px;
   }
+}
+
+button:focus-visible, .card-acao:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .aviso-desfazer {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+  }
+  .aviso-desfazer span { min-width: 0; overflow-wrap: anywhere; }
+  .header { gap: 6px; padding: 10px 12px; flex-wrap: wrap; }
+  .acoes-header { gap: 4px; margin-left: auto; }
+  .titulo-pagina {
+    display: block;
+    padding: 18px 16px 10px;
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
+  }
+  .tabs { background: var(--bg-surface); }
+  .tab-btn { color: var(--text-secondary); }
+  .tab-btn.active { color: var(--text-primary); border-bottom-color: var(--brand-blue); }
+  .card-pedido { display: flex; flex-direction: column; gap: 8px; }
+  .card-pedido .cliente { margin-bottom: 4px; }
+  .card-pedido .itens-lista { margin-bottom: 4px; }
+  .card-pedido .card-footer { display: flex; justify-content: flex-start; }
+  .card-acao {
+    position: static;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--brand-blue-light);
+    border-radius: 10px;
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .card-acao.pronto { background: var(--brand-blue); border-color: var(--brand-blue); color: white; }
+  .empty-state { padding: 28px 16px; }
+}
+@media (max-width: 380px) {
+  .header .btn-som { font-size: 0; padding: 0 10px; }
+  .header .btn-sair { padding: 6px 10px; }
+}
+.empty-state { color: var(--text-secondary); }
+.empty-state svg { color: var(--brand-blue-light); }
+@media (prefers-reduced-motion: reduce) {
+  .card-acao, .tab-btn { transition: none; }
+}
+
+.card-pedido .card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-pedido .espera {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  &::before { content: 'Espera'; font-weight: 500; }
+  &.atrasado {
+    border-color: #72551e;
+    background: #422a0b;
+    color: #fcd085;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 16px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: center;
+
+  svg { color: var(--brand-blue-light); }
+  p { margin: 0; }
+}
+
+@media (min-width: 1024px) {
+  .pedidos-lista .colunas:has(+ .empty-state) { display: none; }
+}
+
+.btn-som {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+
+  &[aria-pressed='true'] { color: var(--text-primary); }
+  &[aria-pressed='false'] { opacity: 1; }
+}
+
+.acoes-header, .topo-pagina {
+  align-items: center;
+}
+
+.btn-som {
+  gap: 6px;
+  padding: 0 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .coluna-vazia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px 12px;
+    background: var(--bg-primary);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 14px;
+    color: var(--text-secondary);
+
+    svg { color: var(--brand-blue-light); }
+  }
+}
+
+.tabs .tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  .contagem {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.active .contagem {
+    background: #263664;
+    color: var(--text-primary);
+  }
+}
+
+.card-pedido .cliente {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--text-primary);
+
+  strong { font-size: 1rem; font-weight: 650; }
+}
+
+.pedido-identificador {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .tabs .tab-btn {
+    min-width: 0;
+    padding: 10px 6px;
+    gap: 5px;
+    font-size: 1rem;
+  }
+}
+
+.card-pedido .card-header .tempo {
+  display: inline;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
