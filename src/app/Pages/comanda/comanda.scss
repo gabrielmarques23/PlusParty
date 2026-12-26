@@ -1,17 +1,12 @@
 @use '../../../styles/desktop' as d;
 
 :host {
-  --azul-marinho: #0f1f4b;
-  --azul-acao: #2259e0;
-  --cinza-texto: #5b6475;
-  --cinza-borda: #e5e7eb;
-  --fundo: #f7f8fa;
-
   display: block;
   min-height: 100vh;
-  background: var(--fundo);
-  font-family: system-ui, sans-serif;
-  color: var(--azul-marinho);
+  background: var(--bg-primary);
+  font-family: var(--font-family-base);
+  color: var(--text-primary);
+  color-scheme: dark;
 }
 
 .tela {
@@ -25,8 +20,9 @@
   align-items: center;
   gap: 12px;
   padding: 16px 20px;
-  background: var(--azul-marinho);
-  color: #fff;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 
   h1 {
     flex: 1;
@@ -38,7 +34,7 @@
   .voltar {
     background: none;
     border: none;
-    color: #fff;
+    color: var(--text-primary);
     font-size: 1.25rem;
     cursor: pointer;
     padding: 0;
@@ -53,18 +49,18 @@
 
   .aberta-em {
     font-size: 0.8rem;
-    color: var(--cinza-texto);
+    color: var(--text-secondary);
     line-height: 1.4;
 
     strong {
-      color: var(--azul-marinho);
+      color: var(--text-primary);
       font-size: 1rem;
     }
   }
 
   .badge-local {
-    background: #eef2ff;
-    color: var(--azul-acao);
+    background: rgba(47, 107, 255, 0.16);
+    color: var(--brand-blue-light);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 4px 10px;
@@ -76,8 +72,9 @@
 .card-total {
   margin: 16px 20px 0;
   padding: 16px 18px;
-  background: var(--azul-marinho);
-  color: #fff;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   display: flex;
   justify-content: space-between;
@@ -91,8 +88,8 @@
 .botao-primario {
   margin: 16px 20px 0;
   padding: 14px;
-  background: var(--azul-acao);
-  color: #fff;
+  background: var(--brand-blue);
+  color: var(--text-primary);
   border: none;
   border-radius: 999px;
   font-size: 1rem;
@@ -106,12 +103,12 @@
   align-items: center;
   padding: 20px 20px 8px;
   font-size: 0.85rem;
-  color: var(--cinza-texto);
+  color: var(--text-secondary);
 
   .link {
     background: none;
     border: none;
-    color: var(--azul-acao);
+    color: var(--brand-blue-light);
     font-size: 0.85rem;
     cursor: pointer;
     padding: 0;
@@ -126,7 +123,7 @@
   justify-content: center;
   gap: 8px;
   padding: 40px 20px;
-  color: var(--cinza-texto);
+  color: var(--text-secondary);
   text-align: center;
 
   .icone-vazio {
@@ -147,8 +144,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #fff;
-    border: 1px solid var(--cinza-borda);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
     border-radius: 12px;
     padding: 12px 14px;
 
@@ -156,8 +153,8 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: #eef2ff;
-      color: var(--azul-acao);
+      background: rgba(47, 107, 255, 0.16);
+      color: var(--brand-blue-light);
       font-size: 0.8rem;
       font-weight: 700;
       display: flex;
@@ -177,7 +174,7 @@
 
       .status {
         font-size: 0.75rem;
-        color: #f59e0b;
+        color: var(--accent-amber);
       }
     }
 
@@ -195,9 +192,9 @@
 .botao-fechar {
   width: 100%;
   padding: 14px;
-  background: var(--azul-marinho);
-  color: #fff;
-  border: none;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
   font-size: 1rem;
   font-weight: 600;
@@ -212,7 +209,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 31, 75, 0.4);
+  background: rgba(8, 10, 18, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,7 +217,9 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 28px 24px;
   width: 100%;
@@ -255,13 +254,13 @@
     }
 
     .botao-secundario {
-      background: #f1f3f6;
-      color: var(--azul-marinho);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
     }
 
     .botao-primario {
       margin: 0;
-      background: var(--azul-marinho);
+      background: var(--brand-blue);
     }
   }
 }
@@ -291,8 +290,8 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: #eef2ff;
-      color: var(--azul-acao);
+      background: rgba(47, 107, 255, 0.16);
+      color: var(--brand-blue-light);
       font-size: 1.5rem;
       display: flex;
       align-items: center;
@@ -301,12 +300,12 @@
     }
 
     .icone-recusa {
-      background: #fef2f2;
-      color: #dc2626;
+      background: var(--status-danger-bg);
+      color: var(--status-danger);
     }
 
     .rotulo {
-      color: var(--cinza-texto);
+      color: var(--text-secondary);
       margin: 0;
     }
 
@@ -317,7 +316,7 @@
     }
 
     .instrucao {
-      color: var(--cinza-texto);
+      color: var(--text-secondary);
       margin: 0 0 16px;
     }
 
@@ -335,7 +334,7 @@
       padding: 12px;
       background: none;
       border: none;
-      color: #dc2626;
+      color: var(--status-danger);
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
@@ -347,12 +346,12 @@
     }
 
     .botao-voltar-inicio {
-      color: var(--cinza-texto);
+      color: var(--text-secondary);
     }
 
     .erro-cancelamento {
       margin: 0;
-      color: #dc2626;
+      color: var(--status-danger);
       font-size: 0.85rem;
     }
   }
@@ -376,7 +375,8 @@
     gap: 16px;
     padding: 40px 0 28px;
     background: transparent;
-    color: var(--azul-marinho);
+    border-bottom: 0;
+    color: var(--text-primary);
 
     h1 {
       font-size: 32px;
@@ -384,9 +384,21 @@
     }
 
     .voltar {
-      @include d.botao-voltar-claro;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
       font-size: 1.1rem;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--bg-surface-elevated);
+      }
     }
   }
 
@@ -410,7 +422,7 @@
       padding: 0 0 14px;
       font-size: 1rem;
       font-weight: 600;
-      color: var(--azul-marinho);
+      color: var(--text-primary);
 
       .link {
         font-size: 0.9rem;
@@ -460,8 +472,8 @@
   .vazio {
     min-height: 280px;
     padding: 48px 20px;
-    background: #fff;
-    border: 1px dashed #d2d7e2;
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-subtle);
     border-radius: 18px;
   }
 
@@ -505,10 +517,10 @@
       max-width: 520px;
       margin: 6vh auto auto;
       padding: 52px 44px;
-      background: #fff;
-      border: 1px solid var(--cinza-borda);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       border-radius: 24px;
-      box-shadow: 0 16px 44px rgba(15, 31, 75, 0.08);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.32);
 
       .icone-sucesso {
         width: 72px;
@@ -537,9 +549,10 @@
 .aviso-erro {
   margin: 8px 20px 0;
   padding: 10px 14px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 10px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
   font-size: 0.85rem;
   text-align: center;
 }

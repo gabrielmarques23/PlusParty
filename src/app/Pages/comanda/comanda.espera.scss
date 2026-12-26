@@ -1,7 +1,7 @@
 .tela-fechamento .conteudo-fechamento.espera-liberacao {
   flex: 1;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
   margin: 0 auto;
   background: none;
   border: 0;
@@ -9,7 +9,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1.9rem;
+    font-size: clamp(1.6rem, 4vw, 1.9rem);
     line-height: 1.15;
     font-weight: 800;
   }
@@ -17,11 +17,28 @@
   .instrucao {
     max-width: 420px;
     margin: 0;
+    color: var(--text-secondary);
     font-size: 1.05rem;
     line-height: 1.45;
 
     strong {
-      color: var(--azul-marinho);
+      color: var(--text-primary);
+    }
+  }
+
+  .botao-cancelar {
+    min-height: 44px;
+    width: auto;
+    padding: 10px 18px;
+    border: 1px solid color-mix(in srgb, var(--status-danger) 40%, var(--bg-surface));
+    border-radius: 999px;
+    background: transparent;
+    color: var(--status-danger);
+
+    &:hover:not(:disabled) { background: var(--status-danger-bg); }
+    &:focus-visible {
+      outline: 2px solid var(--brand-blue-light);
+      outline-offset: 3px;
     }
   }
 }
@@ -30,8 +47,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 160px;
-  height: 160px;
+  width: 136px;
+  height: 136px;
   color: #fff;
 }
 
@@ -39,7 +56,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: var(--azul-acao);
+  background: var(--brand-blue);
   animation: pulso-halo 1.8s ease-in-out infinite;
 }
 
@@ -47,10 +64,12 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 88px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  background: var(--azul-acao);
+  background: var(--brand-blue);
+
+  svg { width: 36px; height: 36px; }
 }
 
 // Indicador de que os itens se atualizam sozinhos.
@@ -63,7 +82,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #166534;
+  color: var(--status-success);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -72,7 +91,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #16a34a;
+    background: var(--status-success);
     animation: pulso-ponto 1.6s ease-in-out infinite;
   }
 }

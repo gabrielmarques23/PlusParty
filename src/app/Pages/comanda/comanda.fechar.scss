@@ -13,7 +13,7 @@
 
 .explica {
   margin: 0;
-  color: #5b6475;
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
@@ -67,8 +67,8 @@
   }
 
   .botao-secundario {
-    background: #f1f3f6;
-    color: var(--azul-marinho);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
   }
 }
 
@@ -81,19 +81,19 @@
 .motivo {
   min-height: 40px;
   padding: 0 12px;
-  border: 1px solid #d5dbe6;
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  background: #fff;
-  color: #0f1f4b;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 
   &[aria-pressed='true'] {
-    border-color: #14204f;
-    background: #14204f;
-    color: #fff;
+    border-color: var(--brand-blue);
+    background: var(--brand-blue);
+    color: var(--text-primary);
   }
 }
 
@@ -107,8 +107,10 @@
   textarea {
     min-height: 64px;
     padding: 8px;
-    border: 1px solid #d5dbe6;
+    border: 1px solid var(--border-subtle);
     border-radius: 9px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
     font: inherit;
     font-weight: 400;
     resize: vertical;
@@ -121,8 +123,9 @@
   gap: 2px;
   margin: 6px 0;
   padding: 10px 12px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: 10px;
-  background: #fef3c7;
-  color: #92400e;
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--accent-amber);
   font-size: 0.875rem;
 }

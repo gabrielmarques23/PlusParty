@@ -3,17 +3,19 @@
 :host {
   display: block;
   min-height: 100dvh;
-  background: #f7f8fb;
-  color: #0f1f4b;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
 }
 
 .app-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #0f1f4b;
-  color: #fff;
-  box-shadow: 0 2px 10px rgba(15, 31, 75, 0.12);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .header-content {
@@ -30,7 +32,7 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  color: #fff;
+  color: var(--text-primary);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.2;
@@ -45,7 +47,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #fff;
+  color: var(--text-primary);
   display: grid;
   place-items: center;
   flex: 0 0 34px;
@@ -54,7 +56,7 @@
 
 .back-button:hover,
 .back-button:focus-visible {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--bg-surface-elevated);
   outline: none;
 }
 
@@ -79,7 +81,7 @@
 
 .intro-section h2 {
   margin: 0;
-  color: #0f1f4b;
+  color: var(--text-primary);
   font-size: 30px;
   font-weight: 800;
   line-height: 1.15;
@@ -94,11 +96,11 @@
 .local-card {
   min-height: 220px;
   padding: 24px 18px;
-  border: 2px solid #e1e5ee;
+  border: 2px solid var(--border-subtle);
   border-radius: 14px;
-  background: #fff;
-  color: #0f1f4b;
-  box-shadow: 0 4px 14px rgba(15, 31, 75, 0.06);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -109,18 +111,19 @@
 }
 
 .local-card:hover {
-  border-color: #b9c8f2;
-  box-shadow: 0 7px 20px rgba(15, 31, 75, 0.09);
+  border-color: var(--brand-blue-light);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.32);
   transform: translateY(-1px);
 }
 
 .local-card.selected {
-  border-color: #2259e0;
-  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.1);
+  border-color: var(--brand-blue);
+  background: var(--bg-surface-elevated);
+  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.22);
 }
 
 .local-card:focus-visible {
-  outline: 3px solid rgba(47, 107, 255, 0.2);
+  outline: 3px solid rgba(91, 140, 255, 0.35);
   outline-offset: 2px;
 }
 
@@ -129,7 +132,8 @@
   height: 64px;
   margin-bottom: 16px;
   border-radius: 50%;
-  background: #eaf0ff;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
   display: grid;
   place-items: center;
   font-size: 28px;
@@ -144,7 +148,7 @@
 
 .local-card-description {
   max-width: 250px;
-  color: #6e7482;
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -157,7 +161,7 @@
 .mesa-form > label {
   display: block;
   margin-bottom: 8px;
-  color: #0f1f4b;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 800;
 }
@@ -173,22 +177,21 @@
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
-  border: 1px solid #dfe3eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #fff;
-  color: #0f1f4b;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-size: 14px;
   outline: none;
-  box-shadow: 0 3px 10px rgba(15, 31, 75, 0.04);
 }
 
 .mesa-action-row input:focus {
-  border-color: #2259e0;
-  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.12);
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.22);
 }
 
 .mesa-action-row input::placeholder {
-  color: #9298a5;
+  color: var(--text-secondary);
 }
 
 .primary-button {
@@ -196,7 +199,7 @@
   padding: 0 22px;
   border: 0;
   border-radius: 12px;
-  background: #2259e0;
+  background: var(--brand-blue);
   color: #fff;
   font-size: 14px;
   font-weight: 800;
@@ -214,13 +217,13 @@
 }
 
 .primary-button:focus-visible {
-  outline: 3px solid rgba(47, 107, 255, 0.22);
+  outline: 3px solid rgba(91, 140, 255, 0.35);
   outline-offset: 2px;
 }
 
 .primary-button:disabled {
-  background: #c9ced8;
-  color: #f7f8fb;
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
@@ -272,9 +275,10 @@
 .mensagem-erro {
   margin: 12px 20px 0;
   padding: 10px 14px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 10px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
   font-size: 13px;
   text-align: center;
 }
@@ -290,6 +294,7 @@
   .app-header {
     position: static;
     background: transparent;
+    border-bottom: 0;
     box-shadow: none;
   }
 
@@ -301,13 +306,21 @@
   }
 
   .header-content h1 {
-    color: #0f1f4b;
+    color: var(--text-primary);
     font-size: 22px;
   }
 
   .back-button {
     @include d.botao-voltar-claro;
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
     flex-basis: 40px;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--bg-surface-elevated);
+    }
   }
 
   .page-content {
