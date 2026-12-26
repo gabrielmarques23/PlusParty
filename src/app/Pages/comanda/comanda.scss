@@ -127,8 +127,8 @@
   text-align: center;
 
   .icone-vazio {
-    font-size: 2rem;
-    opacity: 0.5;
+    display: inline-flex;
+    color: var(--text-secondary);
   }
 }
 

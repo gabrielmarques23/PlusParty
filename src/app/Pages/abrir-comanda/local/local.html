@@ -92,7 +92,11 @@
         [attr.aria-pressed]="localSelecionado === 'mesa'"
         (click)="selecionarLocal('mesa')"
       >
-        <span class="local-icon" aria-hidden="true">🍴</span>
+        <span class="local-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18m10 0V3c-3 3-4 7-4 11h4" />
+          </svg>
+        </span>
         <span class="local-card-title">Na mesa</span>
         <span class="local-card-description">
           Informe o número da sua mesa e o garçom leva seu pedido até você
@@ -106,7 +110,11 @@
         [attr.aria-pressed]="localSelecionado === 'balcao'"
         (click)="selecionarLocal('balcao')"
       >
-        <span class="local-icon" aria-hidden="true">🔔</span>
+        <span class="local-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 20h20M5 16a7 7 0 0 1 14 0H5ZM12 9V6m-2 0h4" />
+          </svg>
+        </span>
         <span class="local-card-title">No balcão</span>
         <span class="local-card-description">
           Você retira seu pedido direto no balcão do bar
