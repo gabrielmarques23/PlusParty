@@ -19,11 +19,13 @@ export class ItensNaoRecebidosService {
     return (data ?? []) as ItemNaoRecebido[];
   }
 
-  /** O que a equipe ainda precisa ver para parar o preparo ou conferir. */
-  async pendentesDaEquipe(): Promise<ItemNaoRecebido[]> {
+  /** Avisos da operação, mesmo quando o atendente também é cliente em outro local. */
+  async pendentesDaEquipe(estabelecimentoId: string): Promise<ItemNaoRecebido[]> {
+    if (!estabelecimentoId) throw new Error('Estabelecimento não informado.');
     const { data, error } = await this.supabase.client
       .from('itens_nao_recebidos')
       .select(CAMPOS)
+      .eq('estabelecimento_id', estabelecimentoId)
       .is('ciente_em', null)
       .order('criado_em');
     if (error) throw error;

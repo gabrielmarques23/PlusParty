@@ -2,13 +2,27 @@
   <section class="avisos" aria-label="Itens não recebidos" role="status">
     @for (item of itens(); track item.id) {
       <article class="aviso">
+        <svg class="icone-alerta" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        </svg>
         <div class="texto">
           <strong>{{ item.status_no_fechamento === 'pronto' ? 'Cliente não recebeu um item' : 'Pare o preparo: cliente fechou a conta' }}</strong>
           <span>{{ item.quantidade }}x {{ item.nome }} · {{ item.quantidade * item.preco_unitario | currency: 'BRL' }} não cobrados</span>
           <span>Motivo: {{ item.motivo }}</span>
         </div>
-        <button type="button" (click)="ciente(item)">Ciente</button>
+        <button type="button" [attr.aria-label]="'Ciente: ' + item.nome" [disabled]="confirmando().has(item.id)" (click)="ciente(item)">
+          {{ confirmando().has(item.id) ? 'Confirmando...' : 'Ciente' }}
+        </button>
       </article>
     }
   </section>
+}
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert">{{ mensagem }}</p>
+}
+@if (erroCarga()) {
+  <div class="erro" role="alert">
+    Não foi possível consultar os avisos de itens não recebidos.
+    <button type="button" (click)="carregar()">Tentar novamente</button>
+  </div>
 }
