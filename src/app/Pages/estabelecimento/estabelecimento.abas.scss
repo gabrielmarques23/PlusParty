@@ -5,27 +5,37 @@
   gap: 2px;
   margin: 4px -16px 0;
   padding: 0 16px;
-  border-bottom: 1px solid #e3e7ef;
+  border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .aba {
   flex-shrink: 0;
+  min-height: 44px;
   margin-bottom: -1px;
   padding: 12px 12px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #5b6475;
+  color: var(--text-secondary);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: -3px;
+  }
+
   &.ativa {
-    border-bottom-color: #0f1f4b;
-    color: #0f1f4b;
+    border-bottom-color: var(--brand-blue-light);
+    color: var(--text-primary);
     font-weight: 800;
   }
 }
@@ -37,16 +47,22 @@
 
   h2 {
     margin: 8px 0 0;
+    color: var(--text-primary);
     font-size: 15px;
     font-weight: 800;
   }
 }
 
 .sobre {
-  margin: 0;
-  color: #4d5565;
+  margin: 0 0 8px;
+  color: var(--text-secondary);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.7;
+}
+
+.painel h2 {
+  margin-top: 12px;
+  font-size: 1rem;
 }
 
 .linha-info {
@@ -55,10 +71,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px;
-  border: 1px solid #e1e5ee;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #fff;
-  color: #4d5565;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -66,10 +82,10 @@
 .tentar {
   flex-shrink: 0;
   padding: 6px 12px;
-  border: 1px solid #dfe3eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  background: #f7f8fb;
-  color: #2259e0;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -79,23 +95,23 @@
 .vazio {
   margin: 0;
   padding: 28px 16px;
-  border: 1px dashed #d2d7e2;
+  border: 1px dashed var(--border-subtle);
   border-radius: 12px;
-  background: #fff;
-  color: #5b6475;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-size: 14px;
   text-align: center;
 }
 
 .dica {
   margin: 0;
-  color: #5b6475;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .erro {
   margin: 0;
-  color: #b91c1c;
+  color: var(--status-danger);
   font-size: 13px;
 }
 
@@ -105,9 +121,9 @@
   align-items: center;
   gap: 14px;
   padding: 12px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  background: #fff;
+  background: var(--bg-surface);
 
   &.cancelado {
     opacity: 0.7;
@@ -125,24 +141,25 @@
   flex-shrink: 0;
   padding: 8px 0;
   border-radius: 12px;
-  background: #f5f7fb;
+  background: var(--bg-surface-elevated);
   text-align: center;
 
   span {
-    color: #5b6475;
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 700;
   }
 
   strong {
+    color: var(--text-primary);
     font-size: 18px;
   }
 
   &.hoje {
-    background: #eaf0ff;
+    background: rgba(47, 107, 255, 0.18);
 
     span {
-      color: #2259e0;
+      color: var(--brand-blue-light);
     }
   }
 }
@@ -155,13 +172,13 @@
   min-width: 0;
 
   span {
-    color: #5b6475;
+    color: var(--text-secondary);
     font-size: 13px;
   }
 }
 
 .evento-cancelado {
-  color: #b91c1c !important;
+  color: var(--status-danger) !important;
   font-weight: 700;
 }
 
@@ -169,18 +186,18 @@
   flex-shrink: 0;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid #c9d3ee;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  background: #fff;
-  color: #0f1f4b;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 
   &.marcado {
-    border-color: #2259e0;
-    background: #2259e0;
+    border-color: var(--brand-blue);
+    background: var(--brand-blue);
     color: #fff;
   }
 }
@@ -197,19 +214,19 @@
   align-items: center;
   gap: 14px;
   padding: 14px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  background: #fff;
-  color: #5b6475;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-size: 13px;
 
   strong {
-    color: #0f1f4b;
+    color: var(--text-primary);
     font-size: 32px;
   }
 
   .novo {
-    color: #2259e0;
+    color: var(--brand-blue-light);
     font-size: 16px;
   }
 }
@@ -219,9 +236,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
 
   p {
     margin: 0;
@@ -236,18 +253,18 @@
   font-size: 13px;
 
   span {
-    color: #5b6475;
+    color: var(--text-secondary);
   }
 }
 
 .estrelas {
-  color: #f0a51a;
+  color: var(--accent-amber);
   font-size: 15px;
   letter-spacing: 1px;
 }
 
 .verificada {
-  color: #15803d;
+  color: var(--status-success);
   font-size: 12px;
   font-weight: 600;
 }
@@ -255,7 +272,7 @@
 .resposta {
   padding: 10px;
   border-radius: 10px;
-  background: #f5f7fb;
+  background: var(--bg-surface-elevated);
   font-size: 13px;
 }
 

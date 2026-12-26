@@ -3,16 +3,18 @@
 :host {
   display: block;
   min-height: 100dvh;
-  background: #f7f8fb;
-  color: #0f1f4b;
-  font-family: system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
 }
 
 .app-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #0f1f4b;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
 }
 
 .header-content {
@@ -83,7 +85,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 18px;
   object-fit: cover;
-  background: #e1e5ee;
+  background: var(--bg-surface-elevated);
 }
 
 .topo {
@@ -105,7 +107,7 @@
   align-items: center;
   gap: 4px 8px;
   margin: 0;
-  color: #5b6475;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -113,12 +115,12 @@
   font-weight: 600;
 
   &.aberto {
-    color: #15803d;
+    color: var(--status-success);
   }
 }
 
 .indicado {
-  color: #2259e0;
+  color: var(--brand-blue-light);
   font-size: 12px;
   font-weight: 700;
 }
@@ -133,9 +135,10 @@
 
   li {
     padding: 5px 12px;
+    border: 1px solid rgba(91, 140, 255, 0.25);
     border-radius: 999px;
-    background: #eef2ff;
-    color: #2259e0;
+    background: var(--bg-surface-elevated);
+    color: var(--brand-blue-light);
     font-size: 12px;
     font-weight: 700;
   }
@@ -157,10 +160,10 @@
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid #d5dbe8;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  background: #fff;
-  color: #0f1f4b;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -168,8 +171,8 @@
   cursor: pointer;
 
   &.principal {
-    border-color: #0f1f4b;
-    background: #0f1f4b;
+    border-color: var(--brand-blue);
+    background: var(--brand-blue);
     color: #fff;
     font-weight: 700;
   }
@@ -183,7 +186,7 @@
   left: 0;
   z-index: 25;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, #f7f8fb 70%, rgba(247, 248, 251, 0));
+  background: linear-gradient(to top, var(--bg-primary) 70%, rgba(8, 10, 18, 0));
 }
 
 .botao-comanda {
@@ -194,13 +197,44 @@
   margin: 0 auto;
   border: 0;
   border-radius: 14px;
-  background: #2259e0;
+  background: var(--brand-blue);
   color: #fff;
   font: inherit;
   font-size: 16px;
   font-weight: 800;
-  box-shadow: 0 10px 24px rgba(47, 107, 255, 0.3);
+  box-shadow: 0 10px 24px rgba(47, 107, 255, 0.35);
   cursor: pointer;
+
+  &:hover {
+    background: var(--brand-blue-light);
+  }
+}
+
+.linha-topo {
+  --nota-texto: var(--text-secondary);
+  --nota-texto-forte: var(--text-primary);
+  --nota-selo-fundo: #202b4b;
+  --nota-selo-texto: #b5c6ff;
+}
+
+.status {
+  display: inline-flex;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+
+  &.aberto { background: var(--status-success-bg); color: var(--status-success); }
+  &.fechado { background: var(--bg-surface-elevated); color: var(--text-secondary); }
+}
+
+.tags li {
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .foto-capa { max-height: 360px; }
 }
 
 @include d.desktop {
@@ -210,6 +244,7 @@
 
   .app-header {
     position: static;
+    border-bottom: 0;
     background: transparent;
   }
 
@@ -224,6 +259,15 @@
 
   .back-button {
     @include d.botao-voltar-claro;
+    border-color: var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--bg-surface-elevated);
+      border-color: var(--brand-blue-light);
+    }
   }
 
   .page-content {
@@ -250,7 +294,7 @@
   }
 
   .botao-pilula:hover {
-    border-color: #2259e0;
+    border-color: var(--brand-blue-light);
   }
 
   .rodape-comanda {

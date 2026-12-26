@@ -297,9 +297,90 @@
 .bar-description, .bar-linha, .empty-state small { color: var(--party-suave); }
 .bar-card { overflow: hidden; }
 .bar-card.com-foto .bar-foto { background: var(--party-fundo); }
-.filtro {
-  background: var(--party-superficie);
-  border-color: var(--party-borda);
-  color: var(--party-texto);
+
+.search-box:focus-within {
+  border-color: var(--brand-blue-light);
+  box-shadow: 0 0 0 3px rgba(91, 140, 255, 0.2);
 }
-.filtro.ativo { background: #2455dc; border-color: #648fff; }
+.search-box input::placeholder, .search-icon { color: var(--text-secondary); }
+
+.search-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transform: none;
+}
+
+.bar-card {
+  border-radius: 16px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+
+  &:hover {
+    border-color: var(--brand-blue-light);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 3px;
+  }
+
+  &:active { transform: translateY(0); }
+}
+
+.bar-card.com-foto {
+  align-content: start;
+
+  .bar-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.bar-foto { aspect-ratio: 16 / 9; }
+.bar-description { line-height: 1.45; }
+.bar-linha {
+  color: var(--text-secondary);
+  --nota-texto: var(--text-secondary);
+  --nota-texto-forte: var(--text-primary);
+  --nota-selo-fundo: #202b4b;
+  --nota-selo-texto: #b5c6ff;
+}
+.horario {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &.aberto {
+    background: var(--status-success-bg);
+    color: var(--status-success);
+  }
+
+  &.fechado {
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+  }
+}
+
+@include d.desktop {
+  .app-header { background: transparent; }
+
+  .bar-card.com-foto {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+
+    .bar-linha { margin-top: auto; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-card {
+    transition: none;
+    &:hover, &:active { transform: none; }
+  }
+}
