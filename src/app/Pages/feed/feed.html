@@ -30,12 +30,17 @@
   } @else {
     <div class="lista">
       @for (postagem of visiveis(); track postagem.id) {
-        <app-cartao-postagem [postagem]="postagem" [bar]="postagem.estabelecimento" />
+        <app-cartao-postagem class="tema-cliente" [postagem]="postagem" [bar]="postagem.estabelecimento" />
       } @empty {
         <div class="vazio">
-          <span aria-hidden="true">🍻</span>
-          <p>Nada por aqui ainda.</p>
-          <small>Quando os bares publicarem promoções e eventos, eles aparecem aqui.</small>
+          @if (filtro() !== 'tudo') {
+            <p>Nenhuma novidade neste filtro.</p>
+            <small>Escolha outro tipo para ver mais publicações.</small>
+            <button type="button" (click)="filtro.set('tudo')">Ver tudo</button>
+          } @else {
+            <p>Nada por aqui ainda.</p>
+            <small>Quando os bares publicarem promoções e eventos, eles aparecem aqui.</small>
+          }
         </div>
       }
     </div>
