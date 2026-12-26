@@ -3,171 +3,111 @@
 :host {
   display: block;
   min-height: 100dvh;
-  background: #f7f8fb;
-  color: #0f1f4b;
-  font-family: system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
 }
 
 .app-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #0f1f4b;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.header-content, .page-content {
+  width: min(100%, 720px);
+  margin-inline: auto;
 }
 
 .header-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 58px;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 10px 16px;
+  padding: 14px 20px;
 
   h1 {
     margin: 0;
-    color: #fff;
-    font-size: 19px;
-    font-weight: 800;
-    line-height: 1.2;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
   }
 
   p {
-    margin: 2px 0 0;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 13px;
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
   }
 }
 
 .page-content {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 16px 16px 116px;
+  padding: 20px 20px calc(116px + env(safe-area-inset-bottom));
 }
 
-// Filtro discreto: um controle segmentado que rola de lado se não couber.
 .filtros {
   display: flex;
-  gap: 2px;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 16px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #e8ecf5;
+  gap: 8px;
   overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  padding: 4px 4px 8px;
+  margin: 0 -4px 14px;
+  scrollbar-width: thin;
 }
 
-.filtro {
+.filtro, .vazio button {
   flex-shrink: 0;
   min-height: 44px;
-  padding: 6px 14px;
-  border: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  background: transparent;
-  color: #4d5565;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
 
-  &.ativo {
-    background: #fff;
-    color: #0f1f4b;
-    font-weight: 800;
-    box-shadow: 0 1px 3px rgba(15, 31, 75, 0.12);
+  &:hover { border-color: var(--brand-blue-light); color: var(--text-primary); }
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
   }
+  &.ativo { background: #2547a3; border-color: #648fff; color: #fff; }
 }
 
 .lista {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .vazio {
-  padding: 34px 18px;
-  border: 1px dashed #d2d7e2;
-  border-radius: 12px;
-  background: #fff;
+  padding: 36px 20px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
   text-align: center;
 
-  span {
-    font-size: 30px;
-  }
-
-  p {
-    margin: 10px 0 4px;
-    font-size: 14px;
-    font-weight: 800;
-  }
-
-  small {
-    color: #777f8f;
-    font-size: 12px;
-  }
+  p { margin: 0 0 6px; font-weight: 700; }
+  small { display: block; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5; }
+  button { margin-top: 16px; color: var(--text-primary); }
 }
 
-// ---------------------------------------------------------------------
-// Desktop: menu lateral, título claro e postagens numa coluna central
-// ---------------------------------------------------------------------
 @include d.desktop {
-  :host {
-    padding-left: d.$largura-menu;
-  }
-
-  .app-header {
-    position: static;
-    background: transparent;
-  }
-
-  .header-content {
-    max-width: 600px;
-    min-height: 0;
-    padding: 44px 0 0;
-
-    h1 {
-      color: #0f1f4b;
-      font-size: 32px;
-      letter-spacing: -0.02em;
-    }
-
-    p {
-      margin-top: 4px;
-      color: #6e7482;
-      font-size: 16px;
-    }
-  }
-
-  .page-content {
-    max-width: 600px;
-    padding: 24px 0 56px;
-  }
-
-  .filtros {
-    margin-bottom: 24px;
-
-    .filtro:not(.ativo):hover {
-      color: #2259e0;
-    }
-  }
-
-  .lista {
-    gap: 24px;
-  }
-
-  .vazio {
-    padding: 56px 18px;
-  }
+  :host { padding-left: d.$largura-menu; }
+  .app-header { position: static; background: transparent; border: 0; }
+  .header-content { padding: 44px 0 0; }
+  .header-content h1 { font-size: 2rem; }
+  .page-content { padding: 24px 0 56px; }
+  .lista { gap: 24px; }
 }
 
 @include d.desktop-compacto {
-  .header-content {
-    padding-top: 36px;
+  .header-content { padding-top: 36px; }
+  .header-content, .page-content { width: calc(100% - 56px); max-width: 720px; }
+}
+
+@media (max-width: 480px) {
+  .filtros {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 }

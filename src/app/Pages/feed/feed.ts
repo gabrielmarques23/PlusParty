@@ -29,6 +29,7 @@ const FILTROS: { valor: Filtro; rotulo: string }[] = [
 })
 export class FeedPage {
   private readonly servico = inject(PostagemService);
+  private requisicaoAtual = 0;
 
   protected readonly filtros = FILTROS;
   protected readonly filtro = signal<Filtro>('tudo');
@@ -49,16 +50,21 @@ export class FeedPage {
   }
 
   protected async carregar(mostrarCarregando = true): Promise<void> {
+    const requisicao = ++this.requisicaoAtual;
     if (mostrarCarregando) this.carregando.set(true);
 
     try {
-      this.postagens.set(await this.servico.listarFeed());
+      const postagens = await this.servico.listarFeed();
+      if (requisicao !== this.requisicaoAtual) return;
+      this.postagens.set(postagens);
       this.erroCarregar.set(false);
     } catch {
       // Já tinha postagens na tela? Mantém; o próximo aviso tenta de novo.
-      if (mostrarCarregando) this.erroCarregar.set(true);
+      if (requisicao === this.requisicaoAtual && (mostrarCarregando || !this.postagens().length)) {
+        this.erroCarregar.set(true);
+      }
     } finally {
-      this.carregando.set(false);
+      if (requisicao === this.requisicaoAtual) this.carregando.set(false);
     }
   }
 }

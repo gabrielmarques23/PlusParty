@@ -3,9 +3,10 @@
 :host {
   display: block;
   min-height: 100dvh;
-  background: #f7f8fb;
-  color: #0f1f4b;
-  font-family: system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+  color-scheme: dark;
 }
 
 .conta {
@@ -14,7 +15,7 @@
   gap: 14px;
   max-width: 560px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 24px 16px calc(116px + env(safe-area-inset-bottom));
 
   h1 {
     margin: 0 0 4px;
@@ -28,9 +29,9 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  background: #fff;
+  background: var(--bg-surface);
 
   div {
     display: flex;
@@ -41,7 +42,7 @@
 
   span {
     overflow: hidden;
-    color: #5b6475;
+    color: var(--text-secondary);
     font-size: 13px;
     text-overflow: ellipsis;
   }
@@ -54,8 +55,8 @@
   height: 44px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #dbe6ff;
-  color: #0f1f4b !important;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light) !important;
   font-size: 18px !important;
   font-weight: 800;
 }
@@ -65,7 +66,7 @@
   align-items: flex-start;
 
   a {
-    color: #2259e0;
+    color: var(--brand-blue-light);
     font-size: 14px;
     font-weight: 600;
   }
@@ -75,10 +76,10 @@
 .botao-contorno {
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #0f1f4b;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #fff;
-  color: #0f1f4b;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -88,17 +89,17 @@
 .perigo {
   flex-direction: column;
   align-items: stretch;
-  border-color: #f3c4c4;
+  border-color: color-mix(in srgb, var(--status-danger) 35%, var(--border-subtle));
 
   h2 {
     margin: 0;
-    color: #b91c1c;
+    color: var(--status-danger);
     font-size: 16px;
   }
 
   p {
     margin: 0;
-    color: #4d5565;
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.5;
   }
@@ -109,7 +110,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: 12px;
-  background: #dc2626;
+  background: var(--status-danger-bg);
   color: #fff;
   font: inherit;
   font-size: 14px;
@@ -130,7 +131,9 @@
 
   input {
     padding: 12px 14px;
-    border: 1px solid #e3e7ef;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-primary);
+    color: var(--text-primary);
     border-radius: 10px;
     font: inherit;
     font-size: 15px;
@@ -145,7 +148,7 @@
 
 .erro {
   margin: 0;
-  color: #b91c1c;
+  color: var(--status-danger);
   font-size: 13px;
 }
 
@@ -156,5 +159,6 @@
 
   .conta {
     padding-top: 44px;
+    padding-bottom: 48px;
   }
 }

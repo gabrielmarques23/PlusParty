@@ -20,7 +20,7 @@
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(15, 31, 75, 0.5);
+  background: rgba(8, 10, 18, 0.72);
   animation: surgir 0.2s ease both;
 }
 
@@ -35,8 +35,10 @@
   gap: 12px;
   max-height: 85dvh;
   padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-subtle);
   border-radius: 24px 24px 0 0;
-  background: #fff;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   animation: subir 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 
   h2 {
@@ -60,7 +62,7 @@
     justify-content: space-between;
     gap: 12px;
     min-height: 56px;
-    border-bottom: 1px solid var(--cinza-borda);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .detalhe {
@@ -72,10 +74,11 @@
 
   .nome {
     font-weight: 600;
+    color: var(--text-primary);
   }
 
   .preco {
-    color: var(--cinza-texto);
+    color: var(--text-secondary);
     font-size: 0.9rem;
   }
 }
@@ -84,14 +87,16 @@
   display: flex;
   justify-content: space-between;
   font-size: 1.1rem;
+  color: var(--text-primary);
 }
 
 .erro-folha {
   margin: 0;
   padding: 10px 14px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 10px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -100,7 +105,7 @@
   min-height: 44px;
   border: 0;
   background: none;
-  color: var(--azul-acao);
+  color: var(--brand-blue-light);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -114,7 +119,7 @@
 
   p {
     margin: 0;
-    color: var(--cinza-texto);
+    color: var(--text-secondary);
     font-size: 0.95rem;
     text-align: center;
   }

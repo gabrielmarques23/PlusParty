@@ -262,3 +262,66 @@ $estrela: #f59e0b;
     padding: 0 22px;
   }
 }
+
+.fundo {
+  background: rgba(8, 10, 18, 0.72);
+}
+
+.folha {
+  max-height: 100dvh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  color-scheme: dark;
+}
+
+.fechar {
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+}
+
+.cabecalho p, .rotulo-nota, .dispensar, .obrigado p {
+  color: var(--text-secondary);
+}
+
+.estrela {
+  color: var(--text-muted);
+  &.marcada {
+    color: var(--accent-amber);
+    svg { fill: var(--accent-amber); }
+  }
+}
+
+.comentario {
+  color: var(--text-primary);
+
+  textarea {
+    background: var(--bg-primary);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+
+    &::placeholder { color: var(--text-muted); }
+    &:focus { border-color: var(--brand-blue-light); }
+  }
+}
+
+.enviar {
+  background: var(--brand-blue);
+  &:disabled {
+    background: var(--bg-surface-elevated);
+    color: var(--text-muted);
+  }
+}
+
+.erro { background: var(--status-danger-bg); color: var(--text-primary); }
+.icone-obrigado { background: var(--status-success-bg); color: var(--status-success); }
+
+@media (max-width: 380px) {
+  .estrelas { gap: 2px; }
+  .estrela {
+    width: 44px;
+    height: 44px;
+    svg { width: 36px; height: 36px; }
+  }
+}

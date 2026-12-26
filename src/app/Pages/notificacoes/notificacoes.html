@@ -10,7 +10,7 @@
 </header>
 
 <main class="page-content">
-  <app-ativar-avisos [explicarBloqueio]="true" />
+  <app-ativar-avisos class="tema-cliente" [explicarBloqueio]="true" />
 
   @if (erroMarcar()) {
     <p class="erro" role="alert">Não foi possível marcar como lidas. Tente de novo.</p>
@@ -37,9 +37,9 @@
                 [attr.data-tipo]="n.tipo"
                 (click)="servico.abrir(n)"
               >
-                <span class="icone" aria-hidden="true">{{ icones[n.tipo] }}</span>
+                <span class="icone" aria-hidden="true"><app-icone-notificacao [tipo]="n.tipo" [setor]="setorNotificacao(n.chave)" /></span>
                 <span class="texto">
-                  <strong>{{ n.titulo }}</strong>
+                  <strong>{{ tituloNotificacao(n.titulo) }}</strong>
                   @if (n.texto) {
                     <span>{{ n.texto }}</span>
                   }

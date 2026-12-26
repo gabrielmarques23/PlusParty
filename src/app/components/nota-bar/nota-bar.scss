@@ -6,11 +6,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #5b6475;
+  color: var(--nota-texto, #5b6475);
   font-size: 13px;
 
   strong {
-    color: #0f1f4b;
+    color: var(--nota-texto-forte, #0f1f4b);
     font-weight: 800;
   }
 }
@@ -18,14 +18,14 @@
 .estrela {
   width: 14px;
   height: 14px;
-  fill: #f0a51a;
+  fill: var(--accent-amber);
 }
 
 .novo {
   padding: 2px 9px;
   border-radius: 999px;
-  background: #eaf0ff;
-  color: #2259e0;
+  background: var(--nota-selo-fundo, #eaf0ff);
+  color: var(--nota-selo-texto, #2259e0);
   font-size: 12px;
   font-weight: 700;
 }

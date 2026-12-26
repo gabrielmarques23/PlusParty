@@ -16,7 +16,10 @@
 
 <main class="page-content">
   <label class="search-box" for="busca-bar">
-    <span class="search-icon" aria-hidden="true">⌕</span>
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5"></circle>
+      <path d="m16 16 5 5"></path>
+    </svg>
     <input
       id="busca-bar"
       type="search"
@@ -89,7 +92,7 @@
               <app-nota-bar [media]="bar.nota_media" [total]="bar.total_avaliacoes" />
               @if (bar.horario; as h) {
                 <span aria-hidden="true">·</span>
-                <span class="horario" [class.aberto]="bar.aberto">{{ h }}</span>
+                <span class="horario" [class.aberto]="bar.aberto" [class.fechado]="!bar.aberto">{{ h }}</span>
               }
               @if (!foto && bar.eventoHoje) {
                 <span class="selo selo-evento">Evento hoje</span>

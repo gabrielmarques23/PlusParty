@@ -31,8 +31,7 @@
       <p class="linha-topo">
         <app-nota-bar [media]="e.nota_media" [total]="e.total_avaliacoes" />
         @if (situacao(); as s) {
-          <span aria-hidden="true">·</span>
-          <span class="status" [class.aberto]="status()?.aberto">{{ s }}</span>
+          <span class="status" [class.aberto]="status()?.aberto" [class.fechado]="!status()?.aberto">{{ s }}</span>
         }
         @if (bemAvaliado()) {
           <span class="indicado">Bem avaliado pelos clientes</span>

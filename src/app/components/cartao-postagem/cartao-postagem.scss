@@ -227,3 +227,56 @@
     text-decoration: underline;
   }
 }
+
+:host(.tema-cliente) {
+  .cartao {
+    --cor: #a5baff;
+    border-color: var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: none;
+
+    &[data-tipo='bebida'] { --cor: #f9a8d4; }
+    &[data-tipo='comida'] { --cor: #fcd34d; }
+    &[data-tipo='evento'] { --cor: #c4b5fd; }
+  }
+
+  .topo time, .texto, .rodape time, .precos s { color: var(--text-secondary); }
+  .midia:has(.arte) {
+    aspect-ratio: auto;
+    min-height: 80px;
+    background: linear-gradient(120deg, var(--bg-surface-elevated), color-mix(in srgb, var(--cor) 22%, var(--bg-surface)));
+  }
+  .arte { font-size: 32px; }
+  .corpo { gap: 8px; padding: 16px 20px; }
+  .rodape { margin-top: 4px; padding-top: 4px; }
+  .acao {
+    gap: 4px;
+    color: var(--brand-blue-light);
+    span { transition: transform 150ms ease; }
+    &:hover span { transform: translateX(3px); }
+  }
+  .termina-hoje {
+    background: color-mix(in srgb, var(--accent-amber) 16%, var(--bg-surface));
+    color: var(--accent-amber);
+  }
+  .selo-desconto { background: var(--bg-surface); }
+  .validade { background: var(--bg-surface-elevated); color: var(--text-primary); }
+  .validade.encerrada { color: var(--text-secondary); }
+  .precos strong { color: var(--accent-amber); }
+  .precos s { color: var(--text-secondary); }
+  .selo-desconto {
+    background: var(--bg-primary);
+    color: var(--accent-amber);
+    box-shadow: none;
+  }
+  .acao:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.tema-cliente) .acao span { transition: none; }
+  :host(.tema-cliente) .acao:hover span { transform: none; }
+}
