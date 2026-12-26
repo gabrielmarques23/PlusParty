@@ -1,0 +1,24 @@
+.conexao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 16px;
+  padding: 12px 14px;
+  border: 1px solid #72551e;
+  border-radius: 12px;
+  background: #422a0b;
+  color: #fcd085;
+  font-size: 0.9rem;
+  line-height: 1.45;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

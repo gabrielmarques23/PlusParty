@@ -1,12 +1,13 @@
-$cor-primaria: #0F1F4B;
-$cor-secundaria: #2259e0;
-$cor-fundo: #F8F9FA;
-$cor-borda: #E0E0E0;
+@use "../conexao";
+$cor-primaria: var(--text-primary);
+$cor-secundaria: var(--brand-blue);
+$cor-fundo: var(--bg-primary);
+$cor-borda: var(--border-subtle);
 
 // Cores dos status baseadas na especificação
-$cor-novo: #D0E2FF;
-$cor-novo-texto: #0F1F4B;
-$cor-andamento: #0F1F4B;
+$cor-novo: #422a0b;
+$cor-novo-texto: #fcd085;
+$cor-andamento: #1e305b;
 $cor-andamento-texto: #FFFFFF;
 
 :host {
@@ -14,14 +15,15 @@ $cor-andamento-texto: #FFFFFF;
   flex-direction: column;
   min-height: 100vh;
   background-color: $cor-fundo;
-  font-family: sans-serif;
+  font-family: var(--font-family-base);
+  color: var(--text-primary);
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: $cor-primaria;
+  background-color: var(--bg-surface);
   color: white;
   padding: 16px 20px;
 
@@ -63,7 +65,7 @@ $cor-andamento-texto: #FFFFFF;
 
 .tabs {
   display: flex;
-  background: white;
+  background: var(--bg-surface);
   border-bottom: 1px solid $cor-borda;
 
   .tab-btn {
@@ -74,7 +76,7 @@ $cor-andamento-texto: #FFFFFF;
     border-bottom: 3px solid transparent;
     font-size: 1.1rem;
     font-weight: 600;
-    color: #666;
+    color: var(--text-secondary);
     cursor: pointer;
     min-height: 56px; // Área de toque acessível
 
@@ -98,8 +100,8 @@ $cor-andamento-texto: #FFFFFF;
   margin: 12px 16px 0;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--status-danger-bg);
+  color: #ffb4b4;
 }
 
 .card-pedido {
@@ -108,7 +110,7 @@ $cor-andamento-texto: #FFFFFF;
   text-align: left;
   font: inherit;
   color: inherit;
-  background: white;
+  background: var(--bg-surface);
   border: 1px solid $cor-borda;
   border-radius: 12px;
   padding: 16px;
@@ -128,14 +130,14 @@ $cor-andamento-texto: #FFFFFF;
       color: $cor-primaria;
     }
     .tempo {
-      color: #666;
+      color: var(--text-secondary);
       font-size: 0.95rem;
     }
   }
 
   .cliente {
     font-size: 1.05rem;
-    color: #444;
+    color: var(--text-secondary);
     margin-bottom: 16px;
   }
 
@@ -147,7 +149,7 @@ $cor-andamento-texto: #FFFFFF;
     li {
       font-size: 1.15rem;
       padding: 6px 0;
-      border-bottom: 1px solid #f4f4f4;
+      border-bottom: 1px solid var(--border-subtle);
 
       &:last-child {
         border-bottom: none;
@@ -179,7 +181,7 @@ $cor-andamento-texto: #FFFFFF;
 
 .empty-state {
   text-align: center;
-  color: #666;
+  color: var(--text-secondary);
   padding: 40px 16px;
   font-size: 1.1rem;
 }

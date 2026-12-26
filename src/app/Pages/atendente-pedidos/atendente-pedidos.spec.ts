@@ -1,11 +1,11 @@
 import { WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { PedidoSetor } from '../../models';
 import { AuthService } from '../../services/auth.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { ComandasAtendenteService } from '../../services/comandas-atendente.service';
-import { PedidosAtendenteService } from '../../services/pedidos-atendente.service';
+import { PedidoJaMudouError, PedidosAtendenteService } from '../../services/pedidos-atendente.service';
 import { AtendentePedidos } from './atendente-pedidos';
 
 function pedido(dados: Partial<PedidoSetor> & Pick<PedidoSetor, 'id'>): PedidoSetor {
@@ -28,6 +28,12 @@ describe('AtendentePedidos', () => {
     listarPendentes: ReturnType<typeof vi.fn>;
     atualizarStatus: ReturnType<typeof vi.fn>;
   };
+
+  async function estabilizar(): Promise<void> {
+    // A consulta de perfil precede a consulta de pedidos.
+    for (let i = 0; i < 4; i++) await Promise.resolve();
+    await fixture.whenStable();
+  }
 
   function textoDaTela(): string {
     fixture.detectChanges();
@@ -52,7 +58,7 @@ describe('AtendentePedidos', () => {
   /** Termina o tempo de desfazer: a mudança vai para o banco. */
   async function passarTempoDeDesfazer(): Promise<void> {
     await fixture.componentInstance['gravarPendente']();
-    await fixture.whenStable();
+    await estabilizar();
   }
 
   function avisoDesfazer(): HTMLElement | null {
@@ -106,7 +112,7 @@ describe('AtendentePedidos', () => {
 
     fixture = TestBed.createComponent(AtendentePedidos);
     fixture.detectChanges();
-    await fixture.whenStable();
+    await estabilizar();
     fixture.detectChanges();
   });
 
@@ -124,6 +130,37 @@ describe('AtendentePedidos', () => {
     expect(texto).not.toContain('Carlos');
   });
 
+  it('conta grupos pendentes por setor e distingue referências com prefixos iguais', () => {
+    const primeiro = pedido({ id: 'a-bar', pedido_id: '12345678-aaaa-4000-8000-000000000001' });
+    const outroSetor = pedido({ id: 'a-cozinha', pedido_id: primeiro.pedido_id, setor: 'cozinha' });
+    const segundo = pedido({ id: 'b-bar', pedido_id: '12345678-bbbb-4000-8000-000000000002' });
+    fixture.componentInstance['pedidos'].set([primeiro, outroSetor, segundo]);
+    expect(fixture.componentInstance['quantidadePorSetor']()).toEqual({ bar: 2, cozinha: 1 });
+    const referencia = (p: PedidoSetor) => fixture.componentInstance['identificadorPedido'](p);
+    expect(referencia(primeiro)).toBe('#12345678AA');
+    expect(referencia(outroSetor)).toBe(referencia(primeiro));
+    expect(referencia(segundo)).toBe('#12345678BB');
+  });
+
+  it('usa oito caracteres quando não há colisão', () => {
+    const item = pedido({ id: 'a', pedido_id: 'abcdef12-3456-4000-8000-000000000001' });
+    fixture.componentInstance['pedidos'].set([item]);
+    expect(fixture.componentInstance['identificadorPedido'](item)).toBe('#ABCDEF12');
+  });
+
+  it('distingue as ações acessíveis de pedidos da mesma pessoa e mesa', () => {
+    fixture.componentInstance['pedidos'].set([
+      pedido({ id: 'a', pedido_id: 'abcdef12-3456-4000-8000-000000000001' }),
+      pedido({ id: 'b', pedido_id: '12345678-3456-4000-8000-000000000002' }),
+    ]);
+    fixture.detectChanges();
+    const acoes = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.card-acao'));
+    expect(acoes.map((acao) => acao.getAttribute('aria-label'))).toEqual([
+      'Começar a preparar: Mesa 12, Carlos, pedido #ABCDEF12',
+      'Começar a preparar: Mesa 12, Carlos, pedido #12345678',
+    ]);
+  });
+
   it('o toque avança na hora, sem janela de confirmação, e só grava depois do tempo de desfazer', async () => {
     clicarNoCard('Mesa 12');
 
@@ -133,7 +170,7 @@ describe('AtendentePedidos', () => {
 
     await passarTempoDeDesfazer();
 
-    expect(service.atualizarStatus).toHaveBeenCalledWith(['p1-item'], 'em_andamento');
+    expect(service.atualizarStatus).toHaveBeenCalledWith(['p1-item'], 'novo', 'em_andamento');
     expect(avisoDesfazer()).toBeNull();
   });
 
@@ -143,7 +180,7 @@ describe('AtendentePedidos', () => {
 
     await passarTempoDeDesfazer();
 
-    expect(service.atualizarStatus).toHaveBeenCalledWith(['p2-item'], 'pronto');
+    expect(service.atualizarStatus).toHaveBeenCalledWith(['p2-item'], 'em_andamento', 'pronto');
   });
 
   it('"Desfazer" devolve o pedido e não muda nada no banco', async () => {
@@ -160,10 +197,10 @@ describe('AtendentePedidos', () => {
   it('um segundo toque grava o primeiro na hora', async () => {
     clicarNoCard('Mesa 12');
     clicarNoCard('Mariana');
-    await fixture.whenStable();
+    await estabilizar();
 
-    expect(service.atualizarStatus).toHaveBeenCalledWith(['p1-item'], 'em_andamento');
-    expect(service.atualizarStatus).not.toHaveBeenCalledWith(['p2-item'], 'pronto');
+    expect(service.atualizarStatus).toHaveBeenCalledWith(['p1-item'], 'novo', 'em_andamento');
+    expect(service.atualizarStatus).not.toHaveBeenCalledWith(['p2-item'], 'em_andamento', 'pronto');
   });
 
   it('mantém o pedido e mostra erro quando a atualização falha', async () => {
@@ -177,13 +214,85 @@ describe('AtendentePedidos', () => {
     expect(texto).toContain('Não foi possível atualizar o pedido');
   });
 
+  it('recarrega a lista e avisa quando outro atendente já alterou o pedido', async () => {
+    service.atualizarStatus.mockRejectedValueOnce(new PedidoJaMudouError());
+    service.listarPendentes.mockResolvedValueOnce([]);
+    clicarNoCard('Mariana');
+    await passarTempoDeDesfazer();
+
+    expect(textoDaTela()).toContain('já foi atualizado por outra pessoa');
+    expect(textoDaTela()).not.toContain('Mariana');
+    expect(service.listarPendentes).toHaveBeenCalledWith('bar1');
+  });
+
+  it('ignora uma resposta antiga que chega depois da recarga mais recente', async () => {
+    let concluirAntiga!: (pedidos: PedidoSetor[]) => void;
+    service.listarPendentes.mockReturnValueOnce(
+      new Promise<PedidoSetor[]>((resolve) => { concluirAntiga = resolve; }),
+    );
+    const antiga = fixture.componentInstance['atualizarLista'](true);
+    await Promise.resolve();
+    service.listarPendentes.mockResolvedValueOnce([pedido({ id: 'recente', cliente: 'Recente' })]);
+    await fixture.componentInstance['atualizarLista'](true);
+    concluirAntiga([pedido({ id: 'antigo', cliente: 'Antigo' })]);
+    await antiga;
+
+    expect(textoDaTela()).toContain('Recente');
+    expect(textoDaTela()).not.toContain('Antigo');
+  });
+
   it('a lista que chega do banco no tempo de desfazer não desfaz o toque', async () => {
     clicarNoCard('Mariana');
 
     avisarMudanca();
-    await fixture.whenStable();
+    await estabilizar();
 
     expect(textoDaTela()).not.toContain('Mariana');
+  });
+
+  it('desfazer não ressuscita um pedido removido por outro atendente', async () => {
+    clicarNoCard('Mariana');
+    service.listarPendentes.mockResolvedValueOnce([]);
+    avisarMudanca();
+    await estabilizar();
+    fixture.componentInstance['desfazer']();
+    expect(textoDaTela()).not.toContain('Mariana');
+    expect(service.atualizarStatus).not.toHaveBeenCalled();
+  });
+
+  it('aguarda a gravação pendente antes de sair', async () => {
+    let concluir!: () => void;
+    service.atualizarStatus.mockReturnValueOnce(new Promise<void>((resolve) => { concluir = resolve; }));
+    clicarNoCard('Mariana');
+    const saida = fixture.componentInstance['prepararSaida']();
+    expect(service.atualizarStatus).toHaveBeenCalledWith(['p2-item'], 'em_andamento', 'pronto');
+    concluir();
+    await expect(saida).resolves.toBeUndefined();
+  });
+
+  it('impede a saída quando uma gravação falha', async () => {
+    service.atualizarStatus.mockRejectedValueOnce(new Error('rede'));
+    clicarNoCard('Mariana');
+    await expect(fixture.componentInstance['prepararSaida']()).rejects.toThrow();
+    expect(textoDaTela()).toContain('Confira a lista antes de sair');
+  });
+
+  it('reativa ações se a autenticação falhar ao sair', async () => {
+    vi.spyOn(TestBed.inject(AuthService), 'sair').mockRejectedValueOnce(new Error('rede'));
+    await fixture.componentInstance['sair']();
+    expect(textoDaTela()).toContain('Não foi possível concluir a saída');
+    clicarNoCard('Mesa 12');
+    expect(avisoDesfazer()).not.toBeNull();
+    fixture.componentInstance['desfazer']();
+  });
+
+  it('reativa ações se a navegação não concluir', async () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValueOnce(false);
+    await fixture.componentInstance['sair']();
+    expect(textoDaTela()).toContain('Não foi possível concluir a saída');
+    clicarNoCard('Mesa 12');
+    expect(avisoDesfazer()).not.toBeNull();
+    fixture.componentInstance['desfazer']();
   });
 
   it('pedido novo que chega toca o aviso; a primeira carga e o som desligado, não', async () => {
@@ -195,20 +304,46 @@ describe('AtendentePedidos', () => {
       pedido({ id: 'p9', cliente: 'Josias' }),
     ]);
     avisarMudanca();
-    await fixture.whenStable();
+    await estabilizar();
     expect(avisar).toHaveBeenCalledTimes(1);
 
     fixture.componentInstance['alternarSom']();
     service.listarPendentes.mockResolvedValueOnce([pedido({ id: 'p10', cliente: 'Ana' })]);
     avisarMudanca();
-    await fixture.whenStable();
+    await estabilizar();
     expect(avisar).toHaveBeenCalledTimes(1);
+  });
+
+  it('não repete o som de um pedido já visto depois de recargas', async () => {
+    const avisar = vi.spyOn(fixture.componentInstance as unknown as { avisarPedidoNovo(): void }, 'avisarPedidoNovo');
+    service.listarPendentes.mockResolvedValueOnce([]);
+    avisarMudanca();
+    await estabilizar();
+    service.listarPendentes.mockResolvedValueOnce([pedido({ id: 'p1' })]);
+    avisarMudanca();
+    await estabilizar();
+    expect(avisar).not.toHaveBeenCalled();
+  });
+
+  it('sincroniza a preferência de som alterada em outra aba', () => {
+    localStorage.setItem('atendente.som', 'desligado');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'atendente.som' }));
+    expect(fixture.componentInstance['som']()).toBe(false);
+    localStorage.setItem('atendente.som', 'ligado');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'atendente.som' }));
+    expect(fixture.componentInstance['som']()).toBe(true);
+  });
+
+  it('libera o áudio também ao usar o teclado', () => {
+    const liberar = vi.spyOn(fixture.componentInstance as unknown as { liberarSom(): void }, 'liberarSom');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(liberar).toHaveBeenCalled();
   });
 
   it('mostra erro quando não consegue carregar os pedidos', async () => {
     service.listarPendentes.mockRejectedValueOnce(new Error('rede'));
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('app-botao-atualizar button')!.click();
-    await fixture.whenStable();
+    await estabilizar();
 
     expect(textoDaTela()).toContain('Não foi possível carregar os pedidos');
   });
@@ -232,9 +367,9 @@ describe('AtendentePedidos', () => {
     ]);
 
     avisarMudanca();
-    await fixture.whenStable();
+    await estabilizar();
 
-    expect(supabase.escutarMudancas).toHaveBeenCalledWith([{ tabela: 'pedido_itens' }], expect.any(Function));
+    expect(supabase.escutarMudancas).toHaveBeenCalledWith([{ tabela: 'pedido_itens' }], expect.any(Function), expect.any(Function));
     expect(textoDaTela()).toContain('Josias');
   });
 
@@ -252,7 +387,7 @@ describe('AtendentePedidos', () => {
       fixture.destroy();
       fixture = TestBed.createComponent(AtendentePedidos);
       fixture.detectChanges();
-      await fixture.whenStable();
+      await estabilizar();
       fixture.detectChanges();
     });
 

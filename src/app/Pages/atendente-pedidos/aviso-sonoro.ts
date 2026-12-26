@@ -4,7 +4,7 @@
 // o contexto de áudio é criado (ou retomado) no primeiro toque, em liberarSom().
 // Com o celular bloqueado ou a aba em segundo plano o som não toca.
 
-const CHAVE_SOM = 'atendente.som';
+export const CHAVE_SOM = 'atendente.som';
 
 let contexto: AudioContext | null = null;
 
@@ -17,8 +17,8 @@ function criarContexto(): AudioContext | null {
 /** Chamado a cada toque na tela: na primeira vez, libera o som. */
 export function liberarSom(): void {
   try {
-    contexto ??= criarContexto();
-    if (contexto?.state === 'suspended') void contexto.resume();
+    if (!contexto || contexto.state === 'closed') contexto = criarContexto();
+    if (contexto?.state === 'suspended') void contexto.resume().catch(() => undefined);
   } catch {
     // Sem áudio no navegador: a tela segue sem som.
   }
@@ -26,10 +26,9 @@ export function liberarSom(): void {
 
 /** Dois bipes curtos e uma vibração. Não faz nada se o som ainda não foi liberado. */
 export function tocarAvisoPedido(): void {
-  navigator.vibrate?.(200);
-  if (!contexto || contexto.state !== 'running') return;
-
   try {
+    navigator.vibrate?.(200);
+    if (!contexto || contexto.state !== 'running') return;
     const inicio = contexto.currentTime;
     for (const [atraso, frequencia] of [
       [0, 880],
@@ -41,6 +40,10 @@ export function tocarAvisoPedido(): void {
       volume.gain.setValueAtTime(0.18, inicio + atraso);
       volume.gain.exponentialRampToValueAtTime(0.001, inicio + atraso + 0.3);
       oscilador.connect(volume).connect(contexto.destination);
+      oscilador.onended = () => {
+        oscilador.disconnect();
+        volume.disconnect();
+      };
       oscilador.start(inicio + atraso);
       oscilador.stop(inicio + atraso + 0.3);
     }

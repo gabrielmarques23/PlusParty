@@ -9,14 +9,14 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #7f1d1d;
+  background: var(--status-danger-bg);
+  border: 1px solid #703030;
+  color: #ffc4c4;
 
   svg {
     flex-shrink: 0;
     margin-top: 1px;
-    color: #b91c1c;
+    color: #ffb4b4;
   }
 
   div {
@@ -26,7 +26,7 @@
   }
 
   strong {
-    color: #991b1b;
+    color: #ffb4b4;
     font-size: 0.95rem;
   }
 
@@ -40,8 +40,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: #ffedd5;
-  color: #9a3412;
+  background: #422a0b;
+  color: #fcd085;
 
   strong {
     font-size: 1rem;
@@ -52,12 +52,12 @@
   }
 
   &.atrasado {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #7f1d1d;
+    background: var(--status-danger-bg);
+    border: 1px solid #703030;
+    color: #ffc4c4;
 
     strong {
-      color: #b91c1c;
+      color: #ffb4b4;
     }
   }
 }
@@ -66,7 +66,7 @@
   list-style: none;
   margin: 0;
   padding: 2px 0 2px 14px;
-  border-left: 2px solid #e1e5ee;
+  border-left: 2px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -75,12 +75,12 @@
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    color: #5b6475;
+    color: var(--text-secondary);
     font-size: 0.9rem;
   }
 
   strong {
-    color: #0f1f4b;
+    color: var(--text-primary);
     font-weight: 600;
   }
 }
@@ -92,8 +92,8 @@
   margin-bottom: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #eef2ff;
-  color: #1d4ed8;
+  background: #1e305b;
+  color: #b9ceff;
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -103,13 +103,13 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px;
-  border: 1px solid #e1e5ee;
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
 
   h2 {
     margin: 0;
-    color: #5b6475;
+    color: var(--text-secondary);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -133,18 +133,18 @@
   }
 
   .situacao {
-    color: #5b6475;
+    color: var(--text-secondary);
     font-weight: 600;
     white-space: nowrap;
 
     &.fechando {
-      color: #9a3412;
+      color: #fcd085;
     }
   }
 
   p {
     margin: 0;
-    color: #5b6475;
+    color: var(--text-secondary);
     font-size: 0.85rem;
   }
 }
@@ -155,23 +155,34 @@
   gap: 8px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #f1f3f7;
+  background: var(--bg-surface-elevated);
 
   label {
-    color: #3d4659;
+    color: var(--text-secondary);
     font-size: 0.85rem;
     font-weight: 600;
   }
 
   input {
     min-height: 46px;
+    min-width: 0;
     padding: 0 14px;
-    border: 1px solid #2259e0;
+    border: 1px solid var(--brand-blue);
     border-radius: 12px;
+    background: var(--bg-primary);
     font: inherit;
     font-size: 1rem;
-    color: #0f1f4b;
+    color: var(--text-primary);
   }
+}
+
+.trocar-mesa input:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
+}
+
+.nesta-mesa li {
+  flex-wrap: wrap;
 }
 
 .trocar-mesa-acoes {
@@ -195,21 +206,21 @@
 
 .btn-cancelar-troca {
   flex: 1;
-  border: 1px solid #d5dbe6;
-  background: #fff;
-  color: #0f1f4b;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .btn-liberar-troca {
   flex: 2;
   border: 0;
-  background: #2259e0;
-  color: #fff;
+  background: var(--brand-blue);
+  color: var(--text-primary);
 }
 
 .acoes .btn-trocar {
   flex: 1;
-  border: 2px solid #d5dbe6;
-  background: #fff;
-  color: #0f1f4b;
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }

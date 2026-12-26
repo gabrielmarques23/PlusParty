@@ -10,12 +10,24 @@
       @if (solicitacao(); as s) {
         @switch (s.status) {
           @case ('pendente') {
-            <div class="icone-estado" aria-hidden="true">⏳</div>
+            <div class="icone-estado" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </div>
             <p class="titulo-estado">Aguardando liberação</p>
             <p class="instrucao">
               O gerente do <strong>{{ s.estabelecimento.nome }}</strong> precisa aprovar o seu
-              acesso. Esta tela muda sozinha quando ele responder.
+              acesso. @if (estadoConexao() === 'conectado') {
+                Esta tela muda sozinha quando ele responder.
+              } @else {
+                A atualização automática depende da conexão.
+              }
             </p>
+            @if (estadoConexao() !== 'conectado') {
+              <div class="conexao" role="status">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+                {{ estadoConexao() === 'conectando' ? 'Conectando às atualizações em tempo real…' : 'Conexão perdida. A aprovação pode demorar a aparecer.' }}
+              </div>
+            }
             <button class="botao-primario" type="button" (click)="usarComoCliente()">
               Usar o app como cliente
             </button>
@@ -25,7 +37,9 @@
           }
 
           @case ('aprovada') {
-            <div class="icone-estado aprovado" aria-hidden="true">✓</div>
+            <div class="icone-estado aprovado" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>
+            </div>
             <p class="titulo-estado">Acesso liberado!</p>
             <p class="instrucao">
               Você agora faz parte da equipe do <strong>{{ s.estabelecimento.nome }}</strong>.
@@ -36,7 +50,9 @@
           }
 
           @case ('recusada') {
-            <div class="icone-estado recusado" aria-hidden="true">✕</div>
+            <div class="icone-estado recusado" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6m0-6-6 6" /></svg>
+            </div>
             <p class="titulo-estado">Pedido não aprovado</p>
             <p class="instrucao">
               O gerente do <strong>{{ s.estabelecimento.nome }}</strong> não aprovou o seu pedido.

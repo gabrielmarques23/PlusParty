@@ -1,3 +1,10 @@
+@if (estadoConexao() !== 'conectado') {
+  <div class="conexao" role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+    {{ estadoConexao() === 'conectando' ? 'Conectando às atualizações em tempo real…' : 'Conexão em tempo real perdida. Os dados podem estar desatualizados.' }}
+  </div>
+}
+
 <!-- No celular, a lista e o detalhe se revezam na tela (como antes).
      No desktop ficam lado a lado: a lista à esquerda, o detalhe à direita. -->
 <div class="layout" [class.com-detalhe]="selecionada()" [class.nos-cartoes]="!cartaoAtivo()">
@@ -7,7 +14,7 @@
         <h1><app-logo [largura]="72" /></h1>
       </div>
       <div class="acoes-header">
-        <app-botao-atualizar [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
+        <app-botao-atualizar [escuro]="true" [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
         <button class="btn-sair" type="button" (click)="sair()">Sair</button>
       </div>
     </header>
@@ -32,7 +39,7 @@
           <p>{{ resumoPendencias() }}</p>
         </div>
       }
-      <app-botao-atualizar [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
+      <app-botao-atualizar [escuro]="true" [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
     </div>
 
     <app-aviso-item-nao-recebido />
@@ -291,7 +298,7 @@
       </main>
 
       @if (comanda.status === 'aguardando_liberacao' && !trocandoMesa()) {
-        <footer class="acoes">
+        <footer class="acoes" role="group" aria-label="Ações da solicitação">
           <button class="btn-recusar" type="button" (click)="recusar()" [disabled]="processando() !== null">
             {{ processando() === 'recusar' ? 'Recusando...' : 'Recusar' }}
           </button>
@@ -303,7 +310,7 @@
           </button>
         </footer>
       } @else if (comanda.status === 'aguardando_pagamento') {
-        <footer class="acoes">
+        <footer class="acoes" role="group" aria-label="Ações do pagamento">
           <button class="btn-principal" type="button" (click)="confirmarPagamento()" [disabled]="processando() !== null">
             {{ processando() === 'pagar' ? 'Confirmando...' : 'Confirmar pagamento' }}
           </button>

@@ -1,12 +1,13 @@
 <header class="header">
   <div class="brand">
-    <h1><app-logo [largura]="72" /></h1>
+    <app-logo [largura]="72" />
   </div>
   <div class="acoes-header">
     <button
       class="btn-som"
       type="button"
       [attr.aria-pressed]="som()"
+      [attr.aria-label]="som() ? 'Desligar som' : 'Ligar som'"
       (click)="alternarSom()"
     >
       @if (som()) {
@@ -17,10 +18,17 @@
         Som desligado
       }
     </button>
-    <app-botao-atualizar [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
+    <app-botao-atualizar [escuro]="true" [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
     <button class="btn-sair" type="button" (click)="sair()">Sair</button>
   </div>
 </header>
+
+@if (estadoConexao() !== 'conectado') {
+  <div class="conexao" role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+    {{ estadoConexao() === 'conectando' ? 'Conectando às atualizações em tempo real…' : 'Conexão em tempo real perdida. Os dados podem estar desatualizados.' }}
+  </div>
+}
 
 <!-- No celular é só a linha das abas; no desktop vira o título com as abas e o Atualizar. -->
 <app-aviso-item-nao-recebido class="avisos-pagina" />
@@ -31,12 +39,14 @@
     <p>Chegam aqui na hora, sem precisar atualizar.</p>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn" type="button" [class.active]="abaAtiva() === 'bar'" (click)="abaAtiva.set('bar')">
-      Bar <span class="contagem">{{ quantidadePorSetor().bar }}</span>
+  <div class="tabs" role="group" aria-label="Setor">
+    <button class="tab-btn" type="button" [attr.aria-pressed]="abaAtiva() === 'bar'" [class.active]="abaAtiva() === 'bar'" (click)="abaAtiva.set('bar')">
+      <span>Bar</span>
+      <span class="contagem">{{ quantidadePorSetor().bar }} {{ quantidadePorSetor().bar === 1 ? 'pedido' : 'pedidos' }}</span>
     </button>
-    <button class="tab-btn" type="button" [class.active]="abaAtiva() === 'cozinha'" (click)="abaAtiva.set('cozinha')">
-      Cozinha <span class="contagem">{{ quantidadePorSetor().cozinha }}</span>
+    <button class="tab-btn" type="button" [attr.aria-pressed]="abaAtiva() === 'cozinha'" [class.active]="abaAtiva() === 'cozinha'" (click)="abaAtiva.set('cozinha')">
+      <span>Cozinha</span>
+      <span class="contagem">{{ quantidadePorSetor().cozinha }} {{ quantidadePorSetor().cozinha === 1 ? 'pedido' : 'pedidos' }}</span>
     </button>
   </div>
 
@@ -54,7 +64,7 @@
       Som desligado
     }
   </button>
-  <app-botao-atualizar class="btn-atualizar" [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
+  <app-botao-atualizar class="btn-atualizar" [escuro]="true" [desabilitado]="carregando()" (atualizar)="atualizarLista()" />
 </div>
 
 @if (erro(); as mensagem) {
@@ -80,12 +90,13 @@
             <article class="card-pedido" [attr.data-status]="pedido.status" [style.order]="ordemDeChegada(pedido)">
               <div class="card-header">
                 <span class="mesa">{{ rotuloLocal(pedido) }}</span>
-                <span class="tempo">{{ pedido.criado_em | date: 'HH:mm' }}</span>
+                <span class="tempo">Às {{ pedido.criado_em | date: 'HH:mm' }}</span>
                 <span class="espera" [class.atrasado]="atrasado(pedido)">{{ espera(pedido) }}</span>
               </div>
 
               <div class="cliente">
-                {{ pedido.cliente }}<span class="pedido-hora"> · pedido às {{ pedido.criado_em | date: 'HH:mm' }}</span>
+                <strong>{{ pedido.cliente }}</strong>
+                <span class="pedido-identificador" [attr.title]="pedido.pedido_id">{{ identificadorPedido(pedido) }}</span>
               </div>
 
               <ul class="itens-lista">
@@ -105,14 +116,20 @@
                 type="button"
                 class="card-acao"
                 [class.pronto]="pedido.status !== 'novo'"
-                [attr.aria-label]="rotuloAcao(pedido) + ': ' + rotuloLocal(pedido) + ', ' + pedido.cliente"
+                [attr.aria-label]="rotuloAcao(pedido) + ': ' + rotuloLocal(pedido) + ', ' + pedido.cliente + ', pedido ' + identificadorPedido(pedido)"
                 (click)="agir(pedido)"
               >
                 {{ rotuloAcao(pedido) }}
               </button>
             </article>
           } @empty {
-            <p class="coluna-vazia">{{ coluna.vazio }}</p>
+            <div class="coluna-vazia">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="2" width="8" height="4" rx="1" />
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              </svg>
+              <span>{{ coluna.vazio }}</span>
+            </div>
           }
         </section>
       }
@@ -120,13 +137,18 @@
 
     @if (pedidosFiltrados().length === 0) {
       <div class="empty-state">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="8" y="2" width="8" height="4" rx="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <path d="M8 12h8M8 16h5" />
+        </svg>
         <p>Nenhum pedido pendente no momento.</p>
       </div>
     }
   }
 </main>
 
-<app-nav-atendente />
+<app-nav-atendente [antesDeSair]="prepararSaidaVinculada" [aoFalharSaida]="cancelarSaidaVinculado" />
 
 @if (pendente(); as mudanca) {
   <div class="aviso-desfazer" role="status">

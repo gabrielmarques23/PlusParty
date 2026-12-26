@@ -129,6 +129,9 @@
         }
 
         @case ('usado') {
+          <div class="icone-convite" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>
+          </div>
           <p class="titulo-estado">Este convite já foi usado</p>
           <p class="instrucao">
             Cada link serve para uma pessoa só. Peça um novo convite ao gerente do
@@ -138,6 +141,9 @@
         }
 
         @case ('expirado') {
+          <div class="icone-convite" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </div>
           <p class="titulo-estado">Este convite expirou</p>
           <p class="instrucao">
             O link vale por 48 horas. Peça um novo convite ao gerente do
@@ -149,6 +155,9 @@
     } @else if (erro(); as mensagem) {
       <p class="erro-geral" role="alert">{{ mensagem }}</p>
     } @else {
+      <div class="icone-convite" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v5m0 3h.01" /></svg>
+      </div>
       <p class="titulo-estado">Convite não encontrado</p>
       <p class="instrucao">Confira o link com o gerente do bar. Ele pode gerar um novo na aba Equipe.</p>
       <a class="link" routerLink="/login">Ir para o login</a>

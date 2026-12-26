@@ -23,7 +23,8 @@
   padding: 11px 13px 13px;
   overflow: hidden;
   border-radius: 12px;
-  background: #14532d;
+  border: 1px solid #16805f;
+  background: var(--status-success-bg);
   color: #fff;
   box-shadow: 0 8px 20px rgba(15, 31, 75, 0.25);
   animation: aviso-entra 0.32s cubic-bezier(0.2, 1.3, 0.5, 1);
@@ -36,7 +37,7 @@
   height: 30px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #22c55e;
+  background: #087f5b;
   animation: check-entra 0.4s 0.1s both;
 }
 
@@ -45,9 +46,10 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  overflow-wrap: anywhere;
 
   small {
-    color: #dcfce7;
+    color: #d1fae5;
     font-size: 13px;
   }
 }
@@ -57,7 +59,7 @@
   left: 0;
   bottom: 0;
   height: 3px;
-  background: #86efac;
+  background: var(--status-success);
   animation: aviso-tempo 3s linear forwards;
 }
 
@@ -114,4 +116,9 @@
     width: 340px;
     margin: 0;
   }
+}
+
+@media (max-width: 480px) {
+  .avisos { left: 12px; right: 12px; }
+  .aviso { padding: 10px 12px 12px; }
 }

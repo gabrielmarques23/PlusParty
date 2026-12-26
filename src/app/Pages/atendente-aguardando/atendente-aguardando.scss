@@ -1,3 +1,6 @@
+@use "./tema-acesso";
+@use "../conexao";
+
 // O visual base vem de login.scss; aqui só o que esta tela tem a mais.
 
 // Dentro do cartão a ampulheta não precisa ocupar meia tela.
@@ -14,18 +17,18 @@ app-carregando {
   height: 64px;
   margin: 12px 0 8px;
   border-radius: 50%;
-  background: #eef2ff;
+  background: var(--bg-surface-elevated);
   color: var(--azul-acao);
   font-size: 1.7rem;
 
   &.aprovado {
-    background: #dcfce7;
-    color: #15803d;
+    background: var(--status-success-bg);
+    color: var(--status-success);
   }
 
   &.recusado {
-    background: #fef2f2;
-    color: #dc2626;
+    background: var(--status-danger-bg);
+    color: #ffb4b4;
   }
 }
 
@@ -55,11 +58,26 @@ app-carregando {
   }
 
   &.perigo {
-    color: #dc2626;
+    color: #ffb4b4;
   }
 
   &.discreto {
     color: var(--cinza-texto);
     font-weight: 400;
   }
+}
+
+.icone-estado svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.conexao {
+  margin: 0 0 12px;
+  text-align: left;
 }

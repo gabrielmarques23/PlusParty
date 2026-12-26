@@ -6,12 +6,12 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { Router } from '@angular/router';
 import { PedidoSetor, SetorItem, StatusPedidoItem } from '../../models';
 import { AuthService } from '../../services/auth.service';
-import { SupabaseService } from '../../services/supabase.service';
-import { PedidosAtendenteService } from '../../services/pedidos-atendente.service';
+import { EstadoConexaoRealtime, SupabaseService } from '../../services/supabase.service';
+import { PedidoJaMudouError, PedidosAtendenteService } from '../../services/pedidos-atendente.service';
 import { Carregando } from '../../components/carregando/carregando';
 import { Logo } from '../../components/logo/logo';
 import { NavAtendente } from '../../components/nav-atendente/nav-atendente';
-import { guardarSomLigado, lerSomLigado, liberarSom, tocarAvisoPedido } from './aviso-sonoro';
+import { CHAVE_SOM, guardarSomLigado, lerSomLigado, liberarSom, tocarAvisoPedido } from './aviso-sonoro';
 
 /** A partir de quantos minutos o pedido parado ganha o selo laranja (o mesmo alerta do gerente). */
 export const MINUTOS_ATRASADO = 15;
@@ -38,8 +38,12 @@ interface Coluna {
   selector: 'app-atendente-pedidos',
   imports: [AvisoItemNaoRecebido, BotaoAtualizar, Carregando, DatePipe, Logo, NavAtendente, NgClass],
   templateUrl: './atendente-pedidos.html',
-  styleUrls: ['./atendente-pedidos.scss', './atendente-pedidos.desktop.scss', './atendente-pedidos.status.scss'],
-  host: { '(document:pointerdown)': 'liberarSom()' },
+  styleUrls: ['./atendente-pedidos.scss', './atendente-pedidos.desktop.scss', './atendente-pedidos.status.scss', '../../styles/atendente-base.scss'],
+  host: {
+    '(document:pointerdown)': 'liberarSom()',
+    '(document:keydown)': 'liberarSom()',
+    '(window:storage)': 'sincronizarSom($event)',
+  },
 })
 export class AtendentePedidos implements OnInit {
   private pedidosService = inject(PedidosAtendenteService);
@@ -51,6 +55,7 @@ export class AtendentePedidos implements OnInit {
   protected readonly abaAtiva = signal<SetorItem>('bar');
   protected readonly pedidos = signal<PedidoSetor[]>([]);
   protected readonly carregando = signal(true);
+  protected readonly estadoConexao = signal<EstadoConexaoRealtime>('conectando');
   protected readonly erro = signal<string | null>(null);
   private readonly agora = signal(Date.now());
 
@@ -60,6 +65,15 @@ export class AtendentePedidos implements OnInit {
   protected readonly som = signal(lerSomLigado());
   /** Pedidos já mostrados; null antes da primeira carga. */
   private vistos: Set<string> | null = null;
+  private readonly gravando = new Map<string, MudancaPendente>();
+  private readonly gravacoes = new Set<Promise<boolean>>();
+  private ultimaLista: PedidoSetor[] = [];
+  private versaoLeitura = 0;
+  private destruido = false;
+  private preparandoSaida = false;
+
+  protected readonly prepararSaidaVinculada = () => this.prepararSaida();
+  protected readonly cancelarSaidaVinculado = () => this.cancelarSaida();
 
   protected readonly pedidosFiltrados = computed(() =>
     this.pedidos().filter((pedido) => pedido.setor === this.abaAtiva()),
@@ -72,6 +86,26 @@ export class AtendentePedidos implements OnInit {
       cozinha: pedidos.filter((p) => p.setor === 'cozinha').length,
     };
   });
+
+  /** Referências do pedido, compartilhadas pelos setores da mesma comanda. */
+  private readonly referenciasPedido = computed(() => {
+    const ids = [...new Set(this.pedidos().map((pedido) => pedido.pedido_id))];
+    const referencias = new Map<string, string>();
+    const compactos = ids.map((id) => ({ id, codigo: id.replace(/-/g, '').toUpperCase() }));
+    for (const { id, codigo } of compactos) {
+      let tamanho = Math.min(8, codigo.length);
+      while (
+        tamanho < codigo.length &&
+        compactos.some((outro) => outro.id !== id && outro.codigo.slice(0, tamanho) === codigo.slice(0, tamanho))
+      ) tamanho = Math.min(tamanho + 2, codigo.length);
+      referencias.set(id, `#${codigo.slice(0, tamanho)}`);
+    }
+    return referencias;
+  });
+
+  protected identificadorPedido(pedido: PedidoSetor): string {
+    return this.referenciasPedido().get(pedido.pedido_id) ?? `#${pedido.pedido_id}`;
+  }
 
   protected readonly colunas = computed<Coluna[]>(() => {
     const pedidos = this.pedidosFiltrados();
@@ -101,9 +135,15 @@ export class AtendentePedidos implements OnInit {
     const pararDeEscutar = this.supabase.escutarMudancas(
       [{ tabela: 'pedido_itens' }],
       () => void this.atualizarLista(true),
+      (estado) => {
+        this.estadoConexao.set(estado);
+        if (estado === 'conectado') void this.atualizarLista(true);
+      },
     );
     const relogio = setInterval(() => this.agora.set(Date.now()), ATUALIZAR_ESPERA_MS);
     this.destroyRef.onDestroy(() => {
+      this.destruido = true;
+      this.versaoLeitura++;
       pararDeEscutar();
       clearInterval(relogio);
       // Saiu da tela dentro do tempo de desfazer: a mudança vale.
@@ -114,24 +154,60 @@ export class AtendentePedidos implements OnInit {
   }
 
   protected async sair(): Promise<void> {
-    await this.authService.sair();
-    await this.router.navigateByUrl('/login');
+    try {
+      await this.prepararSaida();
+    } catch {
+      return;
+    }
+    try {
+      await this.authService.sair();
+      if (!(await this.router.navigateByUrl('/login'))) this.cancelarSaida();
+    } catch {
+      this.cancelarSaida();
+    }
+  }
+
+  private cancelarSaida(): void {
+    this.preparandoSaida = false;
+    this.erro.set('Não foi possível concluir a saída. Tente novamente.');
+  }
+
+  /** Aguarda gravações antes de encerrar a sessão, inclusive pela navegação. */
+  protected async prepararSaida(): Promise<void> {
+    this.preparandoSaida = true;
+    if (this.pendente()) void this.gravarPendente();
+    const resultados = await Promise.all([...this.gravacoes]);
+    if (resultados.some((sucesso) => !sucesso)) {
+      this.preparandoSaida = false;
+      this.erro.set('Não foi possível atualizar o pedido. Confira a lista antes de sair.');
+      throw new Error('Há uma gravação que precisa ser conferida.');
+    }
   }
 
   /** `silencioso` recarrega sem trocar a lista por "Carregando...". */
   protected async atualizarLista(silencioso = false): Promise<void> {
+    const versao = ++this.versaoLeitura;
     if (!silencioso) this.carregando.set(true);
     this.erro.set(null);
 
     try {
-      const lista = await this.pedidosService.listarPendentes();
+      const estabelecimentoId = (await this.authService.perfilAtual())?.estabelecimento?.id;
+      if (versao !== this.versaoLeitura) return;
+      if (!estabelecimentoId) {
+        this.erro.set('Sua conta não está ligada a um estabelecimento. Entre novamente.');
+        return;
+      }
+      const lista = await this.pedidosService.listarPendentes(estabelecimentoId);
+      if (versao !== this.versaoLeitura) return;
       this.conferirPedidosNovos(lista);
+      this.ultimaLista = lista;
       this.pedidos.set(this.comPendente(lista));
       this.agora.set(Date.now());
     } catch {
+      if (versao !== this.versaoLeitura) return;
       this.erro.set('Não foi possível carregar os pedidos. Toque em atualizar para tentar de novo.');
     } finally {
-      this.carregando.set(false);
+      if (versao === this.versaoLeitura) this.carregando.set(false);
     }
   }
 
@@ -166,6 +242,7 @@ export class AtendentePedidos implements OnInit {
    * recebe o aviso de "pronto" por um toque errado.
    */
   protected agir(pedido: PedidoSetor): void {
+    if (this.preparandoSaida || this.gravando.has(pedido.id) || pedido.status === 'pronto') return;
     // Um toque novo confirma o anterior antes de abrir outra janela de desfazer.
     if (this.pendente()) void this.gravarPendente();
 
@@ -182,13 +259,18 @@ export class AtendentePedidos implements OnInit {
 
     clearTimeout(this.timerPendente);
     this.pendente.set(null);
-    this.devolver(mudanca.pedido);
+    this.pedidos.set(this.comPendente(this.ultimaLista));
   }
 
   protected alternarSom(): void {
     const ligado = !this.som();
     this.som.set(ligado);
     guardarSomLigado(ligado);
+    if (ligado) liberarSom();
+  }
+
+  protected sincronizarSom(evento: StorageEvent): void {
+    if (evento.key === CHAVE_SOM || evento.key === null) this.som.set(lerSomLigado());
   }
 
   protected liberarSom(): void {
@@ -196,36 +278,58 @@ export class AtendentePedidos implements OnInit {
   }
 
   /** Novo → em preparo → pronto. Pronto sai da lista. */
-  private async gravarPendente(): Promise<void> {
+  private gravarPendente(): Promise<boolean> {
     const mudanca = this.pendente();
-    if (!mudanca) return;
+    if (!mudanca) return Promise.resolve(true);
 
     clearTimeout(this.timerPendente);
     this.pendente.set(null);
-
-    try {
-      await this.pedidosService.atualizarStatus(mudanca.pedido.itens_ids, mudanca.novoStatus);
-    } catch {
-      this.devolver(mudanca.pedido);
-      this.erro.set('Não foi possível atualizar o pedido. Tente novamente.');
-    }
+    this.gravando.set(mudanca.pedido.id, mudanca);
+    this.versaoLeitura++;
+    const tarefa = this.persistir(mudanca);
+    this.gravacoes.add(tarefa);
+    void tarefa.then(() => this.gravacoes.delete(tarefa));
+    return tarefa;
   }
 
-  /** Põe o pedido de volta como estava, na ordem de chegada. */
-  private devolver(pedido: PedidoSetor): void {
-    this.pedidos.update((lista) =>
-      [...lista.filter((p) => p.id !== pedido.id), pedido].sort((a, b) => a.criado_em.localeCompare(b.criado_em)),
-    );
+  private async persistir(mudanca: MudancaPendente): Promise<boolean> {
+    try {
+      await this.pedidosService.atualizarStatus(
+        mudanca.pedido.itens_ids, mudanca.pedido.status, mudanca.novoStatus,
+      );
+      this.ultimaLista = this.aplicarMudanca(this.ultimaLista, mudanca);
+    } catch (erro) {
+      this.gravando.delete(mudanca.pedido.id);
+      this.pedidos.set(this.comPendente(this.ultimaLista));
+      if (!this.destruido) await this.atualizarLista(true);
+      if (erro instanceof PedidoJaMudouError) {
+        this.erro.set('Este pedido já foi atualizado por outra pessoa. A lista foi recarregada.');
+      } else {
+        this.erro.set('Não foi possível atualizar o pedido. Tente novamente.');
+      }
+      return false;
+    } finally {
+      this.gravando.delete(mudanca.pedido.id);
+    }
+    this.pedidos.set(this.comPendente(this.ultimaLista));
+    if (!this.destruido) await this.atualizarLista(true);
+    return true;
   }
 
   /** A lista do banco ainda não tem a mudança que espera o "Desfazer": aplica por cima. */
   private comPendente(lista: PedidoSetor[]): PedidoSetor[] {
-    const mudanca = this.pendente();
-    if (!mudanca) return lista;
+    const mudancas = [...this.gravando.values()];
+    const pendente = this.pendente();
+    if (pendente) mudancas.push(pendente);
+    return mudancas.reduce((atual, mudanca) => this.aplicarMudanca(atual, mudanca), lista);
+  }
+
+  private aplicarMudanca(lista: PedidoSetor[], mudanca: MudancaPendente): PedidoSetor[] {
     const { pedido, novoStatus } = mudanca;
-    return novoStatus === 'pronto'
-      ? lista.filter((p) => p.id !== pedido.id)
-      : lista.map((p) => (p.id === pedido.id ? { ...p, status: novoStatus } : p));
+    return lista.flatMap((p) => {
+      if (p.id !== pedido.id || p.status !== pedido.status) return [p];
+      return novoStatus === 'pronto' ? [] : [{ ...p, status: novoStatus }];
+    });
   }
 
   /** Chegou pedido que a tela ainda não tinha mostrado: som e vibração. */
@@ -233,7 +337,8 @@ export class AtendentePedidos implements OnInit {
     const novos = lista.filter((p) => p.status === 'novo' && !this.vistos?.has(p.id));
     // Na primeira carga nada é "novo": a tela acabou de abrir.
     if (this.vistos && novos.length > 0 && this.som()) this.avisarPedidoNovo();
-    this.vistos = new Set(lista.map((p) => p.id));
+    this.vistos ??= new Set();
+    for (const pedido of lista) this.vistos.add(pedido.id);
   }
 
   protected avisarPedidoNovo(): void {

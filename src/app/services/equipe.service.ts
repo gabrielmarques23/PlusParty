@@ -85,12 +85,17 @@ export class EquipeService {
 
   /** Cancela um pedido pendente ou dispensa um recusado. */
   async desistir(solicitacaoId: string): Promise<void> {
-    const { error } = await this.supabase.client
+    const { data, error } = await this.supabase.client
       .from('solicitacoes_equipe')
       .delete()
-      .eq('id', solicitacaoId);
+      .eq('id', solicitacaoId)
+      .select('id')
+      .maybeSingle();
 
     if (error) throw error;
+    // A aprovação pode acontecer antes do DELETE. Nesse caso, a política
+    // impede a exclusão e o banco retorna zero linhas sem erro.
+    if (!data) throw new Error('O pedido não pôde ser cancelado.');
   }
 
   /**

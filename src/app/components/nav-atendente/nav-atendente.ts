@@ -29,6 +29,10 @@ export class NavAtendente implements OnInit {
    * ela já recarrega a lista, e a contagem sai de lá sem outra consulta.
    */
   readonly acompanhar = input(true);
+  readonly antesDeSair = input<(() => Promise<void>) | undefined>(undefined);
+  readonly aoFalharSaida = input<(() => void) | undefined>(undefined);
+  protected readonly saindo = signal(false);
+  protected readonly erroSaida = signal<string | null>(null);
 
   protected readonly pendencias = this.comandasService.pendencias;
   protected readonly nomeDoBar = signal('');
@@ -63,8 +67,21 @@ export class NavAtendente implements OnInit {
   }
 
   protected async sair(): Promise<void> {
-    await this.authService.sair();
-    await this.router.navigateByUrl('/login');
+    if (this.saindo()) return;
+    this.saindo.set(true);
+    this.erroSaida.set(null);
+    try {
+      await this.antesDeSair()?.();
+      await this.authService.sair();
+      if (!(await this.router.navigateByUrl('/login'))) {
+        throw new Error('Navegação cancelada.');
+      }
+    } catch {
+      this.aoFalharSaida()?.();
+      this.erroSaida.set('Não foi possível sair agora. Tente novamente.');
+    } finally {
+      this.saindo.set(false);
+    }
   }
 
   /** O contador é um aviso a mais: se a contagem falhar, a tela segue funcionando. */

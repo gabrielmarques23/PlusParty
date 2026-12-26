@@ -41,6 +41,28 @@
   background: #2f66cc;
 }
 
+.botao.escuro {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+  gap: 6px;
+  padding: 4px 12px 4px 6px;
+  font-weight: 600;
+
+  .icone {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--brand-blue-light);
+    color: var(--text-primary);
+    outline-color: var(--brand-blue-light);
+  }
+}
+
 .girando .icone {
   animation: girar 0.7s ease;
 }

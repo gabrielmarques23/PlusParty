@@ -19,7 +19,7 @@ import {
   MINUTOS_ALERTA_PAGAMENTO,
 } from '../../models';
 import { AuthService } from '../../services/auth.service';
-import { SupabaseService } from '../../services/supabase.service';
+import { EstadoConexaoRealtime, SupabaseService } from '../../services/supabase.service';
 import {
   ComandaJaMudouError,
   ComandasAtendenteService,
@@ -98,6 +98,7 @@ interface AvisoNaTela {
     './atendente-comandas.conta.scss',
     './atendente-comandas.cartoes.scss',
     './atendente-comandas.avisos.scss',
+    '../../styles/atendente-base.scss',
   ],
 })
 export class AtendenteComandas implements OnInit {
@@ -112,6 +113,7 @@ export class AtendenteComandas implements OnInit {
   /** Tudo o que a tela mostra sai daqui, já na ordem em que aparece. */
   protected readonly comandas = signal<ComandaAtendente[]>([]);
   protected readonly carregando = signal(true);
+  protected readonly estadoConexao = signal<EstadoConexaoRealtime>('conectando');
   /** Falha ao buscar a lista; some sozinha quando uma busca dá certo. */
   protected readonly erroLista = signal<string | null>(null);
   /** Falha de uma ação (liberar, recusar, confirmar); fica até a próxima ação. */
@@ -256,6 +258,7 @@ export class AtendenteComandas implements OnInit {
   private readonly esperasDosAvisos = new Set<ReturnType<typeof setTimeout>>();
   private esperaDaPiscada: ReturnType<typeof setTimeout> | undefined;
   private quantidadesAnteriores: ReadonlyMap<TipoLista, number> | null = null;
+  private versaoLeitura = 0;
 
   constructor() {
     effect(() => {
@@ -274,8 +277,13 @@ export class AtendenteComandas implements OnInit {
     const pararDeEscutar = this.supabase.escutarMudancas(
       [{ tabela: 'comandas' }, { tabela: 'pedido_itens' }],
       () => void this.atualizarLista(true),
+      (estado) => {
+        this.estadoConexao.set(estado);
+        if (estado === 'conectado') void this.atualizarLista(true);
+      },
     );
     this.destroyRef.onDestroy(() => {
+      this.versaoLeitura++;
       pararDeEscutar();
       this.esperasDosAvisos.forEach(clearTimeout);
       clearTimeout(this.esperaDaPiscada);
@@ -291,25 +299,29 @@ export class AtendenteComandas implements OnInit {
 
   /** `silencioso` recarrega sem trocar a lista por "Carregando...". */
   protected async atualizarLista(silencioso = false): Promise<void> {
+    const versao = ++this.versaoLeitura;
     if (!silencioso) this.carregando.set(true);
 
     try {
       const estabelecimentoId = (await this.authService.perfilAtual())?.estabelecimento?.id;
+      if (versao !== this.versaoLeitura) return;
       if (!estabelecimentoId) {
         this.erroLista.set('Sua conta não está ligada a nenhum bar. Saia e entre de novo.');
         return;
       }
 
       const comandas = await this.comandasService.listar(estabelecimentoId);
+      if (versao !== this.versaoLeitura) return;
       this.comandas.set(comandas);
       this.piscarOsQueSubiram(comandas);
       this.erroLista.set(null);
     } catch {
+      if (versao !== this.versaoLeitura) return;
       this.erroLista.set(
         'Não foi possível carregar as comandas. Toque em atualizar para tentar de novo.',
       );
     } finally {
-      this.carregando.set(false);
+      if (versao === this.versaoLeitura) this.carregando.set(false);
     }
   }
 

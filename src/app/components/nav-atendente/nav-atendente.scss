@@ -1,20 +1,81 @@
-$cor-primaria: #0f1f4b;
+$altura-barra: 64px;
+$borda: 24px;
+$subida: 14px;
+$deslize: 340ms cubic-bezier(0.3, 1.15, 0.5, 1);
+$recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 40'%3E%3Cpath d='M0 0H8C17 0 22.5 4 23.07 12A29 29 0 0 0 80.93 12C81.5 4 87 0 96 0H104Z'/%3E%3C/svg%3E");
 
-// Gruda no pé da tela sem cobrir o fim da lista: ocupa o próprio espaço
-// no final da página e só "flutua" enquanto há conteúdo para rolar.
 :host {
   position: sticky;
   bottom: 0;
   z-index: 30;
   display: block;
   margin-top: auto;
+  padding: $subida 12px calc(12px + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
 
 .nav-atendente {
+  --posicao: 0;
+  position: relative;
   display: flex;
-  background: $cor-primaria;
-  padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -4px 12px rgba(15, 31, 75, 0.18);
+  height: $altura-barra;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 $borda;
+  font-family: var(--font-family-base);
+  pointer-events: auto;
+
+  &:has(.comandas.ativo) { --posicao: 1; }
+  &:not(:has(.ativo)) {
+    .recorte::before { mask: none; }
+    .bolha { display: none; }
+  }
+}
+
+.fundo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.recorte, .bolha {
+  position: absolute;
+  top: 0;
+  left: $borda;
+  width: calc((100% - #{2 * $borda}) / 2);
+  transform: translateX(calc(var(--posicao) * 100%));
+  transition: transform $deslize;
+}
+
+.recorte {
+  bottom: 0;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 900%;
+    transform: translateX(-50%);
+    background: var(--bg-surface);
+    mask: $recorte center top / 104px 40px no-repeat, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+.bolha {
+  top: -$subida;
+  pointer-events: none;
+  &::before {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+  }
 }
 
 .item-nav {
@@ -23,29 +84,36 @@ $cor-primaria: #0f1f4b;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: 10px 0 8px;
-  color: rgba(255, 255, 255, 0.62);
+  gap: 6px;
+  padding: 12px 0 0;
+  color: color-mix(in srgb, var(--text-secondary) 75%, white);
   text-decoration: none;
-  border-top: 3px solid transparent;
   -webkit-tap-highlight-color: transparent;
 
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+
   &.ativo {
-    color: #fff;
-    border-top-color: #fff;
+    color: var(--text-primary);
+    .icone { transform: translateY(-$subida); }
+    svg { stroke-width: 2.4; }
   }
 }
 
 .icone {
   position: relative;
-  display: flex;
-  width: 26px;
-  height: 26px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  transition: transform $deslize;
 
   svg {
-    width: 100%;
-    height: 100%;
+    width: 21px;
+    height: 21px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -56,27 +124,24 @@ $cor-primaria: #0f1f4b;
 
 .contador {
   position: absolute;
-  top: -8px;
-  left: 14px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border: 2px solid $cor-primaria;
+  top: -7px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border: 2px solid var(--bg-surface);
   border-radius: 999px;
-  background: #dc2626;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: center;
+  background: #b91c1c;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
 }
 
-.rotulo {
-  font-size: 12px;
-  font-weight: 600;
-}
+.rotulo { font-size: 12px; font-weight: 600; }
 
-// Lido por leitores de tela; o número visível fica só no selo.
 .so-leitor {
   position: absolute;
   width: 1px;
@@ -84,4 +149,20 @@ $cor-primaria: #0f1f4b;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.erro-saida {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--status-danger-bg);
+  color: var(--text-primary);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorte, .bolha, .icone { transition: none; }
 }

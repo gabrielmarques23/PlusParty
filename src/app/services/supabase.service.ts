@@ -8,6 +8,8 @@ export interface TabelaEscutada {
   filtro?: string;
 }
 
+export type EstadoConexaoRealtime = 'conectando' | 'conectado' | 'desconectado';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -31,21 +33,74 @@ export class SupabaseService {
    * (ver supabase/realtime.sql). O RLS também vale aqui: cada um só recebe
    * avisos das linhas que pode ver.
    */
-  escutarMudancas(tabelas: TabelaEscutada[], aoMudar: () => void): () => void {
+  escutarMudancas(
+    tabelas: TabelaEscutada[],
+    aoMudar: () => void,
+    aoMudarConexao?: (estado: EstadoConexaoRealtime) => void,
+  ): () => void {
     let espera: ReturnType<typeof setTimeout> | undefined;
+    let ativo = true;
+    let estado: EstadoConexaoRealtime | undefined;
+    const mudarConexao = (novo: EstadoConexaoRealtime) => {
+      if (!ativo || estado === novo) return;
+      estado = novo;
+      aoMudarConexao?.(novo);
+    };
+    let geracao = 0;
+    const offline = () => mudarConexao('desconectado');
+    const online = () => {
+      if (!ativo) return;
+      mudarConexao('conectando');
+      geracao++;
+      void this.client.removeChannel(canal);
+      canal = criarCanal();
+      assinar();
+    };
     const avisar = () => {
       clearTimeout(espera);
       espera = setTimeout(aoMudar, 300);
     };
 
-    const canal = this.client.channel(`mudancas-${crypto.randomUUID()}`);
-    for (const { tabela, filtro } of tabelas) {
-      canal.on('postgres_changes', { event: '*', schema: 'public', table: tabela, filter: filtro }, avisar);
+    const criarCanal = () => {
+      const canal = this.client.channel(`mudancas-${crypto.randomUUID()}`);
+      const atual = geracao;
+      for (const { tabela, filtro } of tabelas) {
+        canal.on('postgres_changes', { event: '*', schema: 'public', table: tabela, filter: filtro }, () => {
+          if (ativo && atual === geracao) avisar();
+        });
+      }
+      return canal;
+    };
+    let canal = criarCanal();
+    const assinar = () => {
+      const atual = geracao;
+      canal.subscribe((status) => {
+        if (!ativo || atual !== geracao) return;
+        if (status === 'SUBSCRIBED') {
+          mudarConexao(typeof navigator !== 'undefined' && !navigator.onLine ? 'desconectado' : 'conectado');
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          mudarConexao('desconectado');
+        }
+      });
+    };
+    if (aoMudarConexao) {
+      mudarConexao(typeof navigator !== 'undefined' && !navigator.onLine ? 'desconectado' : 'conectando');
+      if (typeof window !== 'undefined') {
+        window.addEventListener('offline', offline);
+        window.addEventListener('online', online);
+      }
+      assinar();
+    } else {
+      canal.subscribe();
     }
-    canal.subscribe();
 
     return () => {
+      ativo = false;
       clearTimeout(espera);
+      if (aoMudarConexao && typeof window !== 'undefined') {
+        window.removeEventListener('offline', offline);
+        window.removeEventListener('online', online);
+      }
       void this.client.removeChannel(canal);
     };
   }
