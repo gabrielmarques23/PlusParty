@@ -38,8 +38,8 @@
   padding: 12px 14px;
   border: 1.5px dashed #b9c6e8;
   border-radius: 12px;
-  background: #f5f8ff;
-  color: g.$azul;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
   font-size: 18px;
 
   span {
@@ -67,7 +67,7 @@
   }
 
   &.copiado {
-    background: #15803d;
+    background: #047857;
   }
 }
 
@@ -83,7 +83,7 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: g.$azul;
+  color: var(--brand-blue-light);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -113,13 +113,13 @@
     margin: 0;
     font-size: 13px;
     line-height: 1.5;
-    color: #3d4556;
+    color: var(--text-secondary);
   }
 
   app-icone {
     margin-top: 1px;
     font-size: 18px;
-    color: g.$azul;
+    color: var(--brand-blue-light);
   }
 }
 
@@ -144,7 +144,7 @@
   }
 
   li + li {
-    border-top: 1px solid #eef1f6;
+    border-top: 1px solid g.$borda;
   }
 }
 
@@ -171,7 +171,7 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: #b91c1c;
+  color: #fca5a5;
   font: inherit;
   font-size: 13px;
   font-weight: 700;

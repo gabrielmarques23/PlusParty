@@ -74,7 +74,7 @@ h1 {
   padding: 7px 12px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.92);
-  color: g.$marinho;
+  color: #172447;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -108,8 +108,8 @@ h1 {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #e8f6ee;
-  color: #15803d;
+  background: var(--status-success-bg);
+  color: #6ee7b7;
   font-size: 13px;
   font-weight: 600;
   text-align: center;
@@ -161,7 +161,7 @@ h1 {
     min-height: 38px;
     border: 1px solid g.$borda;
     border-radius: 10px;
-    background: #fff;
+    background: var(--bg-surface);
     color: g.$marinho;
     font: inherit;
     font-size: 13px;
@@ -169,8 +169,8 @@ h1 {
     cursor: pointer;
 
     &.ativo {
-      border-color: g.$marinho;
-      background: g.$marinho;
+      border-color: var(--brand-blue);
+      background: var(--bg-surface-elevated);
       color: #fff;
     }
   }

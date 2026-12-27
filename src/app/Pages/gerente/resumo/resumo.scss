@@ -45,7 +45,6 @@
   &:hover,
   &:focus-visible {
     color: g.$marinho;
-    outline: none;
   }
 }
 
@@ -53,7 +52,7 @@
 .destaque {
   padding: 20px 18px;
   border-radius: 16px;
-  background: g.$marinho;
+  background: var(--bg-surface-elevated);
   color: #fff;
 
   .rotulo {
@@ -205,7 +204,7 @@
     gap: 4px;
     padding: 14px;
     border-radius: 12px;
-    background: #f5f7fc;
+    background: var(--bg-surface-elevated);
   }
 
   dt {
@@ -231,7 +230,7 @@
     height: 8px;
     margin-right: 6px;
     border-radius: 50%;
-    background: g.$marinho;
+    background: var(--bg-surface-elevated);
   }
 
   .balcao dt::before {
@@ -259,7 +258,7 @@
     display: block;
     height: 100%;
     border-right: 2px solid #fff;
-    background: g.$marinho;
+    background: var(--bg-surface-elevated);
   }
 }
 
@@ -300,7 +299,7 @@
   }
 
   .vermelho::before {
-    background: g.$perigo;
+    background: #b91c1c;
   }
 
   .sem-pendencia::before {

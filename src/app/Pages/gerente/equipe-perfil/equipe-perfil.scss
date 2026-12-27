@@ -3,7 +3,7 @@
 // ------------------------------------------------------------ destaque
 // Continua o azul-marinho do topo, de ponta a ponta.
 .destaque {
-  background: g.$marinho;
+  background: var(--bg-surface-elevated);
   color: #fff;
 }
 
@@ -77,7 +77,7 @@
   display: flex;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--bg-surface-elevated);
 
   button {
     min-height: 34px;
@@ -92,7 +92,7 @@
     cursor: pointer;
 
     &.ativo {
-      background: #fff;
+      background: var(--bg-surface);
       box-shadow: 0 1px 2px rgba(15, 31, 75, 0.12);
     }
   }
@@ -112,7 +112,7 @@
     gap: 4px;
     padding: 14px;
     border-radius: 12px;
-    background: #f5f7fc;
+    background: var(--bg-surface-elevated);
   }
 
   dt {
@@ -147,10 +147,11 @@
   gap: 8px;
   margin: 0;
   padding-top: 14px;
-  border-top: 1px solid #eef1f6;
+  border-top: 1px solid g.$borda;
 
   dt {
-    font-size: 11px;
+    font-size: 12px;
+    line-height: 1.4;
     color: g.$texto-suave;
   }
 
@@ -178,7 +179,7 @@
   }
 
   a {
-    color: g.$azul;
+    color: var(--brand-blue-light);
     text-decoration: none;
   }
 }
@@ -187,8 +188,8 @@
   @include g.botao;
   min-height: 48px;
   border-color: g.$perigo;
-  background: #fff;
-  color: #b91c1c;
+  background: var(--bg-surface);
+  color: #fca5a5;
   font-size: 14px;
 }
 
@@ -197,7 +198,7 @@
   padding: 18px 16px;
   border: 1px dashed g.$borda;
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$texto-suave;
   font-size: 13px;
   text-align: center;
@@ -229,7 +230,7 @@
   max-width: 360px;
   padding: 20px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--bg-surface);
 
   h3 {
     margin: 0 0 8px;
@@ -253,13 +254,13 @@
 .botao {
   @include g.botao;
   min-height: 44px;
-  background: #fff;
+  background: var(--bg-surface);
   border-color: g.$borda;
   color: g.$marinho;
 
   &.perigo {
     border-color: g.$perigo;
-    color: #b91c1c;
+    color: #fca5a5;
   }
 }
 

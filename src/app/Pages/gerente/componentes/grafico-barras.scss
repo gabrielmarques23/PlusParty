@@ -23,7 +23,8 @@
 }
 
 .valor {
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.4;
   color: g.$texto-suave;
 }
 
@@ -36,7 +37,8 @@
 }
 
 .rotulo {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.4;
   color: g.$texto-suave;
 }
 
@@ -48,7 +50,7 @@
   }
 
   .barra {
-    background: g.$marinho;
+    background: var(--brand-blue);
   }
 }
 

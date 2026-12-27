@@ -1,6 +1,30 @@
 @use '../gerente' as g;
 @use '../../../../styles/desktop' as d;
 
+.filtros-disponibilidade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 20px;
+
+  button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid g.$borda;
+    border-radius: 999px;
+    background: g.$superficie;
+    color: g.$texto-suave;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: var(--brand-blue-light);
+      background: g.$superficie-elevada;
+      color: g.$marinho;
+    }
+  }
+}
+
 .pagina {
   @include g.pagina;
   max-width: 900px;
@@ -42,7 +66,7 @@
 
 .botao-perigo {
   @include g.botao;
-  background: g.$perigo;
+  background: #b91c1c;
   color: #fff;
 }
 
@@ -51,7 +75,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: g.$azul;
+  color: var(--brand-blue-light);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -66,8 +90,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #e6f7ee;
-  color: #146c43;
+  background: var(--status-success-bg);
+  color: #6ee7b7;
   font-size: 13px;
 }
 
@@ -145,14 +169,14 @@
 .setor {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #eaf0ff;
-  color: g.$azul;
+  background: rgba(47, 107, 255, 0.18);
+  color: var(--brand-blue-light);
   font-size: 11px;
   font-weight: 700;
 
   &.cozinha {
-    background: #fff4e0;
-    color: #9a4a00;
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
   }
 }
 
@@ -167,17 +191,17 @@
   padding: 0 12px;
   border: 1px solid #b7e4c7;
   border-radius: 999px;
-  background: #e6f7ee;
-  color: #146c43;
+  background: var(--status-success-bg);
+  color: #6ee7b7;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 
   &.desligado {
-    border-color: #f3c4c4;
-    background: #fde8e8;
-    color: #b91c1c;
+    border-color: rgba(239, 68, 68, 0.45);
+    background: var(--status-danger-bg);
+    color: #fca5a5;
   }
 }
 
@@ -185,7 +209,7 @@
   padding: 24px 16px;
   border: 1px dashed g.$borda;
   border-radius: 12px;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$texto-suave;
   font-size: 14px;
   text-align: center;
@@ -215,7 +239,7 @@
   height: 100%;
   padding: 24px;
   overflow-y: auto;
-  background: #fff;
+  background: var(--bg-surface);
   box-sizing: border-box;
 
   h2 {

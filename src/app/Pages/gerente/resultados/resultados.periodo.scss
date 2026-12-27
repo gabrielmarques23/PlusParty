@@ -17,25 +17,25 @@
   max-width: 100%;
   padding: 4px;
   border-radius: 999px;
-  background: #e8ecf5;
+  background: var(--bg-surface-elevated);
   overflow-x: auto;
   scrollbar-width: none;
 
   button {
     flex-shrink: 0;
-    min-height: 32px;
+    min-height: 40px;
     padding: 0 12px;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: #4d5565;
+    color: var(--text-secondary);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 
     &.ativo {
-      background: #fff;
+      background: var(--bg-surface);
       color: g.$marinho;
       font-weight: 800;
       box-shadow: 0 1px 3px rgba(15, 31, 75, 0.12);
@@ -71,15 +71,15 @@
 }
 
 .variacao {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 
   &.subiu {
-    color: #15803d;
+    color: #6ee7b7;
   }
 
   &.caiu {
-    color: #b45309;
+    color: #fbbf24;
   }
 
   &.igual {
@@ -111,11 +111,98 @@
 }
 
 .barra-dia {
-  overflow: hidden;
+  align-self: center;
+  width: max-content;
   color: g.$texto-suave;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.4;
   text-align: center;
   white-space: nowrap;
+}
+
+.valores-faturamento {
+  margin-top: 16px;
+  border-top: 1px solid g.$borda;
+  color: g.$marinho;
+
+  summary {
+    min-height: 44px;
+    padding: 12px 4px;
+    color: var(--brand-blue-light);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-blue-light);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  caption {
+    padding: 4px 0 12px;
+    color: g.$texto-suave;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid g.$borda;
+    text-align: left;
+
+    &:last-child {
+      text-align: right;
+    }
+  }
+
+  th {
+    color: g.$texto-suave;
+    font-size: 13px;
+  }
+}
+
+// O espaço entre rótulos cresce nos períodos longos. A tabela mantém todos os dias.
+@media (max-width: 600px) {
+  .barras:has(.barra:nth-child(8)) {
+    .barra:not(:nth-child(3n + 1)) .barra-dia {
+      visibility: hidden;
+    }
+  }
+
+  .barras:has(.barra:nth-child(16)) {
+    gap: 2px;
+
+    .barra .barra-dia {
+      visibility: hidden;
+    }
+
+    .barra:nth-child(5n + 1) .barra-dia {
+      visibility: visible;
+    }
+  }
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  .barras:has(.barra:nth-child(16)) {
+    gap: 3px;
+
+    .barra:nth-child(even) .barra-dia {
+      visibility: hidden;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .numeros { transition: none; }
 }
 
 .lista-dados {
@@ -163,7 +250,7 @@
 
 .link {
   flex-shrink: 0;
-  color: g.$azul;
+  color: var(--brand-blue-light);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;

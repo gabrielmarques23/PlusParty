@@ -3,14 +3,14 @@
 
 .selo-status {
   &.nao_paga {
-    background: #fde8e8;
-    color: #b91c1c;
+    background: var(--status-danger-bg);
+    color: #fca5a5;
   }
 
   &.cancelada,
   &.recusada {
-    background: #eef1f6;
-    color: #5b6475;
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
   }
 }
 
@@ -23,8 +23,8 @@
 .selo-atraso {
   padding: 2px 8px;
   border-radius: 6px;
-  background: #fde8e8;
-  color: #b91c1c;
+  background: var(--status-danger-bg);
+  color: #fca5a5;
   font-size: 11px;
   font-weight: 600;
 }
@@ -38,7 +38,7 @@
   div {
     padding: 10px 12px;
     border-radius: 12px;
-    background: #f7f8fb;
+    background: var(--bg-surface-elevated);
   }
 
   dt {
@@ -71,17 +71,22 @@
 .botao-nao-paga {
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--status-danger);
   border-radius: 12px;
-  background: #fff;
-  color: #b91c1c;
+  background: var(--status-danger-bg);
+  color: #fca5a5;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 
   &:hover {
-    background: #fef2f2;
+    background: color-mix(in srgb, var(--status-danger-bg) 75%, var(--status-danger));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--status-danger);
+    outline-offset: 2px;
   }
 }
 
@@ -94,7 +99,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(15, 31, 75, 0.35);
+  background: rgba(8, 10, 18, 0.75);
 }
 
 .confirmar {
@@ -105,7 +110,7 @@
   max-width: 440px;
   padding: 22px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$marinho;
 
   h3 {
@@ -129,12 +134,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--status-danger-bg);
+  color: #fca5a5;
 }
 
 .confirmar .confirmar-erro {
-  color: #b91c1c;
+  color: #fca5a5;
 }
 
 .confirmar-botoes {
@@ -162,12 +167,12 @@
 
 .botao-cancelar {
   border: 1px solid g.$borda;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$marinho;
 }
 
 .botao-confirmar {
   border: 0;
-  background: #b91c1c;
+  background: var(--status-danger-bg);
   color: #fff;
 }

@@ -7,12 +7,19 @@
     }
     @case ('indisponivel') {
       <div class="aviso indisponivel" role="status">
-        <strong>Mapa indisponível</strong>
-        @if (modo() === 'escolher') {
-          <span>Por enquanto não dá para marcar o bar no mapa. O "Como chegar" usa o endereço.</span>
-        } @else {
-          <span>Use a lista para ver os bares.</span>
-        }
+        <span class="icone-aviso" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" />
+          </svg>
+        </span>
+        <div class="aviso-texto">
+          <strong>Mapa indisponível</strong>
+          @if (modo() === 'escolher') {
+            <span>Por enquanto não dá para marcar o bar no mapa. O "Como chegar" usa o endereço.</span>
+          } @else {
+            <span>Use a lista para ver os bares.</span>
+          }
+        </div>
       </div>
     }
   }

@@ -12,6 +12,67 @@
   background: #e8ecf2;
 }
 
+.mapa:has(.indisponivel) {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+// O aviso ocupa apenas o espaço necessário na edição do perfil.
+:host(.mapa):has(.mapa.escolher .indisponivel) {
+  height: auto;
+}
+
+.mapa.escolher:has(.indisponivel) {
+  min-height: 0;
+  height: auto;
+}
+
+.aviso.indisponivel {
+  position: absolute;
+  inset: 0;
+  min-height: 160px;
+  color: var(--text-secondary);
+  text-align: left;
+
+  strong {
+    color: var(--text-primary);
+  }
+}
+
+.escolher .indisponivel {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 20px;
+}
+
+.icone-aviso {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.aviso-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+
 .area {
   position: absolute;
   inset: 0;
