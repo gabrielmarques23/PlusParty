@@ -201,13 +201,21 @@ describe('EquipeService', () => {
     });
 
     it('cancelar apaga o convite', async () => {
+      tipo = 'gerente';
+      banco.responderCom([{ id: 'c1' }]);
       await service.cancelarConvite('c1');
 
       expect(banco.chamadas[0]).toMatchObject({
         tabela: 'convites_equipe',
         apagou: true,
-        filtros: [['id', 'c1']],
+        filtros: [['id', 'c1'], ['estabelecimento_id', 'b1'], ['usado_em is', null]],
       });
+    });
+
+    it('não confirma cancelamento de convite já usado ou sem permissão', async () => {
+      tipo = 'gerente';
+      banco.responderCom([]);
+      await expect(service.cancelarConvite('c1')).rejects.toThrow('Convite já usado');
     });
   });
 

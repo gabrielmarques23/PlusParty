@@ -7,6 +7,7 @@ import { FuncionarioDetalhe } from '../../../models';
 import { Desempenho, DesempenhoService, NOITES_DO_PERFIL } from '../../../services/desempenho.service';
 import { EquipeService } from '../../../services/equipe.service';
 import { Avatar } from '../componentes/avatar';
+import { FocoDialogo } from '../componentes/foco-dialogo';
 import { GraficoBarras, barraMaisAlta } from '../componentes/grafico-barras';
 
 type Periodo = 'hoje' | 'semana';
@@ -14,7 +15,7 @@ type Periodo = 'hoje' | 'semana';
 /** Perfil de um atendente para o gerente: desempenho, dados do cadastro e remoção. */
 @Component({
   selector: 'app-equipe-perfil',
-  imports: [Avatar, Carregando, DatePipe, GraficoBarras, RouterLink],
+  imports: [Avatar, Carregando, DatePipe, GraficoBarras, RouterLink, FocoDialogo],
   templateUrl: './equipe-perfil.html',
   styleUrl: './equipe-perfil.scss',
 })

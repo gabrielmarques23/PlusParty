@@ -144,12 +144,16 @@ export class EquipeService {
 
   /** O link para de funcionar na hora. */
   async cancelarConvite(conviteId: string): Promise<void> {
-    const { error } = await this.supabase.client
+    const { data, error } = await this.supabase.client
       .from('convites_equipe')
       .delete()
-      .eq('id', conviteId);
+      .eq('id', conviteId)
+      .eq('estabelecimento_id', await this.barDoGerente())
+      .is('usado_em', null)
+      .select('id');
 
     if (error) throw error;
+    if (!data?.length) throw new Error('Convite já usado, cancelado ou sem permissão.');
   }
 
   // ------------------------------------------------------------------

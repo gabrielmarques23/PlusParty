@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { FocoDialogo } from './foco-dialogo';
 
 /**
  * Janela que pede confirmação antes de algo que não dá para desfazer
@@ -6,10 +7,12 @@ import { Component, input, output } from '@angular/core';
  */
 @Component({
   selector: 'app-confirmar',
+  imports: [FocoDialogo],
   template: `
     <div class="fundo" (click)="cancelar.emit()">
       <section
         class="janela"
+        focoDialogo
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="titulo-confirmar"

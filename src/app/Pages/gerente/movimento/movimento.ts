@@ -5,6 +5,7 @@ import { AlertaGerente, ComandaResumo, TipoAlertaGerente } from '../../../models
 import { Carregando } from '../../../components/carregando/carregando';
 import { AuthService } from '../../../services/auth.service';
 import { MovimentoService } from '../../../services/movimento.service';
+import { ItensNaoRecebidosService } from '../../../services/itens-nao-recebidos.service';
 import { SupabaseService } from '../../../services/supabase.service';
 import { telaDesktop } from '../../../tela';
 import { Icone, NomeIcone } from '../componentes/icone';
@@ -35,10 +36,10 @@ const ROTULOS_STATUS: Record<ComandaResumo['status'], string> = {
 
 /** Como cada tipo de alerta aparece: o ícone e o texto do botão. */
 const APARENCIA_ALERTA: Record<TipoAlertaGerente, { icone: NomeIcone; acao: string }> = {
-  pagamento: { icone: 'alerta', acao: 'Ver detalhes' },
-  pedido_parado: { icone: 'relogio', acao: 'Ver na cozinha' },
-  liberacao: { icone: 'relogio', acao: 'Avisar atendente' },
-  sem_pedido: { icone: 'casa', acao: 'Ver comanda' },
+  pagamento: { icone: 'cartao-pagamento', acao: 'Ver detalhes' },
+  pedido_parado: { icone: 'relogio', acao: 'Ver comanda' },
+  liberacao: { icone: 'relogio', acao: 'Aguardando atendente' },
+  sem_pedido: { icone: 'clipboard-list', acao: 'Ver comanda' },
   nota_baixa: { icone: 'estrela', acao: 'Responder' },
   item_nao_recebido: { icone: 'alerta', acao: 'Marcar como visto' },
 };
@@ -65,6 +66,7 @@ export class Movimento implements OnInit {
   private supabase = inject(SupabaseService);
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
+  private itensNaoRecebidos = inject(ItensNaoRecebidosService);
 
   /** No desktop o cartão de faturamento sobe para o lado dos números. */
   protected readonly desktop = telaDesktop();
@@ -75,8 +77,8 @@ export class Movimento implements OnInit {
   protected readonly busca = signal('');
   /** O olho do cartão de faturamento: esconde os valores de quem está olhando por cima do ombro. */
   protected readonly valoresOcultos = signal(false);
-  /** Alertas de liberação em que o gerente já tocou em "Avisar atendente". */
-  protected readonly avisados = signal<ReadonlySet<string>>(new Set());
+  protected readonly acaoEmCurso = signal<string | null>(null);
+  protected readonly erroAcao = signal<string | null>(null);
 
   /** Id da comanda com o detalhe aberto. */
   protected readonly comandaAberta = signal<string | null>(null);
@@ -135,22 +137,32 @@ export class Movimento implements OnInit {
     return comanda.mesa === 'Balcão' ? 'Balcão' : `Mesa ${comanda.mesa}`;
   }
 
-  /**
-   * Botão do alerta. Os que apontam para uma comanda abrem o detalhe dela; o de
-   * liberação marca que o atendente foi avisado. Nenhum tira o alerta da lista.
-   */
-  protected agir(alerta: AlertaGerente): void {
+  protected async agir(alerta: AlertaGerente): Promise<void> {
+    if (this.acaoEmCurso() || alerta.tipo === 'liberacao') return;
+    this.erroAcao.set(null);
     if (alerta.tipo === 'nota_baixa') {
       void this.router.navigateByUrl('/gerente/avaliacoes');
       return;
     }
     if (alerta.comanda) {
-      const comanda = this.movimento.comandas().find((c) => c.numero === alerta.comanda);
-      if (comanda) this.comandaAberta.set(comanda.id);
+      const comanda = [...this.movimento.comandas(), ...this.movimento.comandasAnteriores()]
+        .find((c) => c.numero === alerta.comanda);
+      const id = alerta.comandaId ?? comanda?.id;
+      if (id) this.comandaAberta.set(id);
       return;
     }
 
-    this.avisados.update((avisados) => new Set(avisados).add(alerta.id));
+    if (alerta.tipo === 'item_nao_recebido') {
+      this.acaoEmCurso.set(alerta.id);
+      try {
+        await this.itensNaoRecebidos.marcarCiente(alerta.id.replace(/^nao-recebido-/, ''));
+        await this.movimento.atualizar();
+      } catch {
+        this.erroAcao.set('Não foi possível marcar o alerta como visto. Tente de novo.');
+      } finally {
+        this.acaoEmCurso.set(null);
+      }
+    }
   }
 
   protected abrirDetalhe(comanda: ComandaResumo): void {

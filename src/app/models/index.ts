@@ -351,8 +351,10 @@ export interface AlertaGerente {
   tipo: TipoAlertaGerente;
   titulo: string;
   detalhe: string;
-  /** Número da comanda envolvida, quando ela aparece nas comandas do dia. */
+  /** Número exibido da comanda envolvida. */
   comanda: string | null;
+  /** Identificador da comanda para abrir o detalhe sem depender da numeração. */
+  comandaId?: string;
 }
 
 /** Comandas abertas ao mesmo tempo numa faixa de horário. */

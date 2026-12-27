@@ -34,6 +34,10 @@ describe('Avaliações (gerente)', () => {
   }
 
   beforeEach(async () => {
+    const lista = [
+      avaliacao({}),
+      avaliacao({ id: 'a2', autor: 'Mariana', nota: 5, comentario: 'Ótimo!', resposta: 'Valeu!' }),
+    ];
     servico = {
       numerosDasAvaliacoes: vi.fn().mockResolvedValue({
         dias: 30,
@@ -43,11 +47,16 @@ describe('Avaliações (gerente)', () => {
         distribuicao: { 1: 0, 2: 1, 3: 0, 4: 0, 5: 1 },
         anterior: { total: 3, media: 3 },
       }),
-      avaliacoes: vi.fn().mockResolvedValue([
-        avaliacao({}),
-        avaliacao({ id: 'a2', autor: 'Mariana', nota: 5, comentario: 'Ótimo!', resposta: 'Valeu!' }),
-      ]),
-      responder: vi.fn().mockResolvedValue(undefined),
+      paginaAvaliacoes: vi.fn(async (_dias: number, filtro: string, pagina: number) => {
+        const filtrada = lista.filter((a) =>
+          filtro === 'sem_resposta' ? !a.resposta : filtro === 'baixas' ? a.nota <= 2 : true,
+        );
+        return { itens: filtrada.slice(pagina * 30, (pagina + 1) * 30), total: filtrada.length };
+      }),
+      responder: vi.fn(async (id: string, texto: string) => {
+        const encontrada = lista.find((a) => a.id === id);
+        if (encontrada) encontrada.resposta = texto;
+      }),
       denunciar: vi.fn().mockResolvedValue(undefined),
     };
     await TestBed.configureTestingModule({
@@ -67,8 +76,10 @@ describe('Avaliações (gerente)', () => {
     expect(tela().querySelectorAll('.distribuicao li')).toHaveLength(5);
   });
 
-  it('o filtro "Sem resposta" deixa só as que faltam responder', () => {
+  it('o filtro "Sem resposta" consulta o banco e mostra só as que faltam responder', async () => {
     botao('Sem resposta').click();
+    await fixture.whenStable();
+    expect(servico['paginaAvaliacoes']).toHaveBeenLastCalledWith(30, 'sem_resposta', 0);
     const autores = Array.from(tela().querySelectorAll('.avaliacao strong')).map((s) => s.textContent);
     expect(autores).toEqual(['Rafael']);
   });
@@ -95,6 +106,32 @@ describe('Avaliações (gerente)', () => {
 
     expect(servico['denunciar']).toHaveBeenCalledWith('a1', '');
     expect(tela().textContent).toContain('Denunciada');
+  });
+
+  it('mantém o período mais recente quando a consulta anterior termina depois', async () => {
+    let resolver!: (resultado: { itens: AvaliacaoGerente[]; total: number }) => void;
+    servico['paginaAvaliacoes'].mockReturnValueOnce(new Promise((resolve) => (resolver = resolve)));
+    botao('7 dias').click();
+    botao('15 dias').click();
+    await fixture.whenStable();
+    resolver({ itens: [avaliacao({ autor: 'Consulta antiga' })], total: 1 });
+    await fixture.whenStable();
+    expect(tela().textContent).not.toContain('Consulta antiga');
+    expect(tela().textContent).toContain('Rafael');
+  });
+
+  it('pagina resultados e volta à primeira página ao trocar o filtro', async () => {
+    servico['paginaAvaliacoes'].mockResolvedValue({ itens: [avaliacao({})], total: 61 });
+    botao('7 dias').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Página 1 de 3');
+    botao('Próxima').click();
+    await fixture.whenStable();
+    expect(servico['paginaAvaliacoes']).toHaveBeenLastCalledWith(7, 'todas', 1);
+    expect(tela().textContent).toContain('Página 2 de 3');
+    botao('Notas 1 e 2').click();
+    await fixture.whenStable();
+    expect(servico['paginaAvaliacoes']).toHaveBeenLastCalledWith(7, 'baixas', 0);
   });
 });
 

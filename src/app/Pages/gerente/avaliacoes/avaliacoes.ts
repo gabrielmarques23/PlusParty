@@ -1,10 +1,13 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AvaliacaoGerente, AvaliacoesPeriodo } from '../../../models';
-import { GerenteBarService } from '../../../services/gerente-bar.service';
+import {
+  FiltroAvaliacoesGerente,
+  GerenteBarService,
+  TAMANHO_PAGINA_AVALIACOES,
+} from '../../../services/gerente-bar.service';
 import { haQuantoTempo } from '../../../tempo';
-
-type Filtro = 'todas' | 'sem_resposta' | 'baixas';
+import { Icone } from '../componentes/icone';
 
 const PERIODOS = [7, 15, 30] as const;
 
@@ -15,16 +18,21 @@ const PERIODOS = [7, 15, 30] as const;
  */
 @Component({
   selector: 'app-avaliacoes-gerente',
-  imports: [FormsModule],
+  imports: [FormsModule, Icone],
   templateUrl: './avaliacoes.html',
   styleUrl: './avaliacoes.scss',
 })
 export class AvaliacoesGerente implements OnInit {
   private readonly gerente = inject(GerenteBarService);
+  private consultaAtual = 0;
 
   protected readonly periodos = PERIODOS;
+  protected readonly notas = [1, 2, 3, 4, 5];
   protected readonly dias = signal<number>(30);
-  protected readonly filtro = signal<Filtro>('todas');
+  protected readonly filtro = signal<FiltroAvaliacoesGerente>('todas');
+  protected readonly pagina = signal(0);
+  protected readonly total = signal(0);
+  protected readonly tamanhoPagina = TAMANHO_PAGINA_AVALIACOES;
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
   protected readonly numeros = signal<AvaliacoesPeriodo | null>(null);
@@ -38,14 +46,8 @@ export class AvaliacoesGerente implements OnInit {
   protected readonly denunciando = signal<string | null>(null);
   protected motivo = '';
 
-  protected readonly visiveis = computed(() => {
-    const filtro = this.filtro();
-    return this.lista().filter((a) =>
-      filtro === 'sem_resposta' ? !a.resposta : filtro === 'baixas' ? a.nota <= 2 : true,
-    );
-  });
-
-  protected readonly semResposta = computed(() => this.lista().filter((a) => !a.resposta).length);
+  protected readonly semResposta = computed(() => this.numeros()?.sem_resposta ?? 0);
+  protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.total() / this.tamanhoPagina)));
 
   /** Barras de 5 a 1 estrela, em % do total. */
   protected readonly distribuicao = computed(() => {
@@ -73,23 +75,48 @@ export class AvaliacoesGerente implements OnInit {
 
   protected async escolherPeriodo(dias: number): Promise<void> {
     this.dias.set(dias);
+    this.pagina.set(0);
+    await this.carregar();
+  }
+
+  protected async escolherFiltro(filtro: FiltroAvaliacoesGerente): Promise<void> {
+    if (this.filtro() === filtro) return;
+    this.filtro.set(filtro);
+    this.pagina.set(0);
+    await this.carregar();
+  }
+
+  protected async mudarPagina(pagina: number): Promise<void> {
+    if (this.carregando() || pagina < 0 || pagina >= this.paginas()) return;
+    this.pagina.set(pagina);
     await this.carregar();
   }
 
   protected async carregar(): Promise<void> {
+    const consulta = ++this.consultaAtual;
+    const dias = this.dias();
     this.carregando.set(true);
     this.erro.set(null);
     try {
-      const [numeros, lista] = await Promise.all([
-        this.gerente.numerosDasAvaliacoes(this.dias()),
-        this.gerente.avaliacoes(this.dias()),
+      const [numeros, resultado] = await Promise.all([
+        this.gerente.numerosDasAvaliacoes(dias),
+        this.gerente.paginaAvaliacoes(dias, this.filtro(), this.pagina()),
       ]);
+      if (consulta !== this.consultaAtual) return;
+      const ultima = Math.max(0, Math.ceil(resultado.total / this.tamanhoPagina) - 1);
+      if (this.pagina() > ultima) {
+        this.pagina.set(ultima);
+        await this.carregar();
+        return;
+      }
       this.numeros.set(numeros);
-      this.lista.set(lista);
+      this.lista.set(resultado.itens);
+      this.total.set(resultado.total);
     } catch {
+      if (consulta !== this.consultaAtual) return;
       this.erro.set('Não foi possível carregar as avaliações. Tente de novo.');
     } finally {
-      this.carregando.set(false);
+      if (consulta === this.consultaAtual) this.carregando.set(false);
     }
   }
 
@@ -104,6 +131,7 @@ export class AvaliacoesGerente implements OnInit {
       this.atualizar(avaliacao.id, { resposta: texto, respondida_em: new Date().toISOString() });
       this.numeros.update((n) => (n ? { ...n, sem_resposta: Math.max(0, n.sem_resposta - 1) } : n));
       delete this.rascunhos[avaliacao.id];
+      await this.carregar();
     } catch {
       this.erroDaAvaliacao.set({ id: avaliacao.id, texto: 'Não foi possível publicar a resposta.' });
     } finally {
@@ -129,10 +157,6 @@ export class AvaliacoesGerente implements OnInit {
     } finally {
       this.enviando.set(null);
     }
-  }
-
-  protected estrelas(nota: number): string {
-    return '★★★★★'.slice(0, nota) + '☆☆☆☆☆'.slice(0, 5 - nota);
   }
 
   protected quando(data: string): string {

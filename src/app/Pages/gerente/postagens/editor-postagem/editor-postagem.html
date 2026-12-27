@@ -1,6 +1,7 @@
 <div class="fundo" (click)="fechar.emit()">
   <section
     class="janela"
+    focoDialogo
     role="dialog"
     aria-modal="true"
     aria-labelledby="titulo-editor"
@@ -37,10 +38,10 @@
           </div>
 
           <div class="botoes-foto">
-            <label class="botao-contorno escolher">
+            <button type="button" class="botao-contorno escolher" (click)="seletorFoto.click()">
               <app-icone nome="camera" /> {{ fotoPrevia() ? 'Trocar foto' : 'Escolher foto' }}
-              <input type="file" accept="image/*" hidden (change)="escolherFoto($event)" />
-            </label>
+            </button>
+            <input #seletorFoto type="file" accept="image/*" hidden (change)="escolherFoto($event)" />
             @if (fotoPrevia()) {
               <button type="button" class="botao-texto" (click)="removerFoto()">Remover foto</button>
             }
@@ -53,14 +54,13 @@
 
       @case (2) {
         <div class="passo" data-etapa="2">
-          <div class="tipos" role="radiogroup" aria-label="Tipo da postagem">
+          <div class="tipos" role="group" aria-label="Tipo da postagem">
             @for (t of tipos; track t.valor) {
               <button
                 type="button"
-                role="radio"
                 class="tipo"
                 [class.ativo]="tipo() === t.valor"
-                [attr.aria-checked]="tipo() === t.valor"
+                [attr.aria-pressed]="tipo() === t.valor"
                 (click)="tipo.set(t.valor)"
               >
                 {{ t.rotulo }}

@@ -3,6 +3,7 @@ import {
   LinhaComandaMovimento,
   MovimentoService,
   calcularMovimento,
+  calcularPendenciasAnteriores,
   inicioDaNoite,
   montarDetalhe,
 } from './movimento.service';
@@ -69,11 +70,43 @@ describe('MovimentoService — números derivados', () => {
 
 describe('inicioDaNoite', () => {
   it('à noite, a noite começou hoje às 6h', () => {
-    expect(inicioDaNoite(new Date(2026, 9, 9, 23, 30))).toEqual(new Date(2026, 9, 9, 6, 0));
+    expect(inicioDaNoite(new Date('2026-10-10T02:30:00Z')).toISOString()).toBe('2026-10-09T09:00:00.000Z');
   });
 
   it('de madrugada, ainda vale a noite que começou ontem', () => {
-    expect(inicioDaNoite(new Date(2026, 9, 10, 2, 15))).toEqual(new Date(2026, 9, 9, 6, 0));
+    expect(inicioDaNoite(new Date('2026-10-10T05:15:00Z')).toISOString()).toBe('2026-10-09T09:00:00.000Z');
+  });
+
+  it('vira às 6h de São Paulo, inclusive na virada do mês', () => {
+    expect(inicioDaNoite(new Date('2026-11-01T08:59:59Z')).toISOString()).toBe('2026-10-31T09:00:00.000Z');
+    expect(inicioDaNoite(new Date('2026-11-01T09:00:00Z')).toISOString()).toBe('2026-11-01T09:00:00.000Z');
+  });
+});
+
+describe('MovimentoService — atualização', () => {
+  it('reconsulta após um evento recebido durante a atualização', async () => {
+    const service = TestBed.inject(MovimentoService);
+    let concluir!: () => void;
+    const primeira = new Promise<void>((resolve) => (concluir = resolve));
+    const carregar = vi.spyOn(service, 'carregar')
+      .mockReturnValueOnce(primeira).mockResolvedValue(undefined);
+
+    const atualizacao = service.atualizar();
+    void service.atualizar();
+    concluir();
+    await atualizacao;
+
+    expect(carregar).toHaveBeenCalledTimes(2);
+    expect(service.atualizando()).toBe(false);
+    expect(service.erro()).toBeNull();
+  });
+
+  it('mantém o erro visível quando a consulta falha', async () => {
+    const service = TestBed.inject(MovimentoService);
+    vi.spyOn(service, 'carregar').mockRejectedValueOnce(new Error('rede'));
+    await service.atualizar();
+    expect(service.erro()).toBeTruthy();
+    expect(service.atualizando()).toBe(false);
   });
 });
 
@@ -173,6 +206,16 @@ describe('calcularMovimento', () => {
   ];
 
   const numeros = calcularMovimento(NOITE, AGORA);
+
+  it('identifica pendências antigas e seus alertas sem criar números da noite atual', () => {
+    const antiga = comanda({
+      id: 'abcdef12-1234', status: 'aguardando_pagamento', criada_em: em(19), fechada_em: em(20),
+    });
+    const pendencias = calcularPendenciasAnteriores([antiga], AGORA);
+    expect(pendencias.comandas[0]).toMatchObject({ id: antiga.id, numero: 'A-ABCDEF12' });
+    expect(pendencias.alertas[0]).toMatchObject({ tipo: 'pagamento', comanda: 'A-ABCDEF12' });
+    expect(numeros.comandas.map((c) => c.numero)).toEqual(['04', '03', '02', '01']);
+  });
 
   it('conta as comandas por situação e soma os valores de cada grupo', () => {
     expect(numeros.comandasAbertas).toBe(2);

@@ -82,6 +82,14 @@ describe('Cardápio (gerente)', () => {
     expect(tela().querySelectorAll('.item.esgotado')).toHaveLength(2);
   });
 
+  it('filtra por disponibilidade e permite voltar a todos', () => {
+    botao('Esgotados').click();
+    expect(tela().querySelectorAll('.item')).toHaveLength(1);
+    expect(tela().querySelector('.item')?.textContent).toContain('Batata Frita');
+    botao('Todos').click();
+    expect(tela().querySelectorAll('.item')).toHaveLength(2);
+  });
+
   it('cria um item com o preço lido em reais', async () => {
     botao('+ Item').click();
     await fixture.whenStable();

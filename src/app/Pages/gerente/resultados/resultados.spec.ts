@@ -118,7 +118,8 @@ describe('Resultados (gerente)', () => {
     expect(texto).toContain('sem comparação');
     expect(texto).toContain('Sex às 22h');
     expect(texto).toContain('Negroni');
-    expect(texto).toContain('★ 4,2 em 6 avaliações');
+    expect(texto).toContain('4,2 em 6 avaliações');
+    expect(tela().querySelector('.estrela-media svg.preenchido')).not.toBeNull();
     expect(texto).toContain('2 sem resposta');
   });
 
@@ -130,6 +131,29 @@ describe('Resultados (gerente)', () => {
     await fixture.whenStable();
 
     expect(resultados).toHaveBeenCalledTimes(1);
+  });
+
+  it('oferece os valores diários do gráfico em uma tabela acessível', async () => {
+    botao('7 dias').click();
+    await fixture.whenStable();
+    const detalhes = tela().querySelector<HTMLDetailsElement>('.valores-faturamento')!;
+    expect(detalhes.querySelector('summary')?.textContent).toContain('Ver valores por dia');
+    expect(detalhes.querySelector('caption')?.textContent).toContain('Faturamento diário');
+    expect(detalhes.querySelectorAll('thead th[scope="col"]')).toHaveLength(2);
+    expect(detalhes.querySelectorAll('tbody th[scope="row"]')).toHaveLength(2);
+    expect(detalhes.querySelector('time')?.getAttribute('datetime')).toBe('2026-10-28');
+    expect(detalhes.querySelector('tbody td')?.textContent).toMatch(/R\$\s200,00/);
+  });
+
+  it('ignora erro de uma consulta anterior ao voltar para Hoje', async () => {
+    let rejeitar!: (erro: Error) => void;
+    resultados.mockReturnValueOnce(new Promise((_, reject) => (rejeitar = reject)));
+    botao('7 dias').click();
+    botao('Hoje').click();
+    rejeitar(new Error('falha antiga'));
+    await fixture.whenStable();
+    expect(tela().textContent).not.toContain('Não foi possível carregar os resultados');
+    expect(tela().textContent).toContain('Lotação por hora');
   });
 });
 

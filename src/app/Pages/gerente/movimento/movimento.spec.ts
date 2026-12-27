@@ -5,6 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { MovimentoService } from '../../../services/movimento.service';
+import { ItensNaoRecebidosService } from '../../../services/itens-nao-recebidos.service';
 import { SupabaseService } from '../../../services/supabase.service';
 import { Movimento } from './movimento';
 
@@ -13,6 +14,7 @@ registerLocaleData(localePt);
 describe('Movimento (gerente)', () => {
   let fixture: ComponentFixture<Movimento>;
   let movimento: MovimentoService;
+  let marcarCiente: ReturnType<typeof vi.fn>;
 
   function tela(): HTMLElement {
     fixture.detectChanges();
@@ -36,6 +38,7 @@ describe('Movimento (gerente)', () => {
   }
 
   beforeEach(async () => {
+    marcarCiente = vi.fn().mockResolvedValue(undefined);
     // jsdom não implementa a rolagem; a tela só precisa conseguir chamá-la.
     Element.prototype.scrollIntoView = vi.fn();
 
@@ -49,6 +52,7 @@ describe('Movimento (gerente)', () => {
           useValue: { buscarNomeEstabelecimentoAtual: () => Promise.resolve("Bar D'Zé") },
         },
         { provide: SupabaseService, useValue: { escutarMudancas: () => () => undefined } },
+        { provide: ItensNaoRecebidosService, useValue: { marcarCiente } },
       ],
     }).compileComponents();
 
@@ -146,6 +150,28 @@ describe('Movimento (gerente)', () => {
     expect(tela().querySelector('.atencao .contador')?.textContent).toContain('2');
   });
 
+  it('abre pelo identificador uma comanda pendente de noite anterior', () => {
+    const detalhe = vi.spyOn(movimento, 'detalhe').mockReturnValue(null);
+    movimento.alertas.set([{
+      id: 'pagamento-antigo', tipo: 'pagamento', titulo: 'Comanda sem pagamento',
+      detalhe: 'Comanda A-12345678', comanda: 'A-12345678', comandaId: 'antiga',
+    }]);
+
+    botao('Ver detalhes').click();
+    tela();
+    expect(detalhe).toHaveBeenCalledWith('antiga');
+  });
+
+  it('mostra as pendências anteriores separadas das comandas do dia', () => {
+    movimento.comandasAnteriores.set([{
+      id: 'antiga', numero: 'A-12345678', cliente: 'Cliente', mesa: 'Balcão',
+      horario: '08/10 21:00', valor: 20, status: 'aguardando_pagamento',
+    }]);
+    const secao = tela().querySelector('.pendencias-anteriores')!;
+    expect(secao.textContent).toContain('Pendências de noites anteriores');
+    expect(secao.textContent).toContain('A-12345678');
+  });
+
   it('tocar numa comanda abre o detalhe com os itens agrupados por pedido, do mais antigo ao mais novo', () => {
     botao('Comanda 07').click();
 
@@ -219,12 +245,18 @@ describe('Movimento (gerente)', () => {
     });
   });
 
-  it('avisar o atendente troca o botão daquele alerta por uma confirmação', () => {
-    botao('Avisar atendente').click();
-
-    expect(tela().textContent).toContain('Atendente avisado');
+  it('informa que a liberação aguarda o atendente sem simular um aviso', () => {
+    expect(tela().textContent).toContain('Aguardando atendente');
     expect(botao('Avisar atendente')).toBeUndefined();
-    expect(botao('Ver detalhes')).toBeDefined();
+  });
+
+  it('marca o item não recebido como visto no serviço', async () => {
+    movimento.alertas.set([
+      { id: 'nao-recebido-i1', tipo: 'item_nao_recebido', titulo: 'Item não recebido', detalhe: 'Motivo', comanda: null },
+    ]);
+    botao('Marcar como visto').click();
+    await fixture.whenStable();
+    expect(marcarCiente).toHaveBeenCalledWith('i1');
   });
 
   it('o olho esconde e volta a mostrar os valores do faturamento', () => {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
@@ -34,6 +34,7 @@ const SUBPAGINAS: { rota: string; titulo: string; voltar: string; desktop?: bool
   imports: [Icone, Logo, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './gerente-layout.html',
   styleUrls: ['./gerente-layout.scss', './gerente-layout.desktop.scss'],
+  host: { '(document:pointerdown)': 'aoTocarDocumento($event)' },
 })
 export class GerenteLayout implements OnInit {
   private router = inject(Router);
@@ -61,6 +62,56 @@ export class GerenteLayout implements OnInit {
 
   protected readonly nomeDoBar = signal('');
   protected readonly nomeDoGerente = signal('');
+  protected readonly maisAberto = signal(false);
+  protected readonly maisAtivo = computed(() =>
+    ['/gerente/agenda', '/gerente/avaliacoes', '/gerente/cardapio', '/gerente/divulgar', '/gerente/configuracoes']
+      .some((rota) => {
+        const atual = this.url().split(/[?#]/)[0];
+        return atual === rota || atual.startsWith(rota + '/');
+      }),
+  );
+  private readonly botaoMais = viewChild<ElementRef<HTMLButtonElement>>('botaoMais');
+  private readonly menuNav = viewChild<ElementRef<HTMLElement>>('menuNav');
+  protected readonly posicaoMobile = computed<number | null>(() => {
+    const rota = this.url().split(/[?#]/)[0];
+    const itens = ['/gerente/movimento', '/gerente/resultados', '/gerente/postagens', '/gerente/equipe'];
+    const indice = itens.findIndex((item) => rota === item || rota.startsWith(item + '/'));
+    if (indice >= 0) return indice;
+    return this.maisAtivo() ? 4 : null;
+  });
+
+  constructor() {
+    // Fecha a lista também ao navegar pelo histórico ou por um atalho da página.
+    effect(() => {
+      this.url();
+      this.maisAberto.set(false);
+    });
+  }
+
+  protected fecharMais(devolverFoco = false): void {
+    this.maisAberto.set(false);
+    if (devolverFoco) this.botaoMais()?.nativeElement.focus();
+  }
+
+  protected escaparMais(evento: Event): void {
+    if (!this.maisAberto()) return;
+    evento.preventDefault();
+    this.fecharMais(true);
+  }
+
+  protected sairDoMenu(evento: FocusEvent): void {
+    const menu = evento.currentTarget as HTMLElement;
+    const destino = evento.relatedTarget;
+    if (!(destino instanceof Node) || !menu.contains(destino)) this.fecharMais();
+  }
+
+  protected aoTocarDocumento(evento: PointerEvent): void {
+    if (!this.maisAberto()) return;
+    const destino = evento.target;
+    if (!(destino instanceof Node) || !this.menuNav()?.nativeElement.contains(destino)) {
+      this.fecharMais();
+    }
+  }
 
   protected readonly iniciais = computed(() => {
     const partes = this.nomeDoGerente().trim().split(/\s+/).filter(Boolean);

@@ -22,8 +22,10 @@
     <router-outlet />
   </main>
 
-  <nav class="menu" aria-label="Área do gerente">
-    <div class="menu-conteudo">
+  <nav #menuNav class="menu" aria-label="Área do gerente" (keydown.escape)="escaparMais($event)" (focusout)="sairDoMenu($event)">
+    <div class="menu-conteudo" [style.--posicao]="posicaoMobile() ?? 0" [class.sem-destaque]="posicaoMobile() === null">
+      <span class="fundo-nav" aria-hidden="true"><span class="recorte"></span></span>
+      <span class="bolha" aria-hidden="true"></span>
       <!-- Só no desktop: logo e bar no topo da coluna. -->
       <a class="menu-marca" routerLink="/gerente/movimento" aria-label="+party, ir para o Movimento">
         <app-logo [largura]="130" />
@@ -32,34 +34,34 @@
         }
       </a>
 
-      <a routerLink="/gerente/movimento" routerLinkActive="ativo" class="item">
-        <app-icone nome="movimento" />
+      <a routerLink="/gerente/movimento" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item">
+        <span class="icone-nav"><app-icone nome="movimento" /></span>
         <span>Movimento</span>
       </a>
-      <a routerLink="/gerente/resultados" routerLinkActive="ativo" class="item">
-        <app-icone nome="resultados" />
+      <a routerLink="/gerente/resultados" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item">
+        <span class="icone-nav"><app-icone nome="resultados" /></span>
         <span>Resultados</span>
       </a>
       <!-- Só no desktop: no celular se chega pelo cartão de Resultados e pelo alerta do Movimento. -->
-      <a routerLink="/gerente/avaliacoes" routerLinkActive="ativo" class="item item-desktop">
+      <a routerLink="/gerente/avaliacoes" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item item-desktop">
         <app-icone nome="estrela" />
         <span>Avaliações</span>
       </a>
       <!-- Só no desktop: no celular se chega pelas Configurações (engrenagem do topo). -->
-      <a routerLink="/gerente/cardapio" routerLinkActive="ativo" class="item item-desktop">
-        <app-icone nome="bar" />
+      <a routerLink="/gerente/cardapio" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item item-desktop">
+        <app-icone nome="livro-aberto" />
         <span>Cardápio</span>
       </a>
-      <a routerLink="/gerente/agenda" routerLinkActive="ativo" class="item">
+      <a routerLink="/gerente/agenda" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item item-agenda">
         <app-icone nome="calendario" />
         <span>Agenda</span>
       </a>
-      <a routerLink="/gerente/postagens" routerLinkActive="ativo" class="item">
-        <app-icone nome="postagens" />
+      <a routerLink="/gerente/postagens" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item">
+        <span class="icone-nav"><app-icone nome="postagens" /></span>
         <span>Postagens</span>
       </a>
-      <a routerLink="/gerente/equipe" routerLinkActive="ativo" class="item">
-        <span class="icone-com-contador">
+      <a routerLink="/gerente/equipe" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item">
+        <span class="icone-nav icone-com-contador">
           <app-icone nome="equipe" />
           @if (pedidosPendentes() > 0) {
             <span
@@ -74,16 +76,50 @@
       </a>
 
       <!-- Só no desktop: no celular a barra já está cheia e se chega pelo cartão do Movimento. -->
-      <a routerLink="/gerente/divulgar" routerLinkActive="ativo" class="item item-desktop">
+      <a routerLink="/gerente/divulgar" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item item-desktop">
         <app-icone nome="compartilhar" />
         <span>Divulgar meu bar</span>
       </a>
 
       <!-- Só no desktop: no celular o perfil do bar fica na engrenagem do topo. -->
-      <a routerLink="/gerente/configuracoes" routerLinkActive="ativo" class="item item-perfil">
+      <a routerLink="/gerente/configuracoes" routerLinkActive="ativo" ariaCurrentWhenActive="page" class="item item-perfil">
         <app-icone nome="configuracoes" />
         <span>Perfil do bar</span>
       </a>
+
+      <div class="mais-mobile">
+        <button
+          #botaoMais
+          type="button"
+          class="item botao-mais"
+          [class.ativo]="maisAtivo()"
+          [attr.aria-expanded]="maisAberto()"
+          aria-controls="mais-gerente"
+          (click)="maisAberto.set(!maisAberto())"
+        >
+          <span class="icone-nav"><app-icone nome="mais" /></span>
+          <span>Mais</span>
+        </button>
+        @if (maisAberto()) {
+          <div id="mais-gerente" class="mais-painel" aria-label="Outras áreas">
+            <a routerLink="/gerente/agenda" routerLinkActive="ativo" ariaCurrentWhenActive="page" (click)="fecharMais()">
+              <app-icone nome="calendario" /> Agenda
+            </a>
+            <a routerLink="/gerente/avaliacoes" routerLinkActive="ativo" ariaCurrentWhenActive="page" (click)="fecharMais()">
+              <app-icone nome="estrela" /> Avaliações
+            </a>
+            <a routerLink="/gerente/cardapio" routerLinkActive="ativo" ariaCurrentWhenActive="page" (click)="fecharMais()">
+              <app-icone nome="livro-aberto" /> Cardápio
+            </a>
+            <a routerLink="/gerente/divulgar" routerLinkActive="ativo" ariaCurrentWhenActive="page" (click)="fecharMais()">
+              <app-icone nome="compartilhar" /> Divulgar meu bar
+            </a>
+            <a routerLink="/gerente/configuracoes" routerLinkActive="ativo" ariaCurrentWhenActive="page" (click)="fecharMais()">
+              <app-icone nome="configuracoes" /> Perfil do bar
+            </a>
+          </div>
+        }
+      </div>
 
       <div class="usuario">
         <span class="usuario-avatar" aria-hidden="true">{{ iniciais() }}</span>

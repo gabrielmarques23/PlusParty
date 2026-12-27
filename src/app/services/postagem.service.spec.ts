@@ -104,6 +104,56 @@ describe('PostagemService.publicar', () => {
   });
 });
 
+describe('PostagemService.apagar', () => {
+  it('preserva a foto quando nenhuma postagem foi excluída', async () => {
+    const consulta = {
+      delete: () => consulta,
+      eq: () => consulta,
+      select: () => Promise.resolve({ data: [], error: null }),
+    };
+    const remove = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: { perfilAtual: async () => ({ estabelecimento: { id: 'bar1' } }) } },
+        { provide: SupabaseService, useValue: { client: {
+          from: () => consulta, storage: { from: () => ({ remove }) },
+        } } },
+      ],
+    });
+    const service = TestBed.inject(PostagemService);
+    const postagem = {
+      id: 'p1', imagem_url: 'https://host/storage/v1/object/public/postagens/bar1/foto.jpg',
+    } as Postagem;
+    await expect(service.apagar(postagem)).rejects.toThrow();
+    expect(remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('PostagemService.encerrar', () => {
+  it('expira a postagem do bar sem apagar o histórico ou a foto', async () => {
+    const filtros: [string, string][] = [];
+    const postagem = { id: 'p1', estabelecimento_id: 'bar1', imagem_url: 'foto.jpg', ...NOVA } as Postagem;
+    const update = vi.fn();
+    const consulta = {
+      update: (dados: unknown) => { update(dados); return consulta; },
+      eq: (campo: string, valor: string) => { filtros.push([campo, valor]); return consulta; },
+      or: () => consulta,
+      select: () => Promise.resolve({ data: [{ ...postagem, valida_ate: '2026-10-01T12:00:00Z' }], error: null }),
+    };
+    TestBed.configureTestingModule({ providers: [
+      { provide: AuthService, useValue: { perfilAtual: async () => ({ estabelecimento: { id: 'bar1' } }) } },
+      { provide: SupabaseService, useValue: { client: { from: () => consulta } } },
+    ] });
+    const service = TestBed.inject(PostagemService);
+    const encerrada = await service.encerrar(postagem);
+    expect(update).toHaveBeenCalledWith({ valida_ate: expect.any(String) });
+    expect(filtros).toEqual([['id', 'p1'], ['estabelecimento_id', 'bar1']]);
+    expect(encerrada.imagem_url).toBe('foto.jpg');
+    consulta.select = () => Promise.resolve({ data: [], error: null });
+    await expect(service.encerrar(postagem)).rejects.toThrow('Postagem já encerrada');
+  });
+});
+
 describe('PostagemService.editar', () => {
   const FOTO_ANTIGA = 'https://x.supabase.co/storage/v1/object/public/postagens/bar1/1.jpg';
   const ORIGINAL: Postagem = {

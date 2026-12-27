@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Item, NovoItem, SetorItem } from '../../../models';
 import { GerenteBarService } from '../../../services/gerente-bar.service';
 import { lerEntrada } from '../../../dinheiro';
+import { FocoDialogo } from '../componentes/foco-dialogo';
 
 /** O que o formulário edita: o preço como texto ("12,90"). */
 interface Formulario {
@@ -25,7 +26,7 @@ function formularioVazio(categoria = ''): Formulario {
  */
 @Component({
   selector: 'app-cardapio-gerente',
-  imports: [CurrencyPipe, FormsModule],
+  imports: [CurrencyPipe, FormsModule, FocoDialogo],
   templateUrl: './cardapio-gerente.html',
   styleUrl: './cardapio-gerente.scss',
   host: { '(document:keydown.escape)': 'fecharPainel()' },
@@ -37,6 +38,7 @@ export class CardapioGerente implements OnInit {
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
   protected readonly busca = signal('');
+  protected readonly disponibilidade = signal<'todos' | 'disponiveis' | 'esgotados'>('todos');
   protected readonly aviso = signal<string | null>(null);
   /** Item com a disponibilidade sendo gravada. */
   protected readonly alternando = signal<string | null>(null);
@@ -55,6 +57,8 @@ export class CardapioGerente implements OnInit {
     const termo = this.busca().trim().toLocaleLowerCase();
     const grupos = new Map<string, Item[]>();
     for (const item of this.itens()) {
+      if (this.disponibilidade() === 'disponiveis' && !item.disponivel) continue;
+      if (this.disponibilidade() === 'esgotados' && item.disponivel) continue;
       if (termo && !`${item.nome} ${item.categoria}`.toLocaleLowerCase().includes(termo)) continue;
       grupos.set(item.categoria, [...(grupos.get(item.categoria) ?? []), item]);
     }

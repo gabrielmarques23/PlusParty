@@ -5,6 +5,7 @@ import { AvaliacoesPeriodo, ResultadosPeriodo, TotaisResultados } from '../../..
 import { GerenteBarService } from '../../../services/gerente-bar.service';
 import { MovimentoService } from '../../../services/movimento.service';
 import { GraficoHoras } from '../componentes/grafico-horas';
+import { Icone } from '../componentes/icone';
 import { MaisVendidos } from '../componentes/mais-vendidos';
 import { TempoPreparo } from '../componentes/tempo-preparo';
 
@@ -42,7 +43,7 @@ export function variacao(atual: number | null, anterior: number | null): Variaca
  */
 @Component({
   selector: 'app-resultados',
-  imports: [CurrencyPipe, DatePipe, GraficoHoras, MaisVendidos, RouterLink, TempoPreparo],
+  imports: [CurrencyPipe, DatePipe, GraficoHoras, Icone, MaisVendidos, RouterLink, TempoPreparo],
   templateUrl: './resultados.html',
   styleUrls: ['./resultados.scss', './resultados.desktop.scss', './resultados.periodo.scss'],
 })
@@ -58,6 +59,7 @@ export class Resultados implements OnInit {
   protected readonly avaliacoes = signal<AvaliacoesPeriodo | null>(null);
   /** Guardados por período: trocar de volta não busca de novo. */
   private readonly guardados = new Map<number, { dados: ResultadosPeriodo; avaliacoes: AvaliacoesPeriodo | null }>();
+  private consultaAtual = 0;
 
   protected readonly cartoes = computed(() => {
     const d = this.dados();
@@ -96,15 +98,23 @@ export class Resultados implements OnInit {
 
   protected async escolher(periodo: Periodo): Promise<void> {
     this.periodo.set(periodo);
-    if (periodo === 'hoje') return;
+    if (periodo === 'hoje') {
+      this.consultaAtual++;
+      this.carregando.set(false);
+      this.erro.set(null);
+      return;
+    }
     await this.carregar(periodo);
   }
 
   protected async carregar(dias: number): Promise<void> {
+    const consulta = ++this.consultaAtual;
+    this.erro.set(null);
     const guardado = this.guardados.get(dias);
     if (guardado) {
       this.dados.set(guardado.dados);
       this.avaliacoes.set(guardado.avaliacoes);
+      this.carregando.set(false);
       return;
     }
 
@@ -116,14 +126,15 @@ export class Resultados implements OnInit {
         this.gerente.resultados(dias),
         this.gerente.numerosDasAvaliacoes(dias).catch(() => null),
       ]);
+      if (consulta !== this.consultaAtual) return;
       this.guardados.set(dias, { dados, avaliacoes });
-      if (this.periodo() !== dias) return;
       this.dados.set(dados);
       this.avaliacoes.set(avaliacoes);
     } catch {
+      if (consulta !== this.consultaAtual) return;
       this.erro.set('Não foi possível carregar os resultados do período. Tente de novo.');
     } finally {
-      this.carregando.set(false);
+      if (consulta === this.consultaAtual) this.carregando.set(false);
     }
   }
 
