@@ -1,14 +1,17 @@
 // Base visual da área do gerente: as cores e os blocos que todas as telas
 // dela repetem (cartão, rótulo de seção, botões, número em destaque).
 
-$marinho: #0f1f4b;
-$azul: #2259e0;
-$azul-claro: #cddafd;
-$fundo: #f5f6fa;
-$borda: #e3e7ef;
-$texto-suave: #5b6475;
-$rotulo: #5b6475;
-$perigo: #dc2626;
+// Os nomes antigos continuam disponíveis enquanto as telas migram para os tokens.
+$marinho: var(--text-primary);
+$azul: var(--brand-blue);
+$azul-claro: #b9ccff;
+$fundo: var(--bg-primary);
+$superficie: var(--bg-surface);
+$superficie-elevada: var(--bg-surface-elevated);
+$borda: #303b55;
+$texto-suave: var(--text-secondary);
+$rotulo: var(--text-secondary);
+$perigo: var(--status-danger);
 
 // Curva das animações: rápida no começo, desacelera no final.
 $curva-saida: cubic-bezier(0.22, 1, 0.36, 1);
@@ -41,11 +44,11 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
 }
 
 @mixin cartao {
-  background: #fff;
+  background: $superficie;
   border: 1px solid $borda;
   border-radius: 16px;
   padding: 18px 16px;
-  box-shadow: 0 1px 2px rgba(15, 31, 75, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 @mixin rotulo {
@@ -93,14 +96,14 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
 
 @mixin botao-marinho {
   @include botao;
-  background: $marinho;
-  color: #fff;
+  background: $superficie-elevada;
+  color: $marinho;
 }
 
 @mixin botao-contorno {
   @include botao;
-  background: #fff;
-  border-color: $marinho;
+  background: transparent;
+  border-color: $borda;
   color: $marinho;
 }
 
@@ -112,7 +115,7 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #e6eaf2;
+  background: $superficie-elevada;
   color: $texto-suave;
   font-size: 10px;
   font-weight: 700;
@@ -126,18 +129,20 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
   padding: 12px 14px;
   border: 1px solid $borda;
   border-radius: 10px;
-  background: #fff;
+  background: $superficie;
   color: $marinho;
   font: inherit;
   font-size: 14px;
   outline: none;
 
-  &:focus {
+  &:focus-visible {
     border-color: $azul;
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
   }
 
   &::placeholder {
-    color: #9aa3b5;
+    color: var(--text-muted);
   }
 }
 
@@ -168,7 +173,7 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(15, 31, 75, 0.45);
+  background: rgba(8, 10, 18, 0.75);
   animation: aparecer 200ms ease-out;
 
   // As animações moram aqui porque cada tela tem o próprio escopo de estilo.
@@ -200,7 +205,7 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
   max-height: 90dvh;
   padding: 20px 18px;
   border-radius: 20px 20px 0 0;
-  background: #fff;
+  background: $superficie;
   color: $marinho;
   overflow-y: auto;
   animation: subir 240ms $curva-saida;
@@ -227,8 +232,8 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
     z-index: 5;
     padding: 5px 9px;
     border-radius: 7px;
-    background: $marinho;
-    color: #fff;
+    background: $superficie-elevada;
+    color: $marinho;
     font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
@@ -275,7 +280,7 @@ $mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monosp
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fde8e8;
-  color: #991b1b;
+  background: var(--status-danger-bg);
+  color: #fecaca;
   font-size: 13px;
 }

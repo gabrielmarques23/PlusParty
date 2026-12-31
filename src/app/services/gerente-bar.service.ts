@@ -11,6 +11,17 @@ import {
 import { AuthService } from './auth.service';
 import { SupabaseService } from './supabase.service';
 
+export type FiltroAvaliacoesGerente = 'todas' | 'sem_resposta' | 'baixas';
+export const TAMANHO_PAGINA_AVALIACOES = 30;
+
+type LinhaAvaliacao = Omit<AvaliacaoGerente, 'autor'> & { autor: { nome: string | null } | null };
+const COLUNAS_AVALIACAO =
+  'id, nota, comentario, criada_em, resposta, respondida_em, denunciada_em, autor:perfis!avaliacoes_usuario_id_fkey(nome)';
+
+function avaliarLinha(linha: LinhaAvaliacao): AvaliacaoGerente {
+  return { ...linha, autor: primeiroNome(linha.autor?.nome) };
+}
+
 /**
  * O que o gerente consulta e cuida do próprio bar: resultados por período,
  * avaliações (responder e denunciar) e a agenda de eventos. As somas e as
@@ -41,20 +52,35 @@ export class GerenteBarService {
     const desde = new Date(Date.now() - dias * 86_400_000).toISOString();
     const { data, error } = await this.supabase.client
       .from('avaliacoes')
-      .select(
-        'id, nota, comentario, criada_em, resposta, respondida_em, denunciada_em, autor:perfis!avaliacoes_usuario_id_fkey(nome)',
-      )
+      .select(COLUNAS_AVALIACAO)
       .eq('estabelecimento_id', await this.meuBar())
       .gte('criada_em', desde)
       .order('criada_em', { ascending: false })
       .limit(100);
 
     if (error) throw error;
-    type Linha = Omit<AvaliacaoGerente, 'autor'> & { autor: { nome: string | null } | null };
-    return ((data ?? []) as unknown as Linha[]).map((linha) => ({
-      ...linha,
-      autor: primeiroNome(linha.autor?.nome),
-    }));
+    return ((data ?? []) as unknown as LinhaAvaliacao[]).map(avaliarLinha);
+  }
+
+  /** Filtra e conta no banco para que os totais incluam todas as páginas. */
+  async paginaAvaliacoes(dias: number, filtro: FiltroAvaliacoesGerente, pagina: number): Promise<{
+    itens: AvaliacaoGerente[];
+    total: number;
+  }> {
+    const inicio = Math.max(0, Math.floor(pagina)) * TAMANHO_PAGINA_AVALIACOES;
+    const desde = new Date(Date.now() - dias * 86_400_000).toISOString();
+    let consulta = this.supabase.client.from('avaliacoes')
+      .select(COLUNAS_AVALIACAO, { count: 'exact' })
+      .eq('estabelecimento_id', await this.meuBar())
+      .gte('criada_em', desde);
+    if (filtro === 'sem_resposta') consulta = consulta.is('resposta', null);
+    if (filtro === 'baixas') consulta = consulta.lte('nota', 2);
+    const { data, count, error } = await consulta
+      .order('criada_em', { ascending: false })
+      .order('id', { ascending: false })
+      .range(inicio, inicio + TAMANHO_PAGINA_AVALIACOES - 1);
+    if (error) throw error;
+    return { itens: ((data ?? []) as unknown as LinhaAvaliacao[]).map(avaliarLinha), total: count ?? 0 };
   }
 
   async responder(avaliacaoId: string, texto: string): Promise<void> {
@@ -102,6 +128,7 @@ export class GerenteBarService {
       .from('itens')
       .update(mudanca)
       .eq('id', id)
+      .eq('estabelecimento_id', await this.meuBar())
       .select('*')
       .single();
     if (error) throw error;
@@ -114,9 +141,11 @@ export class GerenteBarService {
    * esgotado.
    */
   async apagarItem(id: string): Promise<boolean> {
-    const { error } = await this.supabase.client.from('itens').delete().eq('id', id);
+    const { data, error } = await this.supabase.client.from('itens').delete()
+      .eq('id', id).eq('estabelecimento_id', await this.meuBar()).select('id');
     if (error?.code === '23503') return false;
     if (error) throw error;
+    if (!data?.length) throw new Error('Item não encontrado ou sem permissão.');
     return true;
   }
 
@@ -137,6 +166,7 @@ export class GerenteBarService {
       this.supabase.client.rpc('agenda_do_bar', { p_estabelecimento: bar, p_dias: 120 }),
     ]);
     if (eventos.error) throw eventos.error;
+    if (agenda.error) throw agenda.error;
 
     // O gerente não lê quem marcou interesse; a contagem vem da agenda pública.
     const interessados = new Map<string, number>();
@@ -157,17 +187,22 @@ export class GerenteBarService {
   }
 
   async editarEvento(id: string, evento: NovoEvento): Promise<void> {
-    const { error } = await this.supabase.client.from('eventos').update(evento).eq('id', id);
+    const { data, error } = await this.supabase.client.from('eventos').update(evento)
+      .eq('id', id).eq('estabelecimento_id', await this.meuBar()).select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Evento não encontrado ou sem permissão.');
   }
 
   /** Cancela (a série inteira, se for semanal). O banco avisa quem marcou interesse. */
   async cancelarEvento(id: string): Promise<void> {
-    const { error } = await this.supabase.client
+    const { data, error } = await this.supabase.client
       .from('eventos')
       .update({ cancelado_em: new Date().toISOString() })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('estabelecimento_id', await this.meuBar())
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Evento não encontrado ou sem permissão.');
   }
 
   private async meuBar(): Promise<string> {

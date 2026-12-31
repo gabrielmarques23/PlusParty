@@ -37,7 +37,7 @@ h3 {
   display: block;
   height: 300px;
   border-radius: 14px;
-  background: #e8ecf2;
+  background: var(--bg-surface-elevated);
 }
 
 .tirar {
@@ -59,8 +59,8 @@ h3 {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #e6f7ee;
-  color: #146c43;
+  background: var(--status-success-bg);
+  color: #6ee7b7;
   font-size: 13px;
 }
 

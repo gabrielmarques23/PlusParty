@@ -5,6 +5,7 @@ import { AvaliacoesPeriodo, ResultadosPeriodo, TotaisResultados } from '../../..
 import { GerenteBarService } from '../../../services/gerente-bar.service';
 import { MovimentoService } from '../../../services/movimento.service';
 import { GraficoHoras } from '../componentes/grafico-horas';
+import { Icone } from '../componentes/icone';
 import { MaisVendidos } from '../componentes/mais-vendidos';
 import { TempoPreparo } from '../componentes/tempo-preparo';
 
@@ -42,7 +43,7 @@ export function variacao(atual: number | null, anterior: number | null): Variaca
  */
 @Component({
   selector: 'app-resultados',
-  imports: [CurrencyPipe, DatePipe, GraficoHoras, MaisVendidos, RouterLink, TempoPreparo],
+  imports: [CurrencyPipe, DatePipe, GraficoHoras, Icone, MaisVendidos, RouterLink, TempoPreparo],
   templateUrl: './resultados.html',
   styleUrls: ['./resultados.scss', './resultados.desktop.scss', './resultados.periodo.scss'],
 })
@@ -56,11 +57,17 @@ export class Resultados implements OnInit {
   protected readonly erro = signal<string | null>(null);
   protected readonly dados = signal<ResultadosPeriodo | null>(null);
   protected readonly avaliacoes = signal<AvaliacoesPeriodo | null>(null);
+  private readonly periodoDosDados = signal<number | null>(null);
+  /** Os números só pertencem à tela quando correspondem ao período selecionado. */
+  protected readonly dadosVisiveis = computed(() =>
+    this.periodoDosDados() === this.periodo() ? this.dados() : null,
+  );
   /** Guardados por período: trocar de volta não busca de novo. */
   private readonly guardados = new Map<number, { dados: ResultadosPeriodo; avaliacoes: AvaliacoesPeriodo | null }>();
+  private consultaAtual = 0;
 
   protected readonly cartoes = computed(() => {
-    const d = this.dados();
+    const d = this.dadosVisiveis();
     if (!d) return [];
     const { totais: t, anterior: a } = d;
     return [
@@ -73,7 +80,7 @@ export class Resultados implements OnInit {
 
   /** Barras do faturamento por dia, em % do maior dia. */
   protected readonly barras = computed(() => {
-    const dias = this.dados()?.por_dia ?? [];
+    const dias = this.dadosVisiveis()?.por_dia ?? [];
     const maior = Math.max(0, ...dias.map((d) => d.faturamento));
     return dias.map((d) => ({
       ...d,
@@ -84,11 +91,11 @@ export class Resultados implements OnInit {
 
   /** O dia da semana e a hora com mais comandas abertas no período. */
   protected readonly picos = computed(() => {
-    const calor = [...(this.dados()?.calor ?? [])].sort((a, b) => b.comandas - a.comandas).slice(0, 3);
+    const calor = [...(this.dadosVisiveis()?.calor ?? [])].sort((a, b) => b.comandas - a.comandas).slice(0, 3);
     return calor.map((c) => ({ ...c, texto: `${DIAS_DA_SEMANA[c.dia_semana]} às ${c.hora}h` }));
   });
 
-  protected readonly totais = computed<TotaisResultados | null>(() => this.dados()?.totais ?? null);
+  protected readonly totais = computed<TotaisResultados | null>(() => this.dadosVisiveis()?.totais ?? null);
 
   ngOnInit(): void {
     void this.movimento.atualizar();
@@ -96,15 +103,24 @@ export class Resultados implements OnInit {
 
   protected async escolher(periodo: Periodo): Promise<void> {
     this.periodo.set(periodo);
-    if (periodo === 'hoje') return;
+    if (periodo === 'hoje') {
+      this.consultaAtual++;
+      this.carregando.set(false);
+      this.erro.set(null);
+      return;
+    }
     await this.carregar(periodo);
   }
 
   protected async carregar(dias: number): Promise<void> {
+    const consulta = ++this.consultaAtual;
+    this.erro.set(null);
     const guardado = this.guardados.get(dias);
     if (guardado) {
       this.dados.set(guardado.dados);
       this.avaliacoes.set(guardado.avaliacoes);
+      this.periodoDosDados.set(dias);
+      this.carregando.set(false);
       return;
     }
 
@@ -116,14 +132,16 @@ export class Resultados implements OnInit {
         this.gerente.resultados(dias),
         this.gerente.numerosDasAvaliacoes(dias).catch(() => null),
       ]);
+      if (consulta !== this.consultaAtual) return;
       this.guardados.set(dias, { dados, avaliacoes });
-      if (this.periodo() !== dias) return;
       this.dados.set(dados);
       this.avaliacoes.set(avaliacoes);
+      this.periodoDosDados.set(dias);
     } catch {
+      if (consulta !== this.consultaAtual) return;
       this.erro.set('Não foi possível carregar os resultados do período. Tente de novo.');
     } finally {
-      this.carregando.set(false);
+      if (consulta === this.consultaAtual) this.carregando.set(false);
     }
   }
 

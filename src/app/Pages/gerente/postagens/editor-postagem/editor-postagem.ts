@@ -9,6 +9,7 @@ import {
   PostagemService,
 } from '../../../../services/postagem.service';
 import { Icone } from '../../componentes/icone';
+import { FocoDialogo } from '../../componentes/foco-dialogo';
 
 type Etapa = 1 | 2 | 3;
 
@@ -51,7 +52,7 @@ function diaNoCampo(data: Date): string {
  */
 @Component({
   selector: 'app-editor-postagem',
-  imports: [CartaoPostagem, Icone],
+  imports: [CartaoPostagem, Icone, FocoDialogo],
   templateUrl: './editor-postagem.html',
   styleUrl: './editor-postagem.scss',
   host: { '(document:keydown.escape)': 'fechar.emit()' },

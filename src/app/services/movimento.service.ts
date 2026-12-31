@@ -18,6 +18,18 @@ import { SupabaseService } from './supabase.service';
 
 /** A noite do bar começa às 6h: comandas da madrugada contam para a noite anterior. */
 export const HORA_VIRADA_DO_DIA = 6;
+const FUSO_DO_BAR = 'America/Sao_Paulo';
+const DATA_DO_BAR = new Intl.DateTimeFormat('en-GB', {
+  timeZone: FUSO_DO_BAR, year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+/** Data e hora locais do estabelecimento, independentemente do fuso do navegador. */
+function partesDoBar(data: Date): Record<string, number> {
+  return Object.fromEntries(DATA_DO_BAR.formatToParts(data)
+    .filter((parte) => parte.type !== 'literal')
+    .map((parte) => [parte.type, Number(parte.value)]));
+}
 
 /** Quantos itens a lista de mais vendidos mostra. */
 const TOP_MAIS_VENDIDOS = 5;
@@ -159,6 +171,8 @@ export class MovimentoService {
   readonly maisVendidos = signal<ItemVendido[]>([]);
   readonly alertas = signal<AlertaGerente[]>([]);
   readonly comandas = signal<ComandaResumo[]>([]);
+  /** Pendências abertas antes da noite atual, fora dos indicadores do dia. */
+  readonly comandasAnteriores = signal<ComandaResumo[]>([]);
   /** As comandas como vieram do banco, para montar o detalhe sem nova consulta. */
   readonly linhas = signal<LinhaComandaMovimento[]>([]);
 
@@ -166,7 +180,12 @@ export class MovimentoService {
   readonly atualizadoEm = signal<Date | null>(null);
   /** Mensagem para a tela quando a última busca falhou; os números anteriores continuam. */
   readonly erro = signal<string | null>(null);
+  /** Consultas auxiliares podem falhar enquanto os números principais continuam disponíveis. */
+  readonly avisoParcial = signal<string | null>(null);
   readonly atualizando = signal(false);
+  private estabelecimentoAtual: string | null = null;
+  private atualizacaoEmCurso: Promise<void> | null = null;
+  private atualizarNovamente = false;
 
   // ------------------------------------------------------------------
   // Derivados
@@ -204,40 +223,75 @@ export class MovimentoService {
    * Versão para as telas: nunca rejeita. Se a busca falhar, mantém os
    * números anteriores e deixa a mensagem em `erro`.
    */
-  async atualizar(): Promise<void> {
-    this.atualizando.set(true);
-    try {
-      await this.carregar();
-      this.erro.set(null);
-    } catch {
-      this.erro.set('Não foi possível atualizar os números da noite. Tente de novo em instantes.');
-    } finally {
-      this.atualizando.set(false);
+  atualizar(): Promise<void> {
+    if (this.atualizacaoEmCurso) {
+      this.atualizarNovamente = true;
+      return this.atualizacaoEmCurso;
     }
+    this.atualizando.set(true);
+    this.atualizacaoEmCurso = this.executarAtualizacao().finally(() => {
+      this.atualizacaoEmCurso = null;
+      this.atualizando.set(false);
+    });
+    return this.atualizacaoEmCurso;
+  }
+
+  private async executarAtualizacao(): Promise<void> {
+    do {
+      this.atualizarNovamente = false;
+      try {
+        await this.carregar();
+        this.erro.set(null);
+      } catch {
+        this.erro.set('Não foi possível atualizar os números da noite. Tente de novo em instantes.');
+      }
+    } while (this.atualizarNovamente);
   }
 
   /** Busca a noite atual no Supabase e atualiza todos os sinais. */
   async carregar(agora = new Date()): Promise<void> {
     const inicio = inicioDaNoite(agora).toISOString();
     const perfil = await this.authService.perfilAtual();
-    const estabelecimentoId = perfil?.estabelecimento?.id ?? null;
+    const estabelecimentoId = perfil?.estabelecimento?.id;
+    if (this.estabelecimentoAtual !== (estabelecimentoId ?? null)) {
+      this.estabelecimentoAtual = estabelecimentoId ?? null;
+      this.aplicar(calcularMovimento([], agora));
+      this.linhas.set([]);
+      this.comandasAnteriores.set([]);
+      this.chamadosDeGarcom.set(0);
+      this.statusMovimento.set('normal');
+      this.atualizadoEm.set(null);
+      this.avisoParcial.set(null);
+    }
+    if (!estabelecimentoId) throw new Error('Gerente sem estabelecimento.');
 
-    const [comandas, chamados, capacidade, notasBaixas, naoRecebidos] = await Promise.all([
-      this.buscarComandas(inicio),
-      this.contarChamados(inicio),
-      estabelecimentoId ? this.buscarCapacidade(estabelecimentoId) : Promise.resolve(null),
-      // Detalhe do painel: se falhar, o Movimento abre sem este alerta.
-      this.buscarNotasBaixas(inicio).catch(() => []),
-      this.buscarItensNaoRecebidos(inicio).catch(() => []),
+    const [comandas, chamados, capacidade, notasBaixas, naoRecebidos, anteriores] = await Promise.all([
+      this.buscarComandas(inicio, estabelecimentoId),
+      this.contarChamados(inicio, estabelecimentoId),
+      this.buscarCapacidade(estabelecimentoId),
+      this.buscarNotasBaixas(inicio, estabelecimentoId).catch(() => null),
+      this.buscarItensNaoRecebidos(estabelecimentoId).catch(() => null),
+      this.buscarComandas(inicio, estabelecimentoId, true).catch(() => null),
     ]);
 
     const numeros = calcularMovimento(comandas, agora);
-    numeros.alertas = [...numeros.alertas, ...alertasDeNotaBaixa(notasBaixas), ...alertasDeItemNaoRecebido(naoRecebidos)];
+    const pendencias = calcularPendenciasAnteriores(anteriores ?? [], agora);
+    const alertasAnteriores = this.alertas();
+    numeros.alertas = [
+      ...numeros.alertas,
+      ...pendencias.alertas,
+      ...(notasBaixas === null ? alertasAnteriores.filter((a) => a.tipo === 'nota_baixa') : alertasDeNotaBaixa(notasBaixas)),
+      ...(naoRecebidos === null ? alertasAnteriores.filter((a) => a.tipo === 'item_nao_recebido') : alertasDeItemNaoRecebido(naoRecebidos)),
+    ];
+    this.avisoParcial.set(notasBaixas === null || naoRecebidos === null || anteriores === null
+      ? 'Não foi possível atualizar todos os alertas. Tente atualizar novamente.'
+      : null);
     this.aplicar(numeros);
-    this.linhas.set(comandas);
+    this.comandasAnteriores.set(pendencias.comandas);
+    this.linhas.set([...comandas, ...(anteriores ?? [])]);
     this.chamadosDeGarcom.set(chamados);
     // Mesma conta do selo da Home: entra quem já está aberto ou esperando liberação.
-    const ocupando = comandas.filter(
+    const ocupando = [...comandas, ...(anteriores ?? [])].filter(
       (comanda) => comanda.status === 'aberta' || comanda.status === 'aguardando_liberacao',
     ).length;
     this.statusMovimento.set(this.homeService.calcularLotacao(ocupando, capacidade));
@@ -247,7 +301,7 @@ export class MovimentoService {
   /** Detalhe de uma comanda da lista do dia; null se ela não está mais na lista. */
   detalhe(id: string): DetalheComanda | null {
     const linha = this.linhas().find((l) => l.id === id);
-    const numero = this.comandas().find((c) => c.id === id)?.numero;
+    const numero = [...this.comandas(), ...this.comandasAnteriores()].find((c) => c.id === id)?.numero;
     return linha && numero ? montarDetalhe(linha, numero, this.atualizadoEm() ?? new Date()) : null;
   }
 
@@ -257,10 +311,13 @@ export class MovimentoService {
    * comandas. Falha se a comanda já não estava esperando pagamento.
    */
   async marcarNaoPaga(id: string): Promise<void> {
+    const estabelecimentoId = (await this.authService.perfilAtual())?.estabelecimento?.id;
+    if (!estabelecimentoId) throw new Error('Gerente sem estabelecimento.');
     const { data, error } = await this.supabase.client
       .from('comandas')
       .update({ status: 'nao_paga' })
       .eq('id', id)
+      .eq('estabelecimento_id', estabelecimentoId)
       .eq('status', 'aguardando_pagamento')
       .select('id');
 
@@ -275,38 +332,44 @@ export class MovimentoService {
    * Supabase recusa a consulta (erro PGRST201). O mesmo vale nas telas do
    * atendente.
    */
-  private async buscarComandas(inicio: string): Promise<LinhaComandaMovimento[]> {
-    const { data, error } = await this.supabase.client
+  private async buscarComandas(
+    inicio: string, estabelecimentoId: string, anteriores = false,
+  ): Promise<LinhaComandaMovimento[]> {
+    const consulta = this.supabase.client
       .from('comandas')
       .select(
         'id, status, mesa, criada_em, fechada_em, liberada_em, ' +
           'cliente:perfis!comandas_usuario_id_fkey(nome), liberador:perfis!comandas_liberada_por_fkey(nome), ' +
           'pedidos(id, criado_em, pedido_itens(quantidade, preco_unitario, status, pronto_em, item:itens(nome, setor)))',
       )
-      .gte('criada_em', inicio)
-      .order('criada_em');
+      .eq('estabelecimento_id', estabelecimentoId);
+    const { data, error } = await (anteriores
+      ? consulta.lt('criada_em', inicio).in('status', ['aguardando_liberacao', 'aberta', 'aguardando_pagamento'])
+      : consulta.gte('criada_em', inicio)
+    ).order('criada_em');
 
     if (error) throw error;
     return (data ?? []) as unknown as LinhaComandaMovimento[];
   }
 
   /** Avaliações de 1 ou 2 estrelas da noite, ainda sem resposta. O RLS limita ao bar do gerente. */
-  private async buscarItensNaoRecebidos(inicio: string): Promise<ItemNaoRecebidoAlerta[]> {
+  private async buscarItensNaoRecebidos(estabelecimentoId: string): Promise<ItemNaoRecebidoAlerta[]> {
     const { data, error } = await this.supabase.client
       .from('itens_nao_recebidos')
       .select('id, nome, quantidade, preco_unitario, motivo')
-      .gte('criado_em', inicio)
-      .order('criado_em', { ascending: false })
-      .limit(5);
+      .eq('estabelecimento_id', estabelecimentoId)
+      .is('ciente_em', null)
+      .order('criado_em', { ascending: false });
 
     if (error) throw error;
     return (data ?? []) as unknown as ItemNaoRecebidoAlerta[];
   }
 
-  private async buscarNotasBaixas(inicio: string): Promise<NotaBaixa[]> {
+  private async buscarNotasBaixas(inicio: string, estabelecimentoId: string): Promise<NotaBaixa[]> {
     const { data, error } = await this.supabase.client
       .from('avaliacoes')
       .select('id, nota, comentario, autor:perfis!avaliacoes_usuario_id_fkey(nome)')
+      .eq('estabelecimento_id', estabelecimentoId)
       .lte('nota', 2)
       .is('resposta', null)
       .gte('criada_em', inicio)
@@ -318,10 +381,11 @@ export class MovimentoService {
   }
 
   /** Chamados de garçom da noite. O RLS limita aos alertas das comandas do bar. */
-  private async contarChamados(inicio: string): Promise<number> {
+  private async contarChamados(inicio: string, estabelecimentoId: string): Promise<number> {
     const { count, error } = await this.supabase.client
       .from('alertas')
-      .select('id', { count: 'exact', head: true })
+      .select('id, comandas!inner(estabelecimento_id)', { count: 'exact', head: true })
+      .eq('comandas.estabelecimento_id', estabelecimentoId)
       .eq('tipo', 'chamar_garcom')
       .gte('criado_em', inicio);
 
@@ -366,13 +430,45 @@ export class MovimentoService {
 
 /** Início da noite que contém `agora`: hoje às 6h, ou ontem às 6h se ainda for madrugada. */
 export function inicioDaNoite(agora: Date): Date {
-  const inicio = new Date(agora);
-  inicio.setHours(HORA_VIRADA_DO_DIA, 0, 0, 0);
-  if (agora.getHours() < HORA_VIRADA_DO_DIA) inicio.setDate(inicio.getDate() - 1);
-  return inicio;
+  const local = partesDoBar(agora);
+  // Usa o calendário local para escolher o dia, inclusive na virada de mês.
+  const alvo = Date.UTC(local['year'], local['month'] - 1,
+    local['day'] - Number(local['hour'] < HORA_VIRADA_DO_DIA), HORA_VIRADA_DO_DIA);
+  let instante = alvo;
+  // Converte a hora civil para UTC usando o deslocamento do próprio fuso.
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const p = partesDoBar(new Date(instante));
+    const representado = Date.UTC(p['year'], p['month'] - 1, p['day'], p['hour'], p['minute'], p['second']);
+    const diferenca = alvo - representado;
+    instante += diferenca;
+    if (diferenca === 0) break;
+  }
+  return new Date(instante);
 }
 
 const NUNCA_ABRIRAM: StatusComanda[] = ['aguardando_liberacao', 'recusada', 'cancelada'];
+
+/** As pendências antigas não entram nas somas nem alteram a numeração da noite. */
+export function calcularPendenciasAnteriores(linhas: LinhaComandaMovimento[], agora: Date): {
+  comandas: ComandaResumo[]; alertas: AlertaGerente[];
+} {
+  const numeros = new Map(linhas.map((linha) => [linha.id, `A-${linha.id.slice(0, 8).toUpperCase()}`]));
+  const comandas = linhas
+    .filter((linha) => linha.status === 'aberta' || linha.status === 'aguardando_pagamento')
+    .map((linha): ComandaResumo => ({
+      id: linha.id,
+      numero: numeros.get(linha.id)!,
+      cliente: nomeDoCliente(linha),
+      mesa: linha.mesa ?? 'Balcão',
+      horario: new Intl.DateTimeFormat('pt-BR', {
+        timeZone: FUSO_DO_BAR, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+      }).format(new Date(linha.criada_em)),
+      valor: totalDaComanda(linha),
+      status: linha.status as ComandaResumo['status'],
+    }))
+    .reverse();
+  return { comandas, alertas: calcularAlertas(linhas, numeros, agora) };
+}
 
 /** Transforma as comandas da noite em todos os números do painel. */
 export function calcularMovimento(linhas: LinhaComandaMovimento[], agora: Date): NumerosMovimento {
@@ -498,6 +594,7 @@ function calcularAlertas(
           titulo: `Comanda sem pagamento há ${duracao(minutos)}`,
           detalhe: `Comanda ${numero} · ${local} · ${cliente} · ${total}`,
           comanda: numero,
+          comandaId: linha.id,
         });
       }
     }
@@ -533,6 +630,7 @@ function calcularAlertas(
             `Comanda ${numero} · ${setor === 'bar' ? 'Bar' : 'Cozinha'} · ` +
             pendentes.map((item) => `${item.quantidade}× ${item.item?.nome}`).join(', '),
           comanda: numero,
+          comandaId: linha.id,
         });
       }
     }
@@ -551,6 +649,7 @@ function calcularAlertas(
           titulo: `Comanda aberta há ${duracao(minutos)} sem novo pedido`,
           detalhe: `Comanda ${numero} · ${local} · ${total}`,
           comanda: numero,
+          comandaId: linha.id,
         });
       }
     }

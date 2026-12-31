@@ -22,7 +22,7 @@
   height: 72px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px g.$azul-claro;
+  box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px g.$azul-claro;
 
   @media (min-width: 1024px) {
     width: 96px;
@@ -33,7 +33,7 @@
 .inicial {
   display: grid;
   place-items: center;
-  background: g.$marinho;
+  background: var(--bg-surface-elevated);
   color: #fff;
   font-size: 30px;
   font-weight: 800;
@@ -95,8 +95,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #e6f7ee;
-  color: #146c43;
+  background: var(--status-success-bg);
+  color: #6ee7b7;
   font-size: 13px;
 }
 
@@ -247,7 +247,6 @@
   &:hover,
   &:focus-visible {
     background: rgba(255, 255, 255, 0.3);
-    outline: none;
   }
 }
 
@@ -326,7 +325,7 @@
   min-width: 140px;
   padding: 6px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--bg-surface);
   box-shadow: 0 10px 30px rgba(15, 31, 75, 0.25);
   animation: abrir-menu 160ms g.$curva-saida;
 
@@ -363,7 +362,7 @@
   padding: 18px 16px;
   border: 1px dashed g.$borda;
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$texto-suave;
   font-size: 13px;
   text-align: center;

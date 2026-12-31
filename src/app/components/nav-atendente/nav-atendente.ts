@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Logo } from '../logo/logo';
 import { AuthService } from '../../services/auth.service';
 import { ComandasAtendenteService } from '../../services/comandas-atendente.service';
+import { EquipeService } from '../../services/equipe.service';
 import { SupabaseService } from '../../services/supabase.service';
 
 /**
@@ -20,6 +21,7 @@ import { SupabaseService } from '../../services/supabase.service';
 export class NavAtendente implements OnInit {
   private comandasService = inject(ComandasAtendenteService);
   private authService = inject(AuthService);
+  private equipeService = inject(EquipeService);
   private supabase = inject(SupabaseService);
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
@@ -37,6 +39,7 @@ export class NavAtendente implements OnInit {
   protected readonly pendencias = this.comandasService.pendencias;
   protected readonly nomeDoBar = signal('');
   protected readonly nomeDoUsuario = signal('');
+  protected readonly podeConvidar = signal(false);
 
   protected readonly iniciais = computed(() => {
     const partes = this.nomeDoUsuario().trim().split(/\s+/).filter(Boolean);
@@ -46,6 +49,10 @@ export class NavAtendente implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    // A permissão é consultada no banco. Se a consulta falhar, o acesso fica oculto.
+    void this.equipeService.minhaPermissaoConvites()
+      .then((permitido) => this.podeConvidar.set(permitido))
+      .catch(() => this.podeConvidar.set(false));
     // O perfil já fica guardado depois do login: não é outra consulta ao banco.
     void this.authService
       .perfilAtual()

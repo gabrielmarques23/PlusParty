@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Carregando } from '../../../components/carregando/carregando';
 import { mensagemDoBanco } from '../../../erros-banco';
@@ -9,6 +9,10 @@ import { DesempenhoService } from '../../../services/desempenho.service';
 import { EquipeService } from '../../../services/equipe.service';
 import { Avatar } from '../componentes/avatar';
 import { Icone } from '../componentes/icone';
+
+function normalizarBusca(texto: string): string {
+  return texto.trim().normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+}
 
 /**
  * Aba Equipe do gerente: convida atendentes, responde quem usou o convite e
@@ -23,12 +27,25 @@ import { Icone } from '../componentes/icone';
   styleUrls: ['./equipe.scss', './equipe.desktop.scss'],
 })
 export class Equipe implements OnInit {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private equipeService = inject(EquipeService);
   private desempenhoService = inject(DesempenhoService);
   private authService = inject(AuthService);
 
   protected readonly pendentes = this.equipeService.pendentes;
   protected readonly funcionarios = signal<Funcionario[]>([]);
+  protected readonly busca = signal('');
+  protected readonly funcionariosFiltrados = computed(() => {
+    const termo = normalizarBusca(this.busca());
+    const funcionarios = this.funcionarios();
+    if (!termo) return funcionarios;
+
+    return funcionarios.filter(
+      (funcionario) =>
+        normalizarBusca(funcionario.nome ?? '').includes(termo) ||
+        normalizarBusca(funcionario.email ?? '').includes(termo),
+    );
+  });
   /** Pedidos entregues hoje por atendente; null quando o número não pôde ser lido. */
   protected readonly pedidosDeHoje = signal<Map<string, number> | null>(null);
   protected readonly nomeDoBar = signal('');
@@ -48,6 +65,25 @@ export class Equipe implements OnInit {
     ]);
     this.nomeDoBar.set(nome ?? '');
     this.carregando.set(false);
+  }
+
+  protected buscar(event: Event): void {
+    const campo = event.target;
+    if (campo instanceof HTMLInputElement) this.busca.set(campo.value);
+  }
+
+  protected limparBusca(): void {
+    this.busca.set('');
+  }
+
+  protected irParaSecao(secao: 'atendentes' | 'pedidos'): void {
+    const alvo = this.host.nativeElement.querySelector<HTMLElement>(`#titulo-${secao}`);
+    if (!alvo) return;
+
+    if (secao === 'atendentes') this.limparBusca();
+    alvo.focus({ preventScroll: true });
+    const movimentoReduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    alvo.scrollIntoView?.({ behavior: movimentoReduzido ? 'instant' : 'smooth', block: 'start' });
   }
 
   protected async responder(pedido: SolicitacaoPendente, aprovar: boolean): Promise<void> {

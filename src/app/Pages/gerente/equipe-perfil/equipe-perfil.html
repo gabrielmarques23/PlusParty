@@ -115,15 +115,85 @@
       </dl>
     </section>
 
-    <button type="button" class="remover" (click)="confirmandoRemocao.set(true)">
-      Remover da equipe
-    </button>
+    <section class="cartao permissao" aria-labelledby="titulo-permissao">
+      <h2 id="titulo-permissao">Permissão de convites</h2>
+      <p class="leitura">
+        Permite enviar convites para este estabelecimento. A aprovação de novos membros continua
+        com o gerente.
+      </p>
+      @if (carregandoPermissao()) {
+        <p class="leitura" role="status">Consultando permissão...</p>
+      } @else if (podeConvidar() !== null) {
+        <div class="estado-permissao">
+          <span class="selo-permissao" [class.ativo]="podeConvidar()">
+            {{ podeConvidar() ? 'Convites permitidos' : 'Convites desativados' }}
+          </span>
+          <button type="button" class="botao-permissao" (click)="solicitarAlteracaoPermissao()">
+            {{ podeConvidar() ? 'Revogar permissão' : 'Conceder permissão' }}
+          </button>
+        </div>
+      }
+      @if (erroPermissao(); as mensagem) {
+        <p class="mensagem-erro" role="alert">{{ mensagem }}</p>
+        @if (podeConvidar() === null) {
+          <button type="button" class="botao-permissao" (click)="carregarPermissao()">
+            Tentar novamente
+          </button>
+        }
+      }
+      @if (avisoPermissao(); as mensagem) {
+        <p class="aviso-permissao" role="status">{{ mensagem }}</p>
+      }
+    </section>
+
+    <section class="acoes-membro" aria-label="Ações do membro">
+      <button type="button" class="remover" (click)="confirmandoRemocao.set(true)">
+        Remover da equipe
+      </button>
+    </section>
   </div>
+
+  @if (confirmandoPermissao() !== null) {
+    <div class="overlay" (click)="cancelarAlteracaoPermissao()">
+      <div
+        class="modal"
+        focoDialogo
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-confirmar-permissao"
+        (keydown.escape)="$event.stopPropagation(); cancelarAlteracaoPermissao()"
+        (click)="$event.stopPropagation()"
+      >
+        <h3 id="titulo-confirmar-permissao">
+          {{ confirmandoPermissao() ? 'Conceder permissão de convites?' : 'Revogar permissão de convites?' }}
+        </h3>
+        <p>
+          @if (confirmandoPermissao()) {
+            {{ f.nome || 'Esta pessoa' }} poderá enviar convites para este estabelecimento.
+            A aprovação continuará com o gerente.
+          } @else {
+            {{ f.nome || 'Esta pessoa' }} não poderá enviar novos convites. Os convites já enviados
+            continuarão válidos até expirar.
+          }
+        </p>
+        <div class="acoes">
+          <button type="button" class="botao" data-foco-inicial [disabled]="alterandoPermissao()" (click)="cancelarAlteracaoPermissao()">
+            Cancelar
+          </button>
+          <button type="button" class="botao confirmar-permissao" [disabled]="alterandoPermissao()" (click)="alterarPermissao()">
+            {{ alterandoPermissao() ? 'Salvando...' : 'Confirmar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 
   @if (confirmandoRemocao()) {
     <div class="overlay" (click)="cancelarRemocao()">
       <div
         class="modal"
+        focoDialogo
+        (keydown.escape)="$event.stopPropagation(); cancelarRemocao()"
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-remocao"

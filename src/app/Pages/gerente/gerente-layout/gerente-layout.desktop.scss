@@ -25,12 +25,19 @@
 
   .menu {
     grid-area: menu;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
     min-height: 0;
     overflow-y: auto;
     padding-bottom: 0;
   }
 
   .menu-conteudo {
+    height: auto;
     flex-direction: column;
     gap: 6px;
     min-height: 100%;
@@ -38,6 +45,11 @@
     box-sizing: border-box;
     margin: 0;
     padding: 28px 16px 24px;
+  }
+
+  .fundo-nav,
+  .bolha {
+    display: none;
   }
 
   .menu-marca {
@@ -78,6 +90,8 @@
     &.ativo {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
+
+      .icone-nav { transform: none; }
     }
   }
 
@@ -97,8 +111,13 @@
     transform: translateY(-50%);
   }
 
-  .item-perfil {
+  .item-perfil,
+  .item-agenda {
     display: flex;
+  }
+
+  .mais-mobile {
+    display: none;
   }
 
   // Divulgar e Perfil do bar: o grupo do bar, separado das telas do dia a dia.
@@ -135,7 +154,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: g.$azul-claro;
-    color: g.$marinho;
+    color: #0f1f4b;
     font-size: 13px;
     font-weight: 800;
   }
@@ -204,17 +223,24 @@
 
   .botao-topo {
     border: 1px solid g.$borda;
-    background: #fff;
+    background: g.$superficie;
     color: g.$marinho;
 
     &:hover,
     &:focus-visible {
       border-color: g.$azul;
-      background: #eef2ff;
+      background: g.$superficie-elevada;
     }
   }
 
   .conteudo {
     grid-area: conteudo;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .icone-nav {
+    transition: none;
   }
 }

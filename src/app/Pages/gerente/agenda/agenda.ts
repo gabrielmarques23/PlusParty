@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { EventoDoBar, NovoEvento } from '../../../models';
 import { lerEntrada } from '../../../dinheiro';
 import { GerenteBarService } from '../../../services/gerente-bar.service';
+import { FocoDialogo } from '../componentes/foco-dialogo';
 
 const DIAS_PLURAL = ['DOMINGOS', 'SEGUNDAS', 'TERÇAS', 'QUARTAS', 'QUINTAS', 'SEXTAS', 'SÁBADOS'];
 const DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
@@ -44,7 +45,7 @@ export { lerEntrada };
  */
 @Component({
   selector: 'app-agenda-gerente',
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, FocoDialogo],
   templateUrl: './agenda.html',
   styleUrl: './agenda.scss',
   host: { '(document:keydown.escape)': 'fecharPainel()' },

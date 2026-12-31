@@ -41,14 +41,13 @@
     <p class="sucesso" role="status">{{ mensagem }}</p>
   }
 
-  <div class="abas" role="tablist" aria-label="Postagens">
+  <div class="abas" role="group" aria-label="Filtrar postagens">
     @for (a of abas; track a.valor) {
       <button
         type="button"
-        role="tab"
         class="aba"
         [class.ativa]="aba() === a.valor"
-        [attr.aria-selected]="aba() === a.valor"
+        [attr.aria-pressed]="aba() === a.valor"
         (click)="aba.set(a.valor)"
       >
         <app-icone [nome]="a.icone" />
@@ -68,7 +67,7 @@
       <button type="button" class="tentar" (click)="carregar()">Tentar de novo</button>
     </p>
   } @else {
-    <div role="tabpanel" [attr.aria-label]="aba() === 'ativas' ? 'Ativas' : 'Encerradas'">
+    <div role="region" [attr.aria-label]="aba() === 'ativas' ? 'Ativas' : 'Encerradas'">
     <ul class="grade">
       @for (p of visiveis(); track p.id) {
         <li class="quadro" [attr.data-tipo]="p.tipo">
@@ -89,6 +88,17 @@
               }
             </div>
             <div class="acoes">
+              @if (emVigor(p)) {
+                <button
+                  type="button"
+                  class="icone-botao"
+                  [attr.aria-label]="'Encerrar ' + p.titulo"
+                  data-balao="Encerrar"
+                  (click)="pedirParaEncerrar(p)"
+                >
+                  <app-icone nome="arquivo" />
+                </button>
+              }
               <button
                 type="button"
                 class="icone-botao"
@@ -121,11 +131,16 @@
             <app-icone nome="mais" />
           </button>
           @if (menuAberto() === p.id) {
-            <div class="menu" role="menu">
-              <button type="button" role="menuitem" (click)="editar(p)">
+            <div class="menu" role="group" [attr.aria-label]="'Ações de ' + p.titulo">
+              @if (emVigor(p)) {
+                <button type="button" (click)="pedirParaEncerrar(p)">
+                  <app-icone nome="arquivo" /> Encerrar
+                </button>
+              }
+              <button type="button" (click)="editar(p)">
                 <app-icone nome="editar" /> Editar
               </button>
-              <button type="button" role="menuitem" class="perigo" (click)="pedirParaApagar(p)">
+              <button type="button" class="perigo" (click)="pedirParaApagar(p)">
                 <app-icone nome="lixeira" /> Apagar
               </button>
             </div>
@@ -136,7 +151,7 @@
           @if (aba() === 'ativas') {
             Nenhuma postagem ativa. Toque em "Nova postagem" para publicar no Feed.
           } @else {
-            Nenhuma postagem encerrada ainda. Quando uma postagem passa da validade, ela sai do Feed e fica guardada aqui.
+            Nenhuma postagem encerrada ainda. Postagens encerradas ou fora da validade ficam guardadas aqui.
           }
         </li>
       }
@@ -159,5 +174,18 @@
     [erro]="erroApagar()"
     (confirmar)="apagar()"
     (cancelar)="confirmarApagar.set(null)"
+  />
+}
+
+@if (confirmarEncerrar(); as p) {
+  <app-confirmar
+    [titulo]="'Encerrar ‘' + p.titulo + '’?'"
+    texto="A postagem sai do Feed dos clientes e permanece no histórico."
+    rotulo="Encerrar"
+    rotuloOcupado="Encerrando..."
+    [ocupado]="encerrando()"
+    [erro]="erroEncerrar()"
+    (confirmar)="encerrar()"
+    (cancelar)="confirmarEncerrar.set(null)"
   />
 }

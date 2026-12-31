@@ -1,0 +1,160 @@
+@use '../gerente' as g;
+
+.pagina {
+  @include g.pagina;
+  max-width: 960px;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--brand-blue-light);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cabecalho {
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    @include g.titulo-desktop;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: g.$texto-suave;
+    line-height: 1.5;
+  }
+}
+
+.opcoes {
+  display: grid;
+  gap: 16px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+.cartao {
+  @include g.cartao;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  > p {
+    margin: 0;
+    color: g.$texto-suave;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid g.$borda;
+  border-radius: 12px;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
+  font-size: 20px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid g.$borda;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input {
+  @include g.campo;
+  box-sizing: border-box;
+  min-height: 44px;
+  font-size: 16px;
+
+  &[aria-invalid='true'] {
+    border-color: var(--status-danger);
+  }
+}
+
+.ajuda,
+.erro-campo {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ajuda {
+  color: g.$texto-suave;
+}
+
+.erro-campo {
+  margin: 0;
+  color: var(--status-danger);
+}
+
+.mensagem-erro {
+  @include g.mensagem-erro;
+}
+
+.sucesso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--status-success-bg);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.botao-azul,
+.botao-contorno {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.cartao > .botao-contorno {
+  margin-top: auto;
+}
+
+.botao-azul {
+  @include g.botao-azul;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.botao-contorno {
+  @include g.botao-contorno;
+  min-height: 44px;
+  white-space: normal;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
+}

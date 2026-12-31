@@ -7,18 +7,24 @@
     @if (nomeDoBar()) {
       <p>Quem trabalha no {{ nomeDoBar() }}</p>
     }
+    @if (!carregando() && carregou()) {
+      <nav class="resumo-equipe" aria-label="Navegar pela equipe">
+        <button type="button" (click)="irParaSecao('atendentes')">
+          <span>Atendentes</span>
+          <strong>{{ funcionarios().length }}</strong>
+        </button>
+        <button
+          type="button"
+          class="resumo-pendentes"
+          [class.alerta]="pendentes().length > 0"
+          (click)="irParaSecao('pedidos')"
+        >
+          <span>Pedidos para entrar</span>
+          <strong>{{ pendentes().length }}</strong>
+        </button>
+      </nav>
+    }
   </header>
-
-  <section class="convidar" aria-labelledby="titulo-convidar">
-    <div class="convidar-texto">
-      <span class="convidar-icone" aria-hidden="true"><app-icone nome="convidar" /></span>
-      <div>
-        <h2 id="titulo-convidar">Chamar alguém para a equipe</h2>
-        <p>Gere um link e envie para a pessoa. Só quem recebe o seu link consegue pedir para entrar.</p>
-      </div>
-    </div>
-    <a class="botao-convidar" routerLink="/gerente/equipe/convite">Convidar atendente</a>
-  </section>
 
   @if (erro(); as mensagem) {
     <p class="mensagem-erro" role="alert">{{ mensagem }}</p>
@@ -26,9 +32,9 @@
 
   @if (carregando()) {
     <app-carregando texto="Carregando equipe" />
-  } @else if (carregou()) {
-    <section aria-labelledby="titulo-pedidos">
-      <h2 id="titulo-pedidos" class="rotulo">
+  } @else if (carregou() && pendentes().length > 0) {
+    <section class="solicitacoes" aria-labelledby="titulo-pedidos">
+      <h2 id="titulo-pedidos" class="rotulo" tabindex="-1">
         Pedidos para entrar
         <span class="contador" [class.alerta]="pendentes().length > 0">{{ pendentes().length }}</span>
       </h2>
@@ -65,33 +71,88 @@
             </button>
           </div>
         </article>
-      } @empty {
-        <p class="vazio">Nenhum pedido esperando resposta.</p>
       }
     </section>
+  }
+
+  <section class="convidar" aria-labelledby="titulo-convidar">
+    <div class="convidar-texto">
+      <span class="convidar-icone" aria-hidden="true"><app-icone nome="convidar" /></span>
+      <div>
+        <h2 id="titulo-convidar">Adicionar alguém à equipe</h2>
+        <p>Convide uma pessoa por e-mail ou compartilhe um link de convite.</p>
+      </div>
+    </div>
+    <a class="botao-convidar" routerLink="/gerente/equipe/adicionar">
+      <app-icone nome="adicionar" /> Adicionar membro
+    </a>
+  </section>
+
+  @if (!carregando() && carregou()) {
+    @if (pendentes().length === 0) {
+      <section class="solicitacoes" aria-labelledby="titulo-pedidos">
+        <h2 id="titulo-pedidos" class="rotulo" tabindex="-1">
+          Pedidos para entrar <span class="contador">0</span>
+        </h2>
+        <p class="vazio vazio-pedidos">
+          <app-icone nome="clipboard-list" aria-hidden="true" />
+          <span>Nenhum pedido esperando resposta.</span>
+        </p>
+      </section>
+    }
 
     <section aria-labelledby="titulo-atendentes">
-      <h2 id="titulo-atendentes" class="rotulo">
+      <h2 id="titulo-atendentes" class="rotulo" tabindex="-1">
         Atendentes <span class="contador">{{ funcionarios().length }}</span>
       </h2>
 
       @if (funcionarios().length > 0) {
-        <ul class="cartao lista">
-          @for (funcionario of funcionarios(); track funcionario.id) {
-            <li>
-              <a class="atendente" [routerLink]="['/gerente/equipe', funcionario.id]" routerLinkActive="ativo">
-                <app-avatar [nome]="funcionario.nome || '?'" [foto]="funcionario.foto_url" />
-                <span class="pessoa-texto">
-                  <strong>{{ funcionario.nome || 'Sem nome' }}</strong>
-                  <span>{{ resumoDoDia(funcionario) }}</span>
-                </span>
-                <app-icone nome="avancar" />
-              </a>
-            </li>
-          }
-        </ul>
+        <div class="busca-equipe" role="search" aria-label="Buscar na equipe">
+          <label for="busca-equipe">Buscar por nome ou e-mail</label>
+          <div class="campo-busca">
+            <app-icone nome="busca" />
+            <input
+              #campoBusca
+              id="busca-equipe"
+              type="search"
+              autocomplete="off"
+              placeholder="Nome ou e-mail"
+              [value]="busca()"
+              (input)="buscar($event)"
+            />
+            @if (busca()) {
+              <button
+                type="button"
+                class="limpar-busca"
+                aria-label="Limpar busca"
+                (click)="limparBusca(); campoBusca.focus()"
+              >
+                <app-icone nome="fechar" />
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (funcionariosFiltrados().length > 0) {
+          <ul class="cartao lista">
+            @for (funcionario of funcionariosFiltrados(); track funcionario.id) {
+              <li>
+                <a class="atendente" [routerLink]="['/gerente/equipe', funcionario.id]" routerLinkActive="ativo">
+                  <app-avatar [nome]="funcionario.nome || '?'" [foto]="funcionario.foto_url" />
+                  <span class="pessoa-texto">
+                    <strong>{{ funcionario.nome || 'Sem nome' }}</strong>
+                    <span>{{ resumoDoDia(funcionario) }}</span>
+                  </span>
+                  <app-icone nome="avancar" />
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vazio" role="status">Nenhum atendente encontrado. Tente outro nome ou e-mail.</p>
+        }
       } @else {
-        <p class="vazio">Ninguém na equipe ainda. Toque em "Convidar atendente" e envie o link.</p>
+        <p class="vazio">Ninguém na equipe ainda. Use “Adicionar membro” para enviar um convite.</p>
       }
     </section>
   }

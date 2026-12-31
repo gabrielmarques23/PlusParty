@@ -60,6 +60,13 @@
         Tentar de novo
       </button>
     </div>
+  } @else if (movimento.avisoParcial(); as mensagem) {
+    <div class="mensagem-erro" role="status">
+      <span>{{ mensagem }}</span>
+      <button type="button" class="tentar-de-novo" [disabled]="movimento.atualizando()" (click)="atualizar()">
+        Atualizar
+      </button>
+    </div>
   }
 
   @if (carregandoPrimeiraVez()) {
@@ -77,6 +84,9 @@
       Os itens saem desta lista automaticamente quando a situação é resolvida pela equipe.
     </p>
 
+    @if (erroAcao(); as erro) {
+      <p role="alert">{{ erro }}</p>
+    }
     @for (alerta of movimento.alertas(); track alerta.id) {
       <article class="alerta" [class]="alerta.tipo">
         <span class="alerta-icone"><app-icone [nome]="aparencia(alerta).icone" /></span>
@@ -84,10 +94,10 @@
           <strong>{{ alerta.titulo }}</strong>
           <span>{{ alerta.detalhe }}</span>
         </div>
-        @if (avisados().has(alerta.id)) {
-          <span class="avisado">Atendente avisado</span>
+        @if (alerta.tipo === 'liberacao') {
+          <span class="avisado">Aguardando atendente</span>
         } @else {
-          <button type="button" class="botao-azul" (click)="agir(alerta)">
+          <button type="button" class="botao-azul" [disabled]="!!acaoEmCurso()" (click)="agir(alerta)">
             {{ aparencia(alerta).acao }}
           </button>
         }
@@ -170,6 +180,23 @@
       } @else {
         <p class="vazio">Nenhuma comanda encontrada.</p>
       }
+    }
+
+    @if (movimento.comandasAnteriores().length) {
+      <div class="pendencias-anteriores" aria-labelledby="titulo-pendencias-anteriores">
+        <h3 id="titulo-pendencias-anteriores">Pendências de noites anteriores</h3>
+        <p>Comandas ainda abertas ou aguardando pagamento, fora dos totais de hoje.</p>
+        @for (comanda of movimento.comandasAnteriores(); track comanda.id) {
+          <button type="button" class="comanda" (click)="abrirDetalhe(comanda)">
+            <span class="comanda-identificacao">
+              <strong class="comanda-numero">Comanda {{ comanda.numero }}</strong>
+              <span class="selo-status" [class]="comanda.status">{{ rotuloStatus(comanda) }}</span>
+            </span>
+            <strong class="comanda-valor">{{ comanda.valor | currency: 'BRL' }}</strong>
+            <span class="comanda-detalhe">{{ comanda.cliente }} · {{ local(comanda) }} · {{ comanda.horario }}</span>
+          </button>
+        }
+      </div>
     }
   </section>
   }

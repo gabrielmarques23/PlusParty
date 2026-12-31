@@ -22,6 +22,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px 16px;
+  border-block-start: 3px solid var(--brand-blue-light);
 }
 
 .explicacao {
@@ -36,10 +37,10 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 1.5px dashed #b9c6e8;
+  border: 1.5px dashed g.$borda;
   border-radius: 12px;
-  background: #f5f8ff;
-  color: g.$azul;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
   font-size: 18px;
 
   span {
@@ -49,12 +50,33 @@
     font-family: g.$mono;
     font-size: 13px;
     font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     // Segurar o dedo sobre o link seleciona tudo, para copiar à mão.
     user-select: all;
   }
+}
+
+.validade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: g.$texto-suave;
+  font-size: 13px;
+
+  app-icone {
+    font-size: 16px;
+  }
+}
+
+.aviso-copia {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .botao-azul {
@@ -67,7 +89,8 @@
   }
 
   &.copiado {
-    background: #15803d;
+    background: var(--status-success-bg);
+    color: #fff;
   }
 }
 
@@ -83,7 +106,7 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: g.$azul;
+  color: var(--brand-blue-light);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -113,13 +136,14 @@
     margin: 0;
     font-size: 13px;
     line-height: 1.5;
-    color: #3d4556;
+    color: var(--text-secondary);
   }
 
   app-icone {
     margin-top: 1px;
+    flex-shrink: 0;
     font-size: 18px;
-    color: g.$azul;
+    color: var(--brand-blue-light);
   }
 }
 
@@ -144,7 +168,7 @@
   }
 
   li + li {
-    border-top: 1px solid #eef1f6;
+    border-top: 1px solid g.$borda;
   }
 }
 
@@ -171,7 +195,7 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: #b91c1c;
+  color: #fca5a5;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -181,4 +205,10 @@
     opacity: 0.55;
     cursor: not-allowed;
   }
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
 }

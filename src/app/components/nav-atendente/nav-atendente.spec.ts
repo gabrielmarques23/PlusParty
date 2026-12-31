@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ComandasAtendenteService } from '../../services/comandas-atendente.service';
+import { EquipeService } from '../../services/equipe.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { NavAtendente } from './nav-atendente';
 
@@ -13,6 +14,7 @@ describe('NavAtendente', () => {
   let escutarMudancas: ReturnType<typeof vi.fn>;
   let perfilAtual: ReturnType<typeof vi.fn>;
   let sair: ReturnType<typeof vi.fn>;
+  let minhaPermissaoConvites: ReturnType<typeof vi.fn>;
   let avisarMudanca: () => void;
 
   function nav(): HTMLElement {
@@ -33,6 +35,7 @@ describe('NavAtendente', () => {
     atualizarPendencias = vi.fn().mockResolvedValue(undefined);
     perfilAtual = vi.fn().mockResolvedValue({ estabelecimento: { id: 'bar1', nome: 'Bar' } });
     sair = vi.fn().mockResolvedValue(undefined);
+    minhaPermissaoConvites = vi.fn().mockResolvedValue(false);
     escutarMudancas = vi.fn((_tabelas: unknown, aoMudar: () => void) => {
       avisarMudanca = aoMudar;
       return () => {};
@@ -44,6 +47,7 @@ describe('NavAtendente', () => {
         provideRouter([]),
         { provide: ComandasAtendenteService, useValue: { pendencias, atualizarPendencias } },
         { provide: AuthService, useValue: { perfilAtual, sair } },
+        { provide: EquipeService, useValue: { minhaPermissaoConvites } },
         { provide: SupabaseService, useValue: { escutarMudancas } },
       ],
     });
@@ -54,6 +58,22 @@ describe('NavAtendente', () => {
     const links = Array.from(nav().querySelectorAll('a')).map((a) => a.getAttribute('href'));
 
     expect(links).toEqual(['/atendente/pedidos', '/atendente/comandas']);
+  });
+
+  it('mostra Convites apenas quando o atendente tem permissão', async () => {
+    minhaPermissaoConvites.mockResolvedValue(true);
+    await criar();
+
+    const links = Array.from(nav().querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/atendente/pedidos', '/atendente/comandas', '/atendente/convites']);
+    expect(nav().querySelector('nav')?.classList.contains('com-convites')).toBe(true);
+  });
+
+  it('oculta Convites se a consulta de permissão falhar', async () => {
+    minhaPermissaoConvites.mockRejectedValue(new Error('rede'));
+    await criar();
+
+    expect(nav().querySelector('.convites')).toBeNull();
   });
 
   it('só mostra o contador quando há pendências', async () => {

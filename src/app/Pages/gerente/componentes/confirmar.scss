@@ -36,6 +36,6 @@
 
 .botao-perigo {
   @include g.botao;
-  background: g.$perigo;
+  background: #b91c1c;
   color: #fff;
 }

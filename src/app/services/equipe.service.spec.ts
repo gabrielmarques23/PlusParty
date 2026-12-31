@@ -12,6 +12,8 @@ import { SupabaseService } from './supabase.service';
 function criarBanco() {
   const chamadas: { tabela: string; filtros: [string, unknown][]; inserido?: unknown; apagou?: boolean }[] = [];
   let resposta: { data: unknown; error: unknown } = { data: null, error: null };
+  const respostas: (typeof resposta)[] = [];
+  const proximaResposta = () => respostas.shift() ?? resposta;
 
   const from = (tabela: string) => {
     const chamada: (typeof chamadas)[number] = { tabela, filtros: [] };
@@ -41,8 +43,8 @@ function criarBanco() {
         chamada.filtros.push([`${coluna} >`, 'agora']);
         return consulta;
       },
-      maybeSingle: () => Promise.resolve(resposta),
-      then: (resolver: (valor: typeof resposta) => unknown) => Promise.resolve(resposta).then(resolver),
+      maybeSingle: () => Promise.resolve(proximaResposta()),
+      then: (resolver: (valor: typeof resposta) => unknown) => Promise.resolve(proximaResposta()).then(resolver),
     };
     return consulta;
   };
@@ -57,6 +59,9 @@ function criarBanco() {
     rpc,
     responderCom: (data: unknown, error: unknown = null) => {
       resposta = { data, error };
+    },
+    responderUmaVez: (data: unknown, error: unknown = null) => {
+      respostas.push({ data, error });
     },
   };
 }
@@ -128,6 +133,46 @@ describe('EquipeService', () => {
   });
 
   describe('convites', () => {
+    it('consulta e altera permissões de convite pelas funções do banco', async () => {
+      banco.rpc.mockResolvedValueOnce({ data: true, error: null });
+      expect(await service.minhaPermissaoConvites()).toBe(true);
+      expect(banco.rpc).toHaveBeenLastCalledWith('minha_permissao_convites_equipe');
+
+      banco.rpc.mockResolvedValueOnce({ data: false, error: null });
+      expect(await service.permissaoConvites('u2')).toBe(false);
+      expect(banco.rpc).toHaveBeenLastCalledWith('permissao_convites_equipe', { p_usuario_id: 'u2' });
+
+      await service.definirPermissaoConvites('u2', true);
+      expect(banco.rpc).toHaveBeenLastCalledWith('definir_permissao_convites_equipe', {
+        p_usuario_id: 'u2', p_permitido: true,
+      });
+    });
+
+    it('cria, lista e responde convites direcionados pelas funções do banco', async () => {
+      await service.criarConviteDireto('  ana@party.app  ');
+      expect(banco.rpc).toHaveBeenCalledWith('criar_convite_direto_equipe', { p_email: 'ana@party.app' });
+
+      const convite = { id: 'c1', estabelecimento_nome: 'Bar', expira_em: '2026-12-31T00:00:00Z' };
+      banco.rpc.mockResolvedValueOnce({ data: [convite], error: null });
+      expect(await service.listarConvitesDiretos()).toEqual([convite]);
+      expect(banco.rpc).toHaveBeenCalledWith('listar_convites_diretos_equipe');
+
+      await service.responderConviteDireto('c1', true, ' 15999990000 ');
+      expect(banco.rpc).toHaveBeenCalledWith('responder_convite_direto_equipe', {
+        p_convite_id: 'c1', p_aceitar: true, p_telefone: '15999990000',
+      });
+      await service.responderConviteDireto('c1', false);
+      expect(banco.rpc).toHaveBeenLastCalledWith('responder_convite_direto_equipe', {
+        p_convite_id: 'c1', p_aceitar: false, p_telefone: null,
+      });
+    });
+
+    it('propaga falhas dos convites direcionados', async () => {
+      const erro = { message: 'Sem permissão' };
+      banco.rpc.mockResolvedValueOnce({ data: null, error: erro });
+      await expect(service.criarConviteDireto('ana@party.app')).rejects.toEqual(erro);
+    });
+
     it('não considera cancelado um pedido que já foi aprovado', async () => {
       banco.responderCom(null);
       await expect(service.desistir('s1')).rejects.toThrow('O pedido não pôde ser cancelado.');
@@ -201,13 +246,21 @@ describe('EquipeService', () => {
     });
 
     it('cancelar apaga o convite', async () => {
+      tipo = 'gerente';
+      banco.responderCom([{ id: 'c1' }]);
       await service.cancelarConvite('c1');
 
       expect(banco.chamadas[0]).toMatchObject({
         tabela: 'convites_equipe',
         apagou: true,
-        filtros: [['id', 'c1']],
+        filtros: [['id', 'c1'], ['estabelecimento_id', 'b1'], ['usado_em is', null]],
       });
+    });
+
+    it('não confirma cancelamento de convite já usado ou sem permissão', async () => {
+      tipo = 'gerente';
+      banco.responderCom([]);
+      await expect(service.cancelarConvite('c1')).rejects.toThrow('Convite já usado');
     });
   });
 
@@ -229,6 +282,7 @@ describe('EquipeService', () => {
         candidato: { nome: ' Ana ', email: 'ana@x.com', foto_url: 'https://fotos/ana.jpg' },
       },
       { id: 's2', telefone: '158', criada_em: '2026-10-08T21:00:00Z', convite_id: null, candidato: null },
+      { id: 's3', telefone: '157', criada_em: '2026-10-08T22:00:00Z', convite_id: null, convite_direto_id: 'd1', candidato: null },
     ]);
 
     await service.carregarPendentes();
@@ -256,7 +310,39 @@ describe('EquipeService', () => {
         criada_em: '2026-10-08T21:00:00Z',
         peloConvite: false,
       },
+      {
+        id: 's3',
+        nome: 'Sem nome',
+        email: '',
+        telefone: '157',
+        foto_url: null,
+        criada_em: '2026-10-08T22:00:00Z',
+        peloConvite: true,
+      },
     ]);
+  });
+
+  it('carrega pedidos por link enquanto a coluna de convite direto ainda não existe', async () => {
+    tipo = 'gerente';
+    banco.responderUmaVez(null, {
+      code: '42703',
+      message: 'column solicitacoes_equipe.convite_direto_id does not exist',
+    });
+    banco.responderCom([
+      { id: 's1', telefone: '15999990000', criada_em: '2026-10-08', convite_id: 'c1', candidato: null },
+    ]);
+
+    await service.carregarPendentes();
+    expect(banco.chamadas).toHaveLength(2);
+    expect(service.pendentes()[0].peloConvite).toBe(true);
+  });
+
+  it('não oculta erros de permissão ao carregar pedidos', async () => {
+    tipo = 'gerente';
+    const erro = { code: '42501', message: 'permission denied' };
+    banco.responderCom(null, erro);
+    await expect(service.carregarPendentes()).rejects.toEqual(erro);
+    expect(banco.chamadas).toHaveLength(1);
   });
 
   it('lista só os funcionários do bar do gerente', async () => {

@@ -10,8 +10,7 @@
       <div>
         <h2 id="titulo-link" class="rotulo">Link de convite</h2>
         <p class="explicacao">
-          Envie para quem vai trabalhar no bar. A pessoa cria a conta por este link e você aprova
-          na aba Equipe.
+          Copie o link ou envie pelo WhatsApp. A pessoa cria a conta e você aprova a entrada na aba Equipe.
         </p>
       </div>
 
@@ -21,11 +20,23 @@
           <span>{{ link() }}</span>
         </div>
 
+        <p class="validade">
+          <app-icone nome="relogio" />
+          <span>{{ expiraEm(convite) }}</span>
+        </p>
+
         <button type="button" class="botao-azul" [class.copiado]="copiado()" (click)="copiar()">
           <app-icone [nome]="copiado() ? 'check' : 'copiar'" />
           {{ copiado() ? 'Link copiado' : 'Copiar link' }}
         </button>
-        <a class="botao-contorno" [href]="linkWhatsapp()" target="_blank" rel="noopener">
+        <span class="aviso-copia" role="status" aria-live="polite">{{ copiado() ? 'Link copiado para a área de transferência.' : '' }}</span>
+        <a
+          class="botao-contorno"
+          [href]="linkWhatsapp()"
+          target="_blank"
+          rel="noopener"
+          (click)="validarCompartilhamento($event)"
+        >
           Enviar pelo WhatsApp
         </a>
         <button type="button" class="link-acao" [disabled]="gerando()" (click)="gerar()">

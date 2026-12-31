@@ -173,9 +173,31 @@ export class PostagemService {
   }
 
   async apagar(postagem: Postagem): Promise<void> {
-    const { error } = await this.supabase.client.from('postagens').delete().eq('id', postagem.id);
+    const { data, error } = await this.supabase.client
+      .from('postagens')
+      .delete()
+      .eq('id', postagem.id)
+      .eq('estabelecimento_id', await this.meuBar())
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Postagem não encontrada ou sem permissão para excluir.');
     this.apagarFoto(postagem.imagem_url);
+  }
+
+  /** Retira do Feed e mantém a postagem e a foto no histórico do gerente. */
+  async encerrar(postagem: Postagem): Promise<Postagem> {
+    const agora = new Date().toISOString();
+    const { data, error } = await this.supabase.client
+      .from('postagens')
+      .update({ valida_ate: agora })
+      .eq('id', postagem.id)
+      .eq('estabelecimento_id', await this.meuBar())
+      .or(`valida_ate.is.null,valida_ate.gt.${agora}`)
+      .select(COLUNAS);
+
+    if (error) throw error;
+    if (!data?.length) throw new Error('Postagem já encerrada ou sem permissão.');
+    return comPrecos(data[0] as Postagem);
   }
 
   /**

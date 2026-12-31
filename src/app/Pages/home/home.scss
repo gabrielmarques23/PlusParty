@@ -497,6 +497,78 @@
   outline-offset: 3px;
 }
 
+.card-convites {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--party-superficie);
+  color: var(--party-texto);
+  text-decoration: none;
+
+  &:hover, &:focus-visible {
+    border-color: var(--brand-blue-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 3px;
+  }
+}
+
+.icone-convites {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-surface-elevated);
+  color: var(--brand-blue-light);
+
+  svg { width: 21px; height: 21px; }
+}
+
+.texto-convites {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+
+  span { color: var(--party-suave); font-size: 0.85rem; }
+}
+
+.seta-convites {
+  color: var(--brand-blue-light);
+  font-size: 1.5rem;
+}
+
+.aviso-convite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 8px 16px;
+  border: 1px solid var(--status-success);
+  border-radius: 12px;
+  background: var(--status-success-bg);
+  color: #fff;
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+}
+
 .icone-comanda svg {
   width: 52%;
   height: 52%;

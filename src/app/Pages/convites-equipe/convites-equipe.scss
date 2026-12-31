@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--brand-blue-light);
+  font-weight: 600;
+  text-decoration: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+header {
+  h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); }
+  p { margin: 6px 0 0; color: var(--text-secondary); line-height: 1.5; }
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+
+  h2 { margin: 0; font-size: 19px; }
+  p { margin: 0; color: var(--text-secondary); line-height: 1.5; }
+  .validade { font-size: 13px; }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label { font-weight: 600; font-size: 14px; }
+  input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+  }
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button { flex: 1 1 130px; }
+}
+
+button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.65; cursor: wait; }
+  &.primario { border-color: var(--brand-blue); background: var(--brand-blue); color: #fff; }
+  &.perigo { border-color: var(--status-danger); color: var(--status-danger); }
+}
+
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
+}
+
+.erro, .erro-campo { color: var(--status-danger); }
+.erro-campo { font-size: 13px; }
+.vazio, .aviso { color: var(--text-secondary); line-height: 1.5; }

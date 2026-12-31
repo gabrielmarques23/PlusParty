@@ -48,6 +48,8 @@ Os scripts desta pasta são aplicados pelo **SQL Editor** do Supabase. Cada um e
 | `seed_novo_bar.sql` | Modelo para cadastrar um bar novo, o seu cardápio e o gerente |
 | `equipe.sql` | Atendente pede para entrar na equipe de um bar e o gerente aprova, recusa ou remove |
 | `equipe_convites.sql` | Entrada na equipe só por convite, foto de perfil (Storage) e registro de quem entregou cada pedido |
+| `convites_diretos_equipe.sql` | Convites por e-mail para contas existentes, com aceite e aprovação do gerente |
+| `permissoes_convites_equipe.sql` | Delegação de convites a atendentes pelo gerente; aplicar após `convites_diretos_equipe.sql` |
 | `recusar_comanda.sql` | Status `recusada`: o atendente recusa a comanda de quem não está no bar |
 | `feed_notificacoes.sql` | Postagens com tipo, preço e validade (com promoções de exemplo), fotos no Storage e notificações criadas pelo próprio banco |
 | `comanda_regras.sql` | Uma comanda ativa por cliente (trava abas duplicadas e conta não paga), status `cancelada` e `nao_paga` (gerente libera quem saiu sem pagar) e histórico de contas não pagas para quem libera |

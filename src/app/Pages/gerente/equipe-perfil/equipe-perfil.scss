@@ -3,7 +3,7 @@
 // ------------------------------------------------------------ destaque
 // Continua o azul-marinho do topo, de ponta a ponta.
 .destaque {
-  background: g.$marinho;
+  background: var(--bg-surface-elevated);
   color: #fff;
 }
 
@@ -71,16 +71,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .periodos {
   display: flex;
   padding: 3px;
+  border: 1px solid g.$borda;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--bg-surface-elevated);
 
   button {
-    min-height: 34px;
+    min-height: 40px;
     padding: 0 12px;
     border: 0;
     border-radius: 8px;
@@ -92,8 +94,14 @@
     cursor: pointer;
 
     &.ativo {
-      background: #fff;
+      background: var(--bg-surface);
+      color: var(--brand-blue-light);
       box-shadow: 0 1px 2px rgba(15, 31, 75, 0.12);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-blue-light);
+      outline-offset: 2px;
     }
   }
 }
@@ -112,7 +120,8 @@
     gap: 4px;
     padding: 14px;
     border-radius: 12px;
-    background: #f5f7fc;
+    background: var(--bg-surface-elevated);
+    border: 1px solid g.$borda;
   }
 
   dt {
@@ -147,10 +156,16 @@
   gap: 8px;
   margin: 0;
   padding-top: 14px;
-  border-top: 1px solid #eef1f6;
+  border-top: 1px solid g.$borda;
+
+  div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
   dt {
-    font-size: 11px;
+    font-size: 12px;
+    line-height: 1.4;
     color: g.$texto-suave;
   }
 
@@ -178,18 +193,76 @@
   }
 
   a {
-    color: g.$azul;
+    color: var(--brand-blue-light);
     text-decoration: none;
   }
+}
+
+.estado-permissao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.permissao {
+  border-inline-start: 3px solid var(--brand-blue-light);
+}
+
+.selo-permissao {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  color: g.$texto-suave;
+  font-size: 12px;
+  font-weight: 700;
+
+  &.ativo {
+    background: var(--status-success-bg);
+    color: #fff;
+  }
+}
+
+.botao-permissao,
+.confirmar-permissao {
+  @include g.botao-contorno;
+  min-height: 44px;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+  }
+}
+
+.aviso-permissao {
+  margin: 0;
+  color: g.$texto-suave;
+  font-size: 13px;
 }
 
 .remover {
   @include g.botao;
   min-height: 48px;
-  border-color: g.$perigo;
-  background: #fff;
-  color: #b91c1c;
+  border-color: transparent;
+  background: transparent;
+  color: #fca5a5;
   font-size: 14px;
+}
+
+.acoes-membro {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid g.$borda;
+}
+
+.remover,
+.botao {
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+  }
 }
 
 .vazio {
@@ -197,7 +270,7 @@
   padding: 18px 16px;
   border: 1px dashed g.$borda;
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$texto-suave;
   font-size: 13px;
   text-align: center;
@@ -229,7 +302,7 @@
   max-width: 360px;
   padding: 20px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--bg-surface);
 
   h3 {
     margin: 0 0 8px;
@@ -253,13 +326,13 @@
 .botao {
   @include g.botao;
   min-height: 44px;
-  background: #fff;
+  background: var(--bg-surface);
   border-color: g.$borda;
   color: g.$marinho;
 
   &.perigo {
     border-color: g.$perigo;
-    color: #b91c1c;
+    color: #fca5a5;
   }
 }
 

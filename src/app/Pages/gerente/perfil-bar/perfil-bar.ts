@@ -66,6 +66,7 @@ export class PerfilBarComponent implements OnInit, OnDestroy {
   protected readonly carregando = signal(true);
   protected readonly salvando = signal(false);
   protected readonly salvo = signal(false);
+  protected readonly alterado = signal(false);
   protected readonly erro = signal<string | null>(null);
 
   async ngOnInit(): Promise<void> {
@@ -106,6 +107,7 @@ export class PerfilBarComponent implements OnInit, OnDestroy {
     this.fotoNova = arquivo;
     this.fotoDeCapa.set(this.previaLocal);
     this.salvo.set(false);
+    this.alterado.set(true);
     this.erro.set(null);
   }
 
@@ -114,6 +116,12 @@ export class PerfilBarComponent implements OnInit, OnDestroy {
     if (!dias.delete(dia)) dias.add(dia);
     this.form = { ...this.form, dias };
     this.salvo.set(false);
+    this.alterado.set(true);
+  }
+
+  protected indicarAlteracao(): void {
+    this.salvo.set(false);
+    this.alterado.set(true);
   }
 
   protected async salvar(): Promise<void> {
@@ -146,6 +154,7 @@ export class PerfilBarComponent implements OnInit, OnDestroy {
       this.fotoNova = null;
       this.fotoDeCapa.set(bar.foto_url);
       this.salvo.set(true);
+      this.alterado.set(false);
     } catch {
       this.erro.set('Não foi possível salvar agora. Tente de novo.');
     } finally {

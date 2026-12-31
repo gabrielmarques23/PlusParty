@@ -71,7 +71,7 @@ h1 {
   padding: 12px 14px;
   border: 1px solid g.$borda;
   border-radius: 14px;
-  background: #fff;
+  background: var(--bg-surface);
   color: g.$marinho;
   font: inherit;
   text-align: left;
@@ -83,12 +83,12 @@ h1 {
   }
 
   &.ativo {
-    border-color: g.$azul;
+    border-color: var(--brand-blue-light);
     box-shadow: 0 0 0 1px g.$azul, 0 8px 24px rgba(47, 107, 255, 0.12);
 
     .canal-icone {
-      background: #eaf0ff;
-      color: g.$azul;
+      background: rgba(47, 107, 255, 0.18);
+      color: var(--brand-blue-light);
     }
   }
 }
@@ -146,7 +146,7 @@ h1 {
   max-width: 260px;
   aspect-ratio: 9 / 16;
   border-radius: 18px;
-  background: #eef1f6;
+  background: var(--bg-surface-elevated);
   overflow: hidden;
 
   img {
@@ -178,7 +178,7 @@ h1 {
   gap: 6px;
   padding: 20px 16px;
   border-radius: 14px;
-  background: #f7f8fb;
+  background: var(--bg-surface-elevated);
   font-size: 14px;
 }
 
@@ -190,7 +190,7 @@ h1 {
 }
 
 .perfil-link {
-  color: #00376b;
+  color: #5b8cff;
   font-size: 13px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -208,7 +208,7 @@ h1 {
   min-width: 0;
   padding: 12px;
   border-radius: 10px;
-  background: #f1f3f8;
+  background: var(--bg-surface-elevated);
   font-family: g.$mono;
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -224,7 +224,7 @@ h1 {
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #f7f8fb;
+  background: var(--bg-surface-elevated);
   font-size: 14px;
   line-height: 1.55;
   white-space: pre-line;

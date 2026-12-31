@@ -37,6 +37,7 @@ describe('Postagens (gerente)', () => {
   let publicar: ReturnType<typeof vi.fn>;
   let editar: ReturnType<typeof vi.fn>;
   let apagar: ReturnType<typeof vi.fn>;
+  let encerrar: ReturnType<typeof vi.fn>;
 
   function tela(): HTMLElement {
     fixture.detectChanges();
@@ -73,6 +74,10 @@ describe('Postagens (gerente)', () => {
     publicar = vi.fn((nova) => Promise.resolve({ ...SAMBA, ...nova, id: 'p1' }));
     editar = vi.fn((original, dados) => Promise.resolve({ ...original, ...dados }));
     apagar = vi.fn().mockResolvedValue(undefined);
+    encerrar = vi.fn(async (postagem: Postagem) => ({
+      ...postagem,
+      valida_ate: new Date(Date.now() - 1000).toISOString(),
+    }));
 
     await TestBed.configureTestingModule({
       imports: [Postagens],
@@ -89,6 +94,7 @@ describe('Postagens (gerente)', () => {
             publicar,
             editar,
             apagar,
+            encerrar,
           },
         },
       ],
@@ -121,7 +127,7 @@ describe('Postagens (gerente)', () => {
   it('as abas e os botões de ícone têm nome e balão', () => {
     const aba = botao('Ativas');
     expect(aba.textContent).toContain('Ativas');
-    expect(aba.getAttribute('aria-selected')).toBe('true');
+    expect(aba.getAttribute('aria-pressed')).toBe('true');
     expect(botao('Editar Roda de samba').getAttribute('data-balao')).toBe('Editar');
   });
 
@@ -217,12 +223,32 @@ describe('Postagens (gerente)', () => {
   it('no toque, o "⋯" abre o menu com editar e apagar', () => {
     botao('Opções de Roda de samba').click();
 
-    const itens = Array.from(tela().querySelectorAll('[role=menuitem]')).map((b) =>
+    const itens = Array.from(tela().querySelectorAll('.menu button')).map((b) =>
       b.textContent?.trim(),
     );
-    expect(itens).toEqual(['Editar', 'Apagar']);
+    expect(itens).toEqual(['Encerrar', 'Editar', 'Apagar']);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(tela().querySelector('[role=menu]')).toBeNull();
+    expect(tela().querySelector('.menu')).toBeNull();
+  });
+
+  it('encerra após confirmação e mantém a postagem no histórico', async () => {
+    botao('Encerrar Roda de samba').click();
+    expect(encerrar).not.toHaveBeenCalled();
+    expect(tela().querySelector('[role=alertdialog]')?.textContent).toContain('permanece no histórico');
+    tela().querySelector<HTMLButtonElement>('[role=alertdialog] .botao-perigo')!.click();
+    await fixture.whenStable();
+    expect(encerrar).toHaveBeenCalledWith(SAMBA);
+    expect(titulosNaGrade()).toEqual(['Roda de samba', 'Chope em dobro']);
+    expect(texto()).toContain('Postagem encerrada e mantida no histórico.');
+  });
+
+  it('mantém a confirmação aberta se o encerramento falhar', async () => {
+    encerrar.mockRejectedValueOnce(new Error('rede'));
+    botao('Encerrar Roda de samba').click();
+    tela().querySelector<HTMLButtonElement>('[role=alertdialog] .botao-perigo')!.click();
+    await fixture.whenStable();
+    expect(tela().querySelector('[role=alertdialog]')?.textContent).toContain('Não foi possível encerrar');
+    expect(titulosNaGrade()).toEqual(['Roda de samba']);
   });
 });

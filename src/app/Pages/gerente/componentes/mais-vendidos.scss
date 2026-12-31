@@ -7,7 +7,7 @@
 ol {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -32,14 +32,14 @@ li {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #eef2fb;
+  background: var(--bg-surface-elevated);
   color: g.$texto-suave;
   font-size: 12px;
   font-weight: 700;
 }
 
 .primeiro .posicao {
-  background: g.$marinho;
+  background: var(--bg-surface-elevated);
   color: #fff;
 }
 
@@ -61,7 +61,7 @@ li {
   grid-area: trilho;
   height: 5px;
   border-radius: 3px;
-  background: #eef2fb;
+  background: var(--bg-surface-elevated);
 
   span {
     display: block;

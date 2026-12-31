@@ -4,6 +4,7 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { MINUTOS_ALERTA_PAGAMENTO, StatusComanda, StatusPedidoItem } from '../../../../models';
 import { DetalheComanda as Detalhe, MovimentoService } from '../../../../services/movimento.service';
 import { Icone } from '../../componentes/icone';
+import { FocoDialogo } from '../../componentes/foco-dialogo';
 
 const ROTULOS_STATUS: Record<StatusComanda, string> = {
   aguardando_liberacao: 'Aguardando liberação',
@@ -27,7 +28,7 @@ const ROTULOS_ITEM: Record<StatusPedidoItem, string> = {
  */
 @Component({
   selector: 'app-detalhe-comanda',
-  imports: [CurrencyPipe, Icone],
+  imports: [CurrencyPipe, Icone, FocoDialogo],
   templateUrl: './detalhe-comanda.html',
   styleUrls: ['./detalhe-comanda.scss', '../movimento.nao-paga.scss'],
   host: { '(document:keydown.escape)': 'aoApertarEsc()' },

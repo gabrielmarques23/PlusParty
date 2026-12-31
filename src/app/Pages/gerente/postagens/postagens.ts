@@ -40,6 +40,7 @@ export class Postagens {
 
   protected readonly abas = ABAS;
   protected readonly emoji = EMOJI_DO_TIPO;
+  protected readonly emVigor = emVigor;
 
   protected readonly postagens = signal<Postagem[]>([]);
   protected readonly resumo = signal<ResumoBar | null>(null);
@@ -51,6 +52,9 @@ export class Postagens {
   /** Postagem com o menu "⋯" aberto (no toque). */
   protected readonly menuAberto = signal<string | null>(null);
   protected readonly confirmarApagar = signal<Postagem | null>(null);
+  protected readonly confirmarEncerrar = signal<Postagem | null>(null);
+  protected readonly encerrando = signal(false);
+  protected readonly erroEncerrar = signal<string | null>(null);
   protected readonly apagando = signal(false);
   protected readonly erroApagar = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
@@ -117,6 +121,30 @@ export class Postagens {
     this.menuAberto.set(null);
     this.erroApagar.set(null);
     this.confirmarApagar.set(postagem);
+  }
+
+  protected pedirParaEncerrar(postagem: Postagem): void {
+    this.menuAberto.set(null);
+    this.erroEncerrar.set(null);
+    this.confirmarEncerrar.set(postagem);
+  }
+
+  protected async encerrar(): Promise<void> {
+    const postagem = this.confirmarEncerrar();
+    if (!postagem || this.encerrando()) return;
+    this.encerrando.set(true);
+    this.erroEncerrar.set(null);
+    try {
+      const encerrada = await this.servico.encerrar(postagem);
+      this.postagens.update((lista) => lista.map((p) => p.id === encerrada.id ? encerrada : p));
+      this.confirmarEncerrar.set(null);
+      this.aba.set('encerradas');
+      this.aviso.set('Postagem encerrada e mantida no histórico.');
+    } catch {
+      this.erroEncerrar.set('Não foi possível encerrar a postagem. Tente de novo.');
+    } finally {
+      this.encerrando.set(false);
+    }
   }
 
   protected alternarMenu(postagem: Postagem): void {

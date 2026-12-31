@@ -63,9 +63,9 @@
       {{ mensagem }}
       <button type="button" class="tentar" (click)="tentarDeNovo()">Tentar de novo</button>
     </p>
-  } @else if (carregando() && !dados()) {
-    <p class="carregando">Somando o período...</p>
-  } @else if (dados(); as d) {
+  } @else if (carregando() && !dadosVisiveis()) {
+    <p class="carregando" role="status">Somando o período...</p>
+  } @else if (dadosVisiveis(); as d) {
     <div class="numeros" [class.atualizando]="carregando()">
       @for (c of cartoes(); track c.rotulo) {
         <div class="numero">
@@ -91,6 +91,28 @@
           </div>
         }
       </div>
+      @if (barras().length > 0) {
+        <details class="valores-faturamento">
+          <summary>Ver valores por dia</summary>
+          <table>
+            <caption>Faturamento diário do período</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dia</th>
+                <th scope="col">Faturamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of barras(); track b.dia) {
+                <tr>
+                  <th scope="row"><time [attr.datetime]="b.dia">{{ b.dia | date: 'dd/MM/yyyy' }}</time></th>
+                  <td>{{ b.faturamento | currency: 'BRL' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      }
     </section>
 
     <section class="cartao">
@@ -153,7 +175,8 @@
         <p class="subtitulo">
           @if (avaliacoes(); as a) {
             @if (a.total > 0) {
-              ★ {{ media(a.media) }} em {{ a.total }} {{ a.total === 1 ? 'avaliação' : 'avaliações' }}
+              <app-icone class="estrela-media" nome="estrela" [preenchido]="true" />
+              {{ media(a.media) }} em {{ a.total }} {{ a.total === 1 ? 'avaliação' : 'avaliações' }}
               @if (a.sem_resposta > 0) {
                 · {{ a.sem_resposta }} sem resposta
               }

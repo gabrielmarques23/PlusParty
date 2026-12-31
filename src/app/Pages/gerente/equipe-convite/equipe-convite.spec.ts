@@ -87,6 +87,41 @@ describe('EquipeConvite (gerente)', () => {
     expect(tela().textContent).toContain('Link copiado');
   });
 
+  it('não oferece copiar um convite expirado e permite gerar outro', async () => {
+    const vencido = { ...convite('c1', 'VENC-1234'), expira_em: new Date(Date.now() - 60_000).toISOString() };
+    await abrir([vencido]);
+
+    expect(tela().textContent).toContain('Expirado');
+    expect(tela().querySelector('.endereco')).toBeNull();
+    expect(botao('Gerar link de convite')).toBeTruthy();
+  });
+
+  it('informa a falha ao copiar o link', async () => {
+    await abrir([convite('c1', 'A3F9-C17B-2D40')]);
+    escreverNaAreaDeTransferencia.mockRejectedValueOnce(new Error('sem acesso'));
+
+    botao('Copiar link').click();
+    await fixture.whenStable();
+
+    expect(tela().querySelector('[role="alert"]')?.textContent).toContain('Não foi possível copiar');
+  });
+
+  it('bloqueia o WhatsApp se o convite vencer antes do próximo refresh', async () => {
+    const agora = Date.now();
+    const quaseVencido = { ...convite('c1', 'A3F9-C17B-2D40'), expira_em: new Date(agora + 1_000).toISOString() };
+    await abrir([quaseVencido]);
+    const whatsapp = tela().querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')!;
+    const relogio = vi.spyOn(Date, 'now').mockReturnValue(agora + 2_000);
+    try {
+      const clique = new MouseEvent('click', { bubbles: true, cancelable: true });
+      whatsapp.dispatchEvent(clique);
+      expect(clique.defaultPrevented).toBe(true);
+      expect(tela().querySelector('[role="alert"]')?.textContent).toContain('expirou');
+    } finally {
+      relogio.mockRestore();
+    }
+  });
+
   it('o WhatsApp leva o link pronto na mensagem', async () => {
     await abrir([convite('c1', 'A3F9-C17B-2D40')]);
     const whatsapp = Array.from(tela().querySelectorAll('a')).find((a) =>

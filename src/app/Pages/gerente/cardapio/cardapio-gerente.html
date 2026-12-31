@@ -37,6 +37,12 @@
       />
     </label>
 
+    <div class="filtros-disponibilidade" role="group" aria-label="Filtrar por disponibilidade">
+      <button type="button" [attr.aria-pressed]="disponibilidade() === 'todos'" (click)="disponibilidade.set('todos')">Todos</button>
+      <button type="button" [attr.aria-pressed]="disponibilidade() === 'disponiveis'" (click)="disponibilidade.set('disponiveis')">Disponíveis</button>
+      <button type="button" [attr.aria-pressed]="disponibilidade() === 'esgotados'" (click)="disponibilidade.set('esgotados')">Esgotados</button>
+    </div>
+
     @for (g of grupos(); track g.categoria) {
       <section class="categoria">
         <div class="categoria-topo">
@@ -71,7 +77,7 @@
         </ul>
       </section>
     } @empty {
-      <p class="vazio">Nenhum item com "{{ busca() }}".</p>
+      <p class="vazio">Nenhum item corresponde à busca e aos filtros selecionados.</p>
     }
   }
 </div>
@@ -80,6 +86,7 @@
   <div class="fundo" (click)="fecharPainel()">
     <form
       class="painel"
+      focoDialogo
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-item"

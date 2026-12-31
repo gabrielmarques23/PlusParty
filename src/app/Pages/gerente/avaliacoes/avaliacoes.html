@@ -34,7 +34,9 @@
           <ul class="distribuicao" aria-label="Quantas avaliações de cada nota">
             @for (d of distribuicao(); track d.estrela) {
               <li>
-                <span>{{ d.estrela }}★</span>
+                <span class="nota-distribuicao" role="img" [attr.aria-label]="d.estrela + ' estrelas'">
+                  {{ d.estrela }} <app-icone nome="estrela" [preenchido]="true" />
+                </span>
                 <span class="trilho"><span [style.width.%]="d.largura"></span></span>
                 <span>{{ d.total }}</span>
               </li>
@@ -45,28 +47,35 @@
 
       <div class="lista">
         <div class="filtros" role="group" aria-label="Filtrar avaliações">
-          <button type="button" [class.ativo]="filtro() === 'todas'" [attr.aria-pressed]="filtro() === 'todas'" (click)="filtro.set('todas')">
+          <button type="button" [class.ativo]="filtro() === 'todas'" [attr.aria-pressed]="filtro() === 'todas'" (click)="escolherFiltro('todas')">
             Todas
           </button>
           <button
             type="button"
             [class.ativo]="filtro() === 'sem_resposta'"
             [attr.aria-pressed]="filtro() === 'sem_resposta'"
-            (click)="filtro.set('sem_resposta')"
+            (click)="escolherFiltro('sem_resposta')"
           >
             Sem resposta ({{ semResposta() }})
           </button>
-          <button type="button" [class.ativo]="filtro() === 'baixas'" [attr.aria-pressed]="filtro() === 'baixas'" (click)="filtro.set('baixas')">
-            1 e 2 ★
+          <button type="button" [class.ativo]="filtro() === 'baixas'" [attr.aria-pressed]="filtro() === 'baixas'" (click)="escolherFiltro('baixas')">
+            Notas 1 e 2
           </button>
         </div>
 
-        @for (a of visiveis(); track a.id) {
+        @if (carregando()) {
+          <p class="vazio" role="status">Carregando avaliações...</p>
+        } @else {
+        @for (a of lista(); track a.id) {
           <article class="avaliacao" [class.baixa]="a.nota <= 2">
             <div class="avaliacao-topo">
               <span>
                 <strong>{{ a.autor }}</strong>
-                <span class="estrelas" [attr.aria-label]="a.nota + ' de 5 estrelas'">{{ estrelas(a.nota) }}</span>
+                <span class="estrelas" role="img" [attr.aria-label]="a.nota + ' de 5 estrelas'">
+                  @for (nota of notas; track nota) {
+                    <app-icone nome="estrela" [preenchido]="nota <= a.nota" />
+                  }
+                </span>
               </span>
               <span class="selos">
                 @if (a.denunciada_em) {
@@ -145,6 +154,18 @@
               Nenhuma avaliação com esse filtro.
             }
           </p>
+        }
+        @if (paginas() > 1) {
+          <nav class="paginacao" aria-label="Páginas de avaliações">
+            <button type="button" class="botao-contorno" [disabled]="pagina() === 0" (click)="mudarPagina(pagina() - 1)">
+              Anterior
+            </button>
+            <span role="status">Página {{ pagina() + 1 }} de {{ paginas() }} · {{ total() }} avaliações</span>
+            <button type="button" class="botao-contorno" [disabled]="pagina() + 1 >= paginas()" (click)="mudarPagina(pagina() + 1)">
+              Próxima
+            </button>
+          </nav>
+        }
         }
       </div>
     </div>

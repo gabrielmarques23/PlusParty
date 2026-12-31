@@ -82,12 +82,79 @@ describe('Equipe (gerente)', () => {
     }).compileComponents();
   });
 
-  it('oferece o convite como único jeito de chamar alguém para a equipe', async () => {
+  it('abre as opções de inclusão de membro', async () => {
     await abrir();
     const convidar = tela().querySelector<HTMLAnchorElement>('.botao-convidar')!;
 
-    expect(convidar.textContent).toContain('Convidar atendente');
-    expect(convidar.getAttribute('href')).toBe('/gerente/equipe/convite');
+    expect(convidar.textContent).toContain('Adicionar membro');
+    expect(convidar.getAttribute('href')).toBe('/gerente/equipe/adicionar');
+  });
+
+  it('prioriza solicitações pendentes antes do convite e mantém o vazio depois dele', async () => {
+    await abrir();
+    const raiz = tela();
+    const convite = raiz.querySelector('.convidar')!;
+    const solicitacoes = raiz.querySelector('.solicitacoes')!;
+
+    expect(
+      solicitacoes.compareDocumentPosition(convite) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    service.pendentes.set([]);
+    fixture.detectChanges();
+    const vazio = raiz.querySelector('.solicitacoes')!;
+    expect(vazio.textContent).toContain('Nenhum pedido esperando resposta.');
+    expect(convite.compareDocumentPosition(vazio) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('resume os totais da equipe e atualiza as solicitações recebidas', async () => {
+    await abrir();
+    const resumo = tela().querySelector('.resumo-equipe')!;
+
+    expect(resumo.textContent).toContain('2');
+    expect(resumo.textContent).toContain('1');
+
+    service.pendentes.set([]);
+    fixture.detectChanges();
+    expect(tela().querySelector('.resumo-equipe')?.textContent).toContain('0');
+  });
+
+  it('navega do resumo para os títulos e limpa a busca ao mostrar atendentes', async () => {
+    await abrir();
+    const raiz = tela();
+    const atendentes = raiz.querySelector<HTMLElement>('#titulo-atendentes')!;
+    const pedidos = raiz.querySelector<HTMLElement>('#titulo-pedidos')!;
+    atendentes.scrollIntoView = vi.fn();
+    pedidos.scrollIntoView = vi.fn();
+    const busca = raiz.querySelector<HTMLInputElement>('input[type="search"]')!;
+    busca.value = 'Ana';
+    busca.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const atalhos = raiz.querySelectorAll<HTMLButtonElement>('.resumo-equipe button');
+    atalhos[0].click();
+    expect(document.activeElement).toBe(atendentes);
+    expect(atendentes.scrollIntoView).toHaveBeenCalled();
+    expect(tela().querySelectorAll('.atendente')).toHaveLength(2);
+
+    atalhos[1].click();
+    expect(document.activeElement).toBe(pedidos);
+    expect(pedidos.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('navega para pedidos vazios sem animação quando movimento reduzido está ativo', async () => {
+    service.pendentes.set([]);
+    await abrir();
+    const pedidos = tela().querySelector<HTMLElement>('#titulo-pedidos')!;
+    pedidos.scrollIntoView = vi.fn();
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
+    try {
+      tela().querySelectorAll<HTMLButtonElement>('.resumo-equipe button')[1].click();
+      expect(document.activeElement).toBe(pedidos);
+      expect(pedidos.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('mostra quem usou o convite, há quanto tempo e o contato', async () => {
@@ -134,6 +201,32 @@ describe('Equipe (gerente)', () => {
     expect(atendentes[1].querySelector('app-avatar')?.textContent?.trim()).toBe('RM');
     expect(atendentes[0].getAttribute('href')).toBe('/gerente/equipe/u2');
     expect(atendentes[0].querySelector('img')?.getAttribute('src')).toBe('https://fotos/ana.jpg');
+  });
+
+  it('filtra a equipe por nome ou e-mail, ignorando caixa e acentos', async () => {
+    service.listarFuncionarios.mockResolvedValue([{ ...ANA, nome: 'Ána Lima' }, RAFA]);
+    await abrir();
+    const busca = tela().querySelector<HTMLInputElement>('input[type="search"]')!;
+
+    busca.value = '  ANA  ';
+    busca.dispatchEvent(new Event('input'));
+    expect(tela().querySelectorAll('.atendente')).toHaveLength(1);
+    expect(tela().querySelector('.atendente')?.textContent).toContain('Ána Lima');
+
+    busca.value = 'RAFA@PARTY.APP';
+    busca.dispatchEvent(new Event('input'));
+    expect(tela().querySelector('.atendente')?.textContent).toContain('Rafael Menezes');
+
+    busca.value = 'inexistente';
+    busca.dispatchEvent(new Event('input'));
+    expect(tela().querySelectorAll('.atendente')).toHaveLength(0);
+    expect(tela().querySelector('[role="status"]')?.textContent).toContain('Nenhum atendente encontrado');
+    expect(tela().querySelector('#titulo-atendentes .contador')?.textContent?.trim()).toBe('2');
+
+    tela().querySelector<HTMLButtonElement>('.limpar-busca')!.click();
+    expect(tela().querySelectorAll('.atendente')).toHaveLength(2);
+    expect(busca.value).toBe('');
+    expect(document.activeElement).toBe(busca);
   });
 
   it('sem os números de desempenho, a lista continua aparecendo com o e-mail', async () => {

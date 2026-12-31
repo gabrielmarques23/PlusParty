@@ -12,7 +12,7 @@
   @if (carregando()) {
     <p class="dica">Carregando os dados do bar...</p>
   } @else {
-    <form class="cartao" (ngSubmit)="salvar()" (input)="salvo.set(false)">
+    <form class="cartao" (ngSubmit)="salvar()" (input)="indicarAlteracao()">
       <div class="grupo">
         <span class="rotulo">Foto de capa</span>
         <div class="capa">
@@ -97,6 +97,9 @@
       }
       @if (salvo()) {
         <p class="aviso" role="status">Alterações salvas.</p>
+      }
+      @if (alterado()) {
+        <p class="dica" role="status">Há alterações ainda não salvas.</p>
       }
 
       <button type="submit" class="botao-marinho" [disabled]="salvando()">

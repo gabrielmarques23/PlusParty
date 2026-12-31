@@ -52,7 +52,7 @@
     overflow: hidden;
     border: 1px solid g.$borda;
     border-radius: 22px;
-    background: #fff;
+    background: var(--bg-surface);
     box-shadow: 0 10px 30px rgba(15, 31, 75, 0.06);
   }
 
@@ -79,7 +79,7 @@
 
   // Quem está aberto à direita fica marcado na lista.
   .atendente.ativo {
-    background: #eef2ff;
+    background: rgba(47, 107, 255, 0.18);
     box-shadow: inset 3px 0 0 g.$azul;
   }
 }
