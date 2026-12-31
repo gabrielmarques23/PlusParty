@@ -110,7 +110,6 @@
 .categoria {
   @include g.cartao;
   padding: 0;
-  overflow: hidden;
 
   ul {
     margin: 0;
@@ -130,6 +129,8 @@
   h2 {
     margin: 0;
     font-size: 15px;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -163,6 +164,7 @@
 
   strong {
     font-size: 15px;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -202,6 +204,43 @@
     border-color: rgba(239, 68, 68, 0.45);
     background: var(--status-danger-bg);
     color: #fca5a5;
+  }
+}
+
+.categoria :is(button, a):focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .cabecalho {
+    flex-wrap: wrap;
+  }
+
+  .categoria-topo {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 8px;
+
+    .link {
+      min-height: 44px;
+      padding: 6px 8px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .item {
+    row-gap: 10px;
+
+    .disponivel,
+    .botao-contorno {
+      min-height: 44px;
+    }
+
+    .disponivel {
+      justify-self: start;
+    }
   }
 }
 
