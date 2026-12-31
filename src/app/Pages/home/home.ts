@@ -1,10 +1,11 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NotaBar } from '../../components/nota-bar/nota-bar';
 import { Comanda, Estabelecimento } from '../../models';
 import { statusHorario } from '../../horario-funcionamento';
 import { AuthService } from '../../services/auth.service';
 import { HomeService } from '../../services/home.service';
+import { EquipeService } from '../../services/equipe.service';
 import { Carregando } from '../../components/carregando/carregando';
 import { ErroCarregar } from '../../components/erro-carregar/erro-carregar';
 
@@ -25,7 +26,9 @@ interface EstabelecimentoComLotacao extends Estabelecimento {
 export class HomePage implements OnInit {
   private authService = inject(AuthService);
   private homeService = inject(HomeService);
+  private equipeService = inject(EquipeService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   protected readonly carregando = signal(true);
   protected readonly erroCarregar = signal(false);
@@ -34,6 +37,8 @@ export class HomePage implements OnInit {
   protected readonly comandaAtiva = signal<Comanda | null>(null);
   /** Menu da foto do topo (só no celular; no desktop a conta fica no menu lateral). */
   protected readonly menuConta = signal(false);
+  protected readonly totalConvites = signal(0);
+  protected readonly avisoConvite = signal<string | null>(null);
   protected readonly estabelecimentos = signal<EstabelecimentoComLotacao[]>([]);
 
   protected readonly destaques = computed(() => this.estabelecimentos().slice(0, 2));
@@ -83,6 +88,9 @@ export class HomePage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    const resultado = this.route.snapshot.queryParamMap.get('conviteEquipe');
+    if (resultado === 'aceito') this.avisoConvite.set('Convite aceito. Seu pedido aguarda a aprovação do gerente.');
+    if (resultado === 'recusado') this.avisoConvite.set('Convite recusado.');
     await this.carregar();
   }
 
@@ -103,6 +111,8 @@ export class HomePage implements OnInit {
       ]);
 
       this.logado.set(user !== null);
+      this.totalConvites.set(0);
+      if (user) void this.carregarConvites();
       this.nome.set(nome);
       this.comandaAtiva.set(comandaAtiva);
       this.estabelecimentos.set(
@@ -120,6 +130,15 @@ export class HomePage implements OnInit {
       this.erroCarregar.set(true);
     } finally {
       this.carregando.set(false);
+    }
+  }
+
+  /** Convites são um complemento da home e não impedem a descoberta de lugares. */
+  private async carregarConvites(): Promise<void> {
+    try {
+      this.totalConvites.set((await this.equipeService.listarConvitesDiretos()).length);
+    } catch {
+      this.totalConvites.set(0);
     }
   }
 

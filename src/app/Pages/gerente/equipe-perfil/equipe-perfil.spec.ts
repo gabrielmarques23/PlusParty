@@ -53,6 +53,8 @@ describe('EquipePerfil (gerente)', () => {
   let buscarFuncionario: ReturnType<typeof vi.fn>;
   let buscarDesempenho: ReturnType<typeof vi.fn>;
   let remover: ReturnType<typeof vi.fn>;
+  let permissaoConvites: ReturnType<typeof vi.fn>;
+  let definirPermissaoConvites: ReturnType<typeof vi.fn>;
 
   function tela(): HTMLElement {
     fixture.detectChanges();
@@ -81,12 +83,14 @@ describe('EquipePerfil (gerente)', () => {
     buscarFuncionario = vi.fn().mockResolvedValue(ANA);
     buscarDesempenho = vi.fn().mockResolvedValue(DESEMPENHO);
     remover = vi.fn().mockResolvedValue(undefined);
+    permissaoConvites = vi.fn().mockResolvedValue(false);
+    definirPermissaoConvites = vi.fn().mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
       imports: [EquipePerfil],
       providers: [
         provideRouter([]),
-        { provide: EquipeService, useValue: { buscarFuncionario, remover } },
+        { provide: EquipeService, useValue: { buscarFuncionario, remover, permissaoConvites, definirPermissaoConvites } },
         { provide: DesempenhoService, useValue: { buscar: buscarDesempenho } },
         { provide: LOCALE_ID, useValue: 'pt-BR' },
       ],
@@ -157,5 +161,67 @@ describe('EquipePerfil (gerente)', () => {
     await abrir();
 
     expect(texto()).toContain('Este atendente não faz mais parte da equipe.');
+  });
+
+  it('concede permissão somente após confirmação e mostra o novo estado', async () => {
+    await abrir();
+    expect(permissaoConvites).toHaveBeenCalledWith('u2');
+    expect(texto()).toContain('Convites desativados');
+    botao('Conceder permissão').click();
+    expect(definirPermissaoConvites).not.toHaveBeenCalled();
+    tela().querySelector<HTMLButtonElement>('.confirmar-permissao')!.click();
+    await fixture.whenStable();
+    expect(definirPermissaoConvites).toHaveBeenCalledWith('u2', true);
+    expect(texto()).toContain('Convites permitidos');
+    expect(tela().querySelector('[role="status"]')?.textContent).toContain('concedida');
+  });
+
+  it('revoga a permissão e explica o prazo dos convites existentes', async () => {
+    permissaoConvites.mockResolvedValue(true);
+    await abrir();
+    botao('Revogar permissão').click();
+    expect(texto()).toContain('Os convites já enviados continuarão válidos');
+    tela().querySelector<HTMLButtonElement>('.confirmar-permissao')!.click();
+    await fixture.whenStable();
+    expect(definirPermissaoConvites).toHaveBeenCalledWith('u2', false);
+    expect(texto()).toContain('Convites desativados');
+  });
+
+  it('mantém o perfil acessível se a consulta de permissão falhar e permite tentar de novo', async () => {
+    permissaoConvites.mockRejectedValueOnce(new Error('migração pendente'));
+    await abrir();
+    expect(texto()).toContain('Ana Lima');
+    expect(tela().querySelector('[role="alert"]')?.textContent).toContain('consultar a permissão');
+    botao('Tentar novamente').click();
+    await fixture.whenStable();
+    expect(texto()).toContain('Convites desativados');
+  });
+
+  it('mantém o estado anterior quando a alteração de permissão falha', async () => {
+    definirPermissaoConvites.mockRejectedValueOnce({ code: 'P0001', message: 'Sem permissão.' });
+    await abrir();
+    botao('Conceder permissão').click();
+    tela().querySelector<HTMLButtonElement>('.confirmar-permissao')!.click();
+    await fixture.whenStable();
+    expect(texto()).toContain('Convites desativados');
+    expect(tela().querySelector('[role="alert"]')?.textContent).toContain('Sem permissão.');
+  });
+
+  it('troca o perfil sem exibir a permissão de uma resposta antiga', async () => {
+    let concluir!: (funcionario: FuncionarioDetalhe) => void;
+    const antiga = new Promise<FuncionarioDetalhe>((resolve) => (concluir = resolve));
+    buscarFuncionario.mockImplementation((id: string) =>
+      id === 'u2' ? antiga : Promise.resolve({ ...ANA, id, nome: 'Bia Lima' }),
+    );
+    await abrir();
+    fixture.componentRef.setInput('id', 'u3');
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver));
+    expect(texto()).toContain('Bia Lima');
+    concluir(ANA);
+    await new Promise((resolver) => setTimeout(resolver));
+    expect(texto()).toContain('Bia Lima');
+    expect(permissaoConvites).toHaveBeenCalledWith('u3');
+    expect(permissaoConvites).not.toHaveBeenCalledWith('u2');
   });
 });

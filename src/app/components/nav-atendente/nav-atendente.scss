@@ -16,6 +16,7 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
 
 .nav-atendente {
   --posicao: 0;
+  --quantidade: 2;
   position: relative;
   display: flex;
   height: $altura-barra;
@@ -25,7 +26,9 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
   font-family: var(--font-family-base);
   pointer-events: auto;
 
+  &.com-convites { --quantidade: 3; }
   &:has(.comandas.ativo) { --posicao: 1; }
+  &:has(.convites.ativo) { --posicao: 2; }
   &:not(:has(.ativo)) {
     .recorte::before { mask: none; }
     .bolha { display: none; }
@@ -45,7 +48,7 @@ $recorte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
   position: absolute;
   top: 0;
   left: $borda;
-  width: calc((100% - #{2 * $borda}) / 2);
+  width: calc((100% - #{2 * $borda}) / var(--quantidade));
   transform: translateX(calc(var(--posicao) * 100%));
   transition: transform $deslize;
 }

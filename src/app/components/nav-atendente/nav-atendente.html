@@ -1,4 +1,4 @@
-<nav class="nav-atendente" aria-label="Telas do atendente">
+<nav class="nav-atendente" [class.com-convites]="podeConvidar()" aria-label="Telas do atendente">
   <span class="fundo" aria-hidden="true"><span class="recorte"></span></span>
   <span class="bolha" aria-hidden="true"></span>
   <!-- Só no desktop: o menu vira uma coluna, com o logo e o bar no topo. -->
@@ -43,6 +43,18 @@
       >
     }
   </a>
+
+  @if (podeConvidar()) {
+    <a class="item-nav convites" routerLink="/atendente/convites" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+      <span class="icone">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>
+      </span>
+      <span class="rotulo">Convites</span>
+    </a>
+  }
 
   <!-- Só no desktop: quem está logado e o Sair, que no celular ficam no topo da tela. -->
   <div class="usuario">

@@ -1,0 +1,85 @@
+<main class="pagina">
+  <a class="voltar" routerLink="/cliente/home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    Voltar ao início
+  </a>
+
+  <header>
+    <h1>Convites para a equipe</h1>
+    <p>Confira os convites recebidos para trabalhar em um estabelecimento.</p>
+  </header>
+
+  @if (carregando()) {
+    <app-carregando texto="Carregando convites" />
+  } @else {
+    @if (erro(); as mensagem) {
+      <p class="erro" role="alert">{{ mensagem }}</p>
+      @if (convites().length === 0) {
+        <button type="button" class="secundario" (click)="carregar()">Tentar novamente</button>
+      }
+    }
+
+    @if (aviso(); as mensagem) {
+      <p class="aviso" role="status">{{ mensagem }}</p>
+    }
+
+    @for (convite of convites(); track convite.id) {
+      <article class="cartao">
+        <h2>{{ convite.estabelecimento_nome }}</h2>
+        <p>Convite para entrar na equipe como atendente.</p>
+        <p class="validade">Válido até {{ convite.expira_em | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+        @if (escolha(); as atual) {
+          @if (atual.id === convite.id) {
+            @if (atual.aceitar) {
+              <form (submit)="$event.preventDefault(); responder()">
+                <label for="telefone-convite">Telefone com DDD</label>
+                <input
+                  id="telefone-convite"
+                  type="tel"
+                  autocomplete="tel"
+                  placeholder="(15) 99999-0000"
+                  [formControl]="telefone"
+                  [attr.aria-invalid]="telefone.invalid && telefone.touched"
+                  [attr.aria-describedby]="telefone.invalid && telefone.touched ? 'erro-telefone' : null"
+                />
+                @if (telefone.invalid && telefone.touched) {
+                  <span class="erro-campo" id="erro-telefone">Informe um telefone válido com DDD.</span>
+                }
+                <p>Seu pedido será enviado para aprovação do gerente.</p>
+                <div class="acoes">
+                  <button type="button" class="secundario" [disabled]="enviando()" (click)="cancelar()">Cancelar</button>
+                  <button type="submit" class="primario" [disabled]="enviando()">
+                    {{ enviando() ? 'Enviando...' : 'Confirmar aceite' }}
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <p>Deseja recusar este convite?</p>
+              <div class="acoes">
+                <button type="button" class="secundario" [disabled]="enviando()" (click)="cancelar()">Voltar</button>
+                <button type="button" class="perigo" [disabled]="enviando()" (click)="responder()">
+                  {{ enviando() ? 'Enviando...' : 'Confirmar recusa' }}
+                </button>
+              </div>
+            }
+          } @else {
+            <div class="acoes">
+              <button type="button" class="secundario" [disabled]="enviando()" (click)="escolher(convite.id, false)">Recusar</button>
+              <button type="button" class="primario" [disabled]="enviando()" (click)="escolher(convite.id, true)">Aceitar</button>
+            </div>
+          }
+        } @else {
+          <div class="acoes">
+            <button type="button" class="secundario" [disabled]="enviando()" (click)="escolher(convite.id, false)">Recusar</button>
+            <button type="button" class="primario" [disabled]="enviando()" (click)="escolher(convite.id, true)">Aceitar</button>
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (!erro()) {
+        <p class="vazio">Você não tem convites disponíveis no momento.</p>
+      }
+    }
+  }
+</main>

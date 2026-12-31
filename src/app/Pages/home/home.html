@@ -50,6 +50,28 @@
       }
     </header>
 
+    @if (avisoConvite(); as aviso) {
+      <div class="aviso-convite" role="status">
+        <span>{{ aviso }}</span>
+        <button type="button" (click)="avisoConvite.set(null)" aria-label="Dispensar aviso">×</button>
+      </div>
+    }
+
+    @if (logado() && totalConvites() > 0) {
+      <a class="card-convites" routerLink="/cliente/convites-equipe">
+        <span class="icone-convites" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
+          </svg>
+        </span>
+        <span class="texto-convites">
+          <strong>Convites para a equipe</strong>
+          <span>{{ totalConvites() }} {{ totalConvites() === 1 ? 'convite recebido' : 'convites recebidos' }}</span>
+        </span>
+        <span class="seta-convites" aria-hidden="true">›</span>
+      </a>
+    }
+
     <a class="card-comanda" [routerLink]="linkComanda()">
       <span class="icone-comanda" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

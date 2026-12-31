@@ -184,6 +184,45 @@
   }
 }
 
+.estado-permissao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.selo-permissao {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  color: g.$texto-suave;
+  font-size: 12px;
+  font-weight: 700;
+
+  &.ativo {
+    background: var(--status-success-bg);
+    color: #fff;
+  }
+}
+
+.botao-permissao,
+.confirmar-permissao {
+  @include g.botao-contorno;
+  min-height: 44px;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+  }
+}
+
+.aviso-permissao {
+  margin: 0;
+  color: g.$texto-suave;
+  font-size: 13px;
+}
+
 .remover {
   @include g.botao;
   min-height: 48px;

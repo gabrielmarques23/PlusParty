@@ -14,12 +14,19 @@ export const ROTA_AGUARDANDO_GERENTE = '/atendente/aguardando';
 /** Início do endereço do link de convite: /convite/<código>. */
 export const ROTA_CONVITE = '/convite/';
 
+export interface ConviteDiretoEquipe {
+  id: string;
+  estabelecimento_nome: string;
+  expira_em: string;
+}
+
 /** Formato de cada linha que a consulta de solicitações pendentes devolve. */
 interface LinhaSolicitacaoPendente {
   id: string;
   telefone: string;
   criada_em: string;
   convite_id: string | null;
+  convite_direto_id?: string | null;
   candidato: { nome: string; email: string; foto_url: string | null } | null;
 }
 
@@ -63,6 +70,54 @@ export class EquipeService {
       p_telefone: telefone,
     });
 
+    if (error) throw error;
+  }
+
+  /** O destinatário vê somente os convites direcionados à própria conta. */
+  async listarConvitesDiretos(): Promise<ConviteDiretoEquipe[]> {
+    const { data, error } = await this.supabase.client.rpc('listar_convites_diretos_equipe');
+    if (error) throw error;
+    return (data ?? []) as ConviteDiretoEquipe[];
+  }
+
+  /** Inicia o convite para uma conta existente; a pessoa ainda precisa aceitar. */
+  async criarConviteDireto(email: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('criar_convite_direto_equipe', {
+      p_email: email.trim(),
+    });
+    if (error) throw error;
+  }
+
+  async responderConviteDireto(id: string, aceitar: boolean, telefone?: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('responder_convite_direto_equipe', {
+      p_convite_id: id,
+      p_aceitar: aceitar,
+      p_telefone: telefone?.trim() || null,
+    });
+    if (error) throw error;
+  }
+
+  /** Permissão do usuário atual, validada no banco a cada criação de convite. */
+  async minhaPermissaoConvites(): Promise<boolean> {
+    const { data, error } = await this.supabase.client.rpc('minha_permissao_convites_equipe');
+    if (error) throw error;
+    return data === true;
+  }
+
+  /** O gerente consulta a permissão de um atendente do próprio estabelecimento. */
+  async permissaoConvites(usuarioId: string): Promise<boolean> {
+    const { data, error } = await this.supabase.client.rpc('permissao_convites_equipe', {
+      p_usuario_id: usuarioId,
+    });
+    if (error) throw error;
+    return data === true;
+  }
+
+  async definirPermissaoConvites(usuarioId: string, permitido: boolean): Promise<void> {
+    const { error } = await this.supabase.client.rpc('definir_permissao_convites_equipe', {
+      p_usuario_id: usuarioId,
+      p_permitido: permitido,
+    });
     if (error) throw error;
   }
 
@@ -162,12 +217,27 @@ export class EquipeService {
 
   /** Atualiza `pendentes` com os pedidos esperando resposta, do mais antigo ao mais novo. */
   async carregarPendentes(): Promise<void> {
-    const { data, error } = await this.supabase.client
-      .from('solicitacoes_equipe')
-      .select('id, telefone, criada_em, convite_id, candidato:perfis(nome, email, foto_url)')
-      .eq('estabelecimento_id', await this.barDoGerente())
-      .eq('status', 'pendente')
-      .order('criada_em');
+    const bar = await this.barDoGerente();
+    const consultar = (campos: string) =>
+      this.supabase.client
+        .from('solicitacoes_equipe')
+        .select(campos)
+        .eq('estabelecimento_id', bar)
+        .eq('status', 'pendente')
+        .order('criada_em');
+
+    const campos = 'id, telefone, criada_em, convite_id, candidato:perfis(nome, email, foto_url)';
+    let resposta = await consultar(campos + ', convite_direto_id');
+    // O app também funciona antes da migração de convites diretos. Só repetimos
+    // a consulta quando o banco informa que essa coluna específica não existe.
+    if (
+      resposta.error &&
+      ['42703', 'PGRST204'].includes(resposta.error.code) &&
+      [resposta.error.message, resposta.error.details].some((texto) => texto?.includes('convite_direto_id'))
+    ) {
+      resposta = await consultar(campos);
+    }
+    const { data, error } = resposta;
 
     if (error) throw error;
     this.pendentes.set(
@@ -178,7 +248,7 @@ export class EquipeService {
         telefone: linha.telefone,
         foto_url: linha.candidato?.foto_url ?? null,
         criada_em: linha.criada_em,
-        peloConvite: linha.convite_id !== null,
+        peloConvite: Boolean(linha.convite_id || linha.convite_direto_id),
       })),
     );
   }

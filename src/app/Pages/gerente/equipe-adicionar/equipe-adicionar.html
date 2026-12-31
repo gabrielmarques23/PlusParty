@@ -1,0 +1,62 @@
+<div class="pagina">
+  <a class="voltar" routerLink="/gerente/equipe">
+    <app-icone nome="voltar" /> Voltar para Equipe
+  </a>
+
+  <header class="cabecalho">
+    <h1>Adicionar membro</h1>
+    <p>Escolha como deseja convidar alguém para a equipe.</p>
+  </header>
+
+  <div class="opcoes">
+    <section class="cartao" aria-labelledby="titulo-manual">
+      <span class="icone" aria-hidden="true"><app-icone nome="convidar" /></span>
+      <h2 id="titulo-manual">Adicionar manualmente</h2>
+      <p>Envie um convite à conta existente pelo e-mail. A pessoa precisa aceitar antes da sua aprovação.</p>
+
+      @if (enviado()) {
+        <div class="sucesso" role="status">
+          <app-icone nome="check" />
+          <span>Convite enviado. A pessoa poderá aceitar na conta dela. Depois, aprove a entrada em Equipe.</span>
+        </div>
+        <button type="button" class="botao-contorno" (click)="adicionarOutro()">Adicionar outra pessoa</button>
+      } @else {
+        <form novalidate (submit)="enviar($event, email)">
+          <label for="email-membro">E-mail da pessoa</label>
+          <input
+            #email
+            id="email-membro"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="nome@exemplo.com"
+            required
+            [attr.aria-invalid]="erroEmail() ? 'true' : null"
+            [attr.aria-describedby]="erroEmail() ? 'erro-email' : 'ajuda-email'"
+            [disabled]="enviando()"
+          />
+          @if (erroEmail()) {
+            <p id="erro-email" class="erro-campo" role="alert">{{ erroEmail() }}</p>
+          } @else {
+            <span id="ajuda-email" class="ajuda">Use o e-mail cadastrado no +party.</span>
+          }
+          @if (erro()) {
+            <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+          }
+          <button type="submit" class="botao-azul" [disabled]="enviando()">
+            {{ enviando() ? 'Enviando...' : 'Enviar convite' }}
+          </button>
+        </form>
+      }
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-link">
+      <span class="icone" aria-hidden="true"><app-icone nome="link" /></span>
+      <h2 id="titulo-link">Convidar por link</h2>
+      <p>Gere um link de uso único e envie para a pessoa. Ela pode criar uma conta ou entrar na que já possui.</p>
+      <a class="botao-contorno" routerLink="/gerente/equipe/convite">
+        Convidar por link <app-icone nome="seta" />
+      </a>
+    </section>
+  </div>
+</div>

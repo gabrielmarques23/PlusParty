@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Carregando } from '../../../components/carregando/carregando';
 import { mensagemDoBanco } from '../../../erros-banco';
 import { ConviteEquipe } from '../../../models';
@@ -17,8 +17,12 @@ import { Icone } from '../componentes/icone';
   templateUrl: './equipe-convite.html',
   styleUrl: './equipe-convite.scss',
 })
-export class EquipeConvite implements OnInit {
+export class EquipeConvite implements OnInit, OnDestroy {
   private equipeService = inject(EquipeService);
+  private readonly agora = signal(Date.now());
+  private readonly relogio = setInterval(() => this.agora.set(Date.now()), 30_000);
+  private avisoCopia: ReturnType<typeof setTimeout> | undefined;
+  private destruido = false;
 
   protected readonly convites = signal<ConviteEquipe[]>([]);
   protected readonly carregando = signal(true);
@@ -28,8 +32,11 @@ export class EquipeConvite implements OnInit {
   /** id do convite sendo cancelado, para travar o botão dele. */
   protected readonly cancelando = signal<string | null>(null);
 
-  /** O convite que a tela oferece para copiar e enviar: o mais recente. */
-  protected readonly atual = computed(() => this.convites()[0] ?? null);
+  /** O convite mais recente que ainda pode ser copiado e enviado. */
+  protected readonly atual = computed(() => {
+    const agora = this.agora();
+    return this.convites().find((convite) => Date.parse(convite.expira_em) > agora) ?? null;
+  });
   protected readonly link = computed(() => {
     const convite = this.atual();
     return convite ? location.origin + ROTA_CONVITE + convite.codigo : '';
@@ -50,6 +57,12 @@ export class EquipeConvite implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.destruido = true;
+    clearInterval(this.relogio);
+    clearTimeout(this.avisoCopia);
+  }
+
   protected async gerar(): Promise<void> {
     if (this.gerando()) return;
 
@@ -58,7 +71,7 @@ export class EquipeConvite implements OnInit {
     try {
       const novo = await this.equipeService.criarConvite();
       this.convites.update((convites) => [novo, ...convites]);
-      this.copiado.set(false);
+      this.limparConfirmacao();
     } catch (erro) {
       this.erro.set(mensagemDoBanco(erro) ?? 'Não foi possível gerar o convite. Tente novamente.');
     } finally {
@@ -67,12 +80,40 @@ export class EquipeConvite implements OnInit {
   }
 
   protected async copiar(): Promise<void> {
+    this.erro.set(null);
+    this.limparConfirmacao();
+    this.agora.set(Date.now());
+    const link = this.link();
+    if (!link) {
+      this.erro.set('Este convite expirou. Gere um novo link para compartilhar.');
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(this.link());
+      await navigator.clipboard.writeText(link);
+      if (this.destruido || this.link() !== link) return;
       this.copiado.set(true);
+      this.avisoCopia = setTimeout(() => this.copiado.set(false), 3_000);
     } catch {
+      if (this.destruido) return;
       this.erro.set('Não foi possível copiar. Segure o dedo sobre o link para copiar à mão.');
     }
+  }
+
+  protected validarCompartilhamento(event: MouseEvent): void {
+    const linkExibido =
+      event.currentTarget instanceof HTMLAnchorElement ? event.currentTarget.href : this.linkWhatsapp();
+    this.agora.set(Date.now());
+    if (!this.link() || this.linkWhatsapp() !== linkExibido) {
+      event.preventDefault();
+      this.limparConfirmacao();
+      this.erro.set(
+        this.link()
+          ? 'O convite disponível mudou. Tente compartilhar novamente.'
+          : 'Este convite expirou. Gere um novo link para compartilhar.',
+      );
+      return;
+    }
+    this.erro.set(null);
   }
 
   protected async cancelar(convite: ConviteEquipe): Promise<void> {
@@ -83,7 +124,7 @@ export class EquipeConvite implements OnInit {
     try {
       await this.equipeService.cancelarConvite(convite.id);
       this.convites.update((convites) => convites.filter((c) => c.id !== convite.id));
-      this.copiado.set(false);
+      this.limparConfirmacao();
     } catch {
       this.erro.set('Não foi possível cancelar o convite. Tente novamente.');
     } finally {
@@ -93,7 +134,15 @@ export class EquipeConvite implements OnInit {
 
   /** "expira em 47 h" ou "expira em 30 min". */
   protected expiraEm(convite: ConviteEquipe): string {
-    const minutos = Math.max(0, Math.round((new Date(convite.expira_em).getTime() - Date.now()) / 60_000));
+    const restante = Date.parse(convite.expira_em) - this.agora();
+    if (!Number.isFinite(restante) || restante <= 0) return 'Expirado';
+    const minutos = Math.max(1, Math.round(restante / 60_000));
     return minutos >= 60 ? `expira em ${Math.floor(minutos / 60)} h` : `expira em ${minutos} min`;
+  }
+
+  private limparConfirmacao(): void {
+    clearTimeout(this.avisoCopia);
+    this.avisoCopia = undefined;
+    this.copiado.set(false);
   }
 }

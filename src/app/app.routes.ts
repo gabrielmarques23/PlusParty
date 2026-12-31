@@ -77,6 +77,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'cliente/convites-equipe',
+    title: 'Convites para a equipe | +party',
+    loadComponent: () =>
+      import('./Pages/convites-equipe/convites-equipe').then((m) => m.ConvitesEquipePage),
+    canActivate: [authGuard],
+  },
+  {
     path: 'cliente/abrir-comanda/:id',
     title: 'Abrir comanda | +party',
     loadComponent: () =>
@@ -96,8 +103,7 @@ export const routes: Routes = [
     data: { modo: 'pedir' },
     canActivate: [authGuard],
   },
-  // Link de convite do gerente: a única porta de entrada para a equipe de um
-  // bar. Quem aceita espera a aprovação do gerente na tela seguinte.
+  // Link de convite do gerente. Quem aceita espera a aprovação do gerente.
   {
     path: 'convite/:codigo',
     title: 'Convite para a equipe | +party',
@@ -127,6 +133,13 @@ export const routes: Routes = [
     canActivate: [staffGuard],
   },
   {
+    path: 'atendente/convites',
+    title: 'Convites da equipe | +party',
+    loadComponent: () =>
+      import('./Pages/atendente-convites/atendente-convites').then((m) => m.AtendenteConvites),
+    canActivate: [staffGuard],
+  },
+  {
     path: 'gerente',
     canActivate: [gerenteGuard],
     loadComponent: () => import('./Pages/gerente/gerente-layout/gerente-layout').then(m => m.GerenteLayout),
@@ -140,7 +153,8 @@ export const routes: Routes = [
       { path: 'agenda', title: 'Agenda | +party', loadComponent: () => import('./Pages/gerente/agenda/agenda').then(m => m.AgendaGerente) },
       { path: 'avaliacoes', title: 'Avaliações | +party', loadComponent: () => import('./Pages/gerente/avaliacoes/avaliacoes').then(m => m.AvaliacoesGerente) },
       { path: 'divulgar', title: 'Divulgar meu bar | +party', loadComponent: () => import('./Pages/gerente/divulgar/divulgar').then(m => m.Divulgar) },
-      // O convite vem antes da Equipe: senão "convite" seria lido como o id de um atendente.
+      // Rotas fixas vêm antes de :id para não serem interpretadas como perfis.
+      { path: 'equipe/adicionar', title: 'Adicionar membro | +party', loadComponent: () => import('./Pages/gerente/equipe-adicionar/equipe-adicionar').then(m => m.EquipeAdicionar) },
       { path: 'equipe/convite', title: 'Convidar para a equipe | +party', loadComponent: () => import('./Pages/gerente/equipe-convite/equipe-convite').then(m => m.EquipeConvite) },
       // O perfil do atendente abre dentro da Equipe: ao lado da lista no
       // desktop, no lugar dela no celular.
