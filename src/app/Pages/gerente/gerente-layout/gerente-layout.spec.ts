@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { EquipeService } from '../../../services/equipe.service';
 import { SupabaseService } from '../../../services/supabase.service';
@@ -26,6 +27,14 @@ describe('Navegação do gerente', () => {
   function botaoMais(): HTMLButtonElement {
     return fixture.nativeElement.querySelector('.botao-mais') as HTMLButtonElement;
   }
+
+  it('mostra o título de adição antes de interpretar a rota como perfil', () => {
+    const router = TestBed.inject(Router);
+    (router.events as Subject<unknown>).next(new NavigationEnd(1, '/gerente/equipe/adicionar', '/gerente/equipe/adicionar'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('header h1')?.textContent.trim()).toBe('Adicionar membro');
+    expect(fixture.nativeElement.querySelector('header a[aria-label="Voltar"]')?.getAttribute('href')).toBe('/gerente/equipe');
+  });
 
   it('abre as áreas complementares e fecha ao tocar fora', () => {
     botaoMais().click();

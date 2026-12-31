@@ -23,8 +23,9 @@ const SUBPAGINAS: { rota: string; titulo: string; voltar: string; desktop?: bool
   { rota: '/gerente/divulgar', titulo: 'Divulgar meu bar', voltar: '/gerente/movimento', desktop: false },
   // No desktop é o "Perfil do bar" do menu lateral, sem seta de voltar.
   { rota: '/gerente/configuracoes', titulo: 'Configurações', voltar: '/gerente/movimento', desktop: false },
+  { rota: '/gerente/equipe/adicionar', titulo: 'Adicionar membro', voltar: '/gerente/equipe' },
   { rota: '/gerente/equipe/convite', titulo: 'Convidar atendente', voltar: '/gerente/equipe' },
-  // Perfil de um atendente (/gerente/equipe/<id>). Vem depois do convite, que também começa assim.
+  // O perfil vem depois das rotas fixas de convite e adição.
   // No desktop o perfil abre ao lado da lista da Equipe, que continua na tela.
   { rota: '/gerente/equipe/', titulo: 'Atendente', voltar: '/gerente/equipe', desktop: false },
 ];
