@@ -35,11 +35,11 @@
 
 .opcoes {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
   }
 }
 
@@ -47,7 +47,7 @@
   @include g.cartao;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 
   h2 {
@@ -68,7 +68,8 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border: 1px solid g.$borda;
+  border-radius: 12px;
   background: var(--bg-surface-elevated);
   color: var(--brand-blue-light);
   font-size: 20px;
@@ -78,7 +79,9 @@ form {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid g.$borda;
 }
 
 label {
@@ -132,6 +135,10 @@ input {
 .botao-contorno {
   min-height: 44px;
   white-space: normal;
+}
+
+.cartao > .botao-contorno {
+  margin-top: auto;
 }
 
 .botao-azul {

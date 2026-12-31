@@ -22,6 +22,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px 16px;
+  border-block-start: 3px solid var(--brand-blue-light);
 }
 
 .explicacao {
@@ -140,6 +141,7 @@
 
   app-icone {
     margin-top: 1px;
+    flex-shrink: 0;
     font-size: 18px;
     color: var(--brand-blue-light);
   }
@@ -203,4 +205,10 @@
     opacity: 0.55;
     cursor: not-allowed;
   }
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand-blue-light);
+  outline-offset: 2px;
 }

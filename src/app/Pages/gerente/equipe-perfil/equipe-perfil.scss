@@ -71,16 +71,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .periodos {
   display: flex;
   padding: 3px;
+  border: 1px solid g.$borda;
   border-radius: 10px;
   background: var(--bg-surface-elevated);
 
   button {
-    min-height: 34px;
+    min-height: 40px;
     padding: 0 12px;
     border: 0;
     border-radius: 8px;
@@ -93,7 +95,13 @@
 
     &.ativo {
       background: var(--bg-surface);
+      color: var(--brand-blue-light);
       box-shadow: 0 1px 2px rgba(15, 31, 75, 0.12);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-blue-light);
+      outline-offset: 2px;
     }
   }
 }
@@ -113,6 +121,7 @@
     padding: 14px;
     border-radius: 12px;
     background: var(--bg-surface-elevated);
+    border: 1px solid g.$borda;
   }
 
   dt {
@@ -148,6 +157,11 @@
   margin: 0;
   padding-top: 14px;
   border-top: 1px solid g.$borda;
+
+  div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
   dt {
     font-size: 12px;
@@ -192,8 +206,12 @@
   gap: 10px;
 }
 
+.permissao {
+  border-inline-start: 3px solid var(--brand-blue-light);
+}
+
 .selo-permissao {
-  padding: 5px 10px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--bg-surface-elevated);
   color: g.$texto-suave;
@@ -226,10 +244,25 @@
 .remover {
   @include g.botao;
   min-height: 48px;
-  border-color: g.$perigo;
-  background: var(--bg-surface);
+  border-color: transparent;
+  background: transparent;
   color: #fca5a5;
   font-size: 14px;
+}
+
+.acoes-membro {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid g.$borda;
+}
+
+.remover,
+.botao {
+  &:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+  }
 }
 
 .vazio {

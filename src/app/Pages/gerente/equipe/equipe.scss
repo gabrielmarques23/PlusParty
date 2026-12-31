@@ -358,6 +358,21 @@ section {
   text-align: center;
 }
 
+.vazio-pedidos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: transparent;
+
+  app-icone {
+    flex-shrink: 0;
+    color: g.$rotulo;
+    font-size: 18px;
+  }
+}
+
 .mensagem-erro {
   @include g.mensagem-erro;
 }

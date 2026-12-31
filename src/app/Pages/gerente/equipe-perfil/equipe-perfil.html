@@ -115,7 +115,7 @@
       </dl>
     </section>
 
-    <section class="cartao" aria-labelledby="titulo-permissao">
+    <section class="cartao permissao" aria-labelledby="titulo-permissao">
       <h2 id="titulo-permissao">Permissão de convites</h2>
       <p class="leitura">
         Permite enviar convites para este estabelecimento. A aprovação de novos membros continua
@@ -146,9 +146,11 @@
       }
     </section>
 
-    <button type="button" class="remover" (click)="confirmandoRemocao.set(true)">
-      Remover da equipe
-    </button>
+    <section class="acoes-membro" aria-label="Ações do membro">
+      <button type="button" class="remover" (click)="confirmandoRemocao.set(true)">
+        Remover da equipe
+      </button>
+    </section>
   </div>
 
   @if (confirmandoPermissao() !== null) {
