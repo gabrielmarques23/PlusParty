@@ -63,9 +63,9 @@
       {{ mensagem }}
       <button type="button" class="tentar" (click)="tentarDeNovo()">Tentar de novo</button>
     </p>
-  } @else if (carregando() && !dados()) {
-    <p class="carregando">Somando o período...</p>
-  } @else if (dados(); as d) {
+  } @else if (carregando() && !dadosVisiveis()) {
+    <p class="carregando" role="status">Somando o período...</p>
+  } @else if (dadosVisiveis(); as d) {
     <div class="numeros" [class.atualizando]="carregando()">
       @for (c of cartoes(); track c.rotulo) {
         <div class="numero">

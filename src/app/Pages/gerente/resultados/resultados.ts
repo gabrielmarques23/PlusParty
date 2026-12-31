@@ -57,12 +57,17 @@ export class Resultados implements OnInit {
   protected readonly erro = signal<string | null>(null);
   protected readonly dados = signal<ResultadosPeriodo | null>(null);
   protected readonly avaliacoes = signal<AvaliacoesPeriodo | null>(null);
+  private readonly periodoDosDados = signal<number | null>(null);
+  /** Os números só pertencem à tela quando correspondem ao período selecionado. */
+  protected readonly dadosVisiveis = computed(() =>
+    this.periodoDosDados() === this.periodo() ? this.dados() : null,
+  );
   /** Guardados por período: trocar de volta não busca de novo. */
   private readonly guardados = new Map<number, { dados: ResultadosPeriodo; avaliacoes: AvaliacoesPeriodo | null }>();
   private consultaAtual = 0;
 
   protected readonly cartoes = computed(() => {
-    const d = this.dados();
+    const d = this.dadosVisiveis();
     if (!d) return [];
     const { totais: t, anterior: a } = d;
     return [
@@ -75,7 +80,7 @@ export class Resultados implements OnInit {
 
   /** Barras do faturamento por dia, em % do maior dia. */
   protected readonly barras = computed(() => {
-    const dias = this.dados()?.por_dia ?? [];
+    const dias = this.dadosVisiveis()?.por_dia ?? [];
     const maior = Math.max(0, ...dias.map((d) => d.faturamento));
     return dias.map((d) => ({
       ...d,
@@ -86,11 +91,11 @@ export class Resultados implements OnInit {
 
   /** O dia da semana e a hora com mais comandas abertas no período. */
   protected readonly picos = computed(() => {
-    const calor = [...(this.dados()?.calor ?? [])].sort((a, b) => b.comandas - a.comandas).slice(0, 3);
+    const calor = [...(this.dadosVisiveis()?.calor ?? [])].sort((a, b) => b.comandas - a.comandas).slice(0, 3);
     return calor.map((c) => ({ ...c, texto: `${DIAS_DA_SEMANA[c.dia_semana]} às ${c.hora}h` }));
   });
 
-  protected readonly totais = computed<TotaisResultados | null>(() => this.dados()?.totais ?? null);
+  protected readonly totais = computed<TotaisResultados | null>(() => this.dadosVisiveis()?.totais ?? null);
 
   ngOnInit(): void {
     void this.movimento.atualizar();
@@ -114,6 +119,7 @@ export class Resultados implements OnInit {
     if (guardado) {
       this.dados.set(guardado.dados);
       this.avaliacoes.set(guardado.avaliacoes);
+      this.periodoDosDados.set(dias);
       this.carregando.set(false);
       return;
     }
@@ -130,6 +136,7 @@ export class Resultados implements OnInit {
       this.guardados.set(dias, { dados, avaliacoes });
       this.dados.set(dados);
       this.avaliacoes.set(avaliacoes);
+      this.periodoDosDados.set(dias);
     } catch {
       if (consulta !== this.consultaAtual) return;
       this.erro.set('Não foi possível carregar os resultados do período. Tente de novo.');

@@ -133,6 +133,42 @@ describe('Resultados (gerente)', () => {
     expect(resultados).toHaveBeenCalledTimes(1);
   });
 
+  it('não mostra os números anteriores enquanto outro período carrega', async () => {
+    botao('7 dias').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Faturamento por dia');
+
+    let concluir!: (dados: ResultadosPeriodo) => void;
+    resultados.mockReturnValueOnce(new Promise((resolve) => (concluir = resolve)));
+    botao('30 dias').click();
+    const durante = tela();
+    expect(durante.textContent).toContain('Últimos 30 dias');
+    expect(durante.querySelector('[role="status"]')?.textContent).toContain('Somando o período');
+    expect(durante.textContent).not.toContain('Faturamento por dia');
+    expect(durante.querySelector('.numeros')).toBeNull();
+
+    concluir({ ...SETE_DIAS, periodo: { ...SETE_DIAS.periodo, dias: 30 } });
+    await vi.waitFor(() => expect(tela().textContent).toContain('Faturamento por dia'));
+  });
+
+  it('mantém os números anteriores ocultos se a troca de período falhar', async () => {
+    botao('7 dias').click();
+    await fixture.whenStable();
+    let rejeitar!: (erro: Error) => void;
+    resultados.mockReturnValueOnce(new Promise((_, reject) => (rejeitar = reject)));
+    botao('30 dias').click();
+    rejeitar(new Error('falha'));
+    await fixture.whenStable();
+    expect(tela().querySelector('[role="alert"]')?.textContent).toContain('Não foi possível carregar');
+    expect(tela().querySelector('.numeros')).toBeNull();
+    expect(tela().textContent).not.toContain('Faturamento por dia');
+
+    botao('7 dias').click();
+    await fixture.whenStable();
+    expect(tela().textContent).toContain('Faturamento por dia');
+    expect(resultados).toHaveBeenCalledTimes(2);
+  });
+
   it('oferece os valores diários do gráfico em uma tabela acessível', async () => {
     botao('7 dias').click();
     await fixture.whenStable();
